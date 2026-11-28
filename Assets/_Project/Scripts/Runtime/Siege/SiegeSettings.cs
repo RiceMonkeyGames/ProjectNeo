@@ -190,7 +190,10 @@ namespace ProjectNeo.Siege
         // 후퇴하는 적이 판 바깥 끝에서 멈출 거리와, 길이 막혀도 이 시간이 지나면 이탈로 보는 시간.
         [SerializeField, Min(0f)] float retreatEdgeMargin = 1.5f;
         [SerializeField, Min(0.1f)] float retreatTimeout = 20f;
+        // 판 끝을 이미 지난 적이 지금 자리에서 더 바깥으로 물러날 최소 거리(BUG-basin-retreat-outward).
+        [SerializeField, Min(0f)] float retreatOutwardDistance = 10f;
         public float RetreatEdgeMargin => retreatEdgeMargin;
+        public float RetreatOutwardDistance => retreatOutwardDistance;
         public float RetreatTimeout => retreatTimeout;
 
         [Header("키")]

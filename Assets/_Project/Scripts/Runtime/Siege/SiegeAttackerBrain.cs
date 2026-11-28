@@ -1231,20 +1231,27 @@ namespace ProjectNeo.Siege
             if (retreatRemaining <= 0f || ai.Directive != UnitDirective.Move) Flee();
         }
 
-        // 지금 자리에서 성 바깥 방향으로 판 끝까지 간 지점.
+        // 지금 자리에서 성 바깥 방향으로 판 끝, 이미 끝을 지났으면 지금 자리보다 더 바깥으로 간 지점(SiegeRetreatRules).
+        // 그 자리가 걸을 수 없는 곳이면 지금 자리 쪽으로 당기며 가장 먼 걸을 수 있는 곳을 찾는다.
         bool TryGetRetreatPoint(out Vector3 point)
         {
-            Vector3 local = world.LocalPoint(transform.position);
-            float size = world.Grid.CellSize, margin = settings.RetreatEdgeMargin;
-            if (outward.x > 0) local.x = world.Grid.Width * size - margin;
-            else if (outward.x < 0) local.x = margin;
-            else if (outward.y > 0) local.z = world.Grid.Depth * size - margin;
-            else local.z = margin;
-            local.y = 0f;
-            point = world.transform.TransformPoint(local);
-            if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 4f, NavMesh.AllAreas)) return false;
-            point = hit.position;
-            return true;
+            Vector3 here = world.LocalPoint(transform.position);
+            float size = world.Grid.CellSize;
+            Vector3 local = SiegeRetreatRules.LocalPoint(here, outward, world.Grid.Width * size, world.Grid.Depth * size,
+                settings.RetreatEdgeMargin, settings.RetreatOutwardDistance);
+            Vector3 back = here - local;
+            back.y = 0f;
+            const float stepBack = 2f;
+            int steps = Mathf.CeilToInt(back.magnitude / stepBack);
+            for (int i = 0; i <= steps; i++)
+            {
+                Vector3 probe = steps == 0 ? local : Vector3.Lerp(local, new Vector3(here.x, 0f, here.z), (float)i / steps);
+                if (!NavMesh.SamplePosition(world.transform.TransformPoint(probe), out NavMeshHit hit, 4f, NavMesh.AllAreas)) continue;
+                point = hit.position;
+                return true;
+            }
+            point = default;
+            return false;
         }
 
         void Flee()
