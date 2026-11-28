@@ -443,12 +443,10 @@ namespace ProjectNeo.Flow
             foreach (SiegeAttacker enemy in enemies)
             {
                 if (!CanJudgeRetreat(enemy)) continue;
-                Vector3 local = world.LocalPoint(enemy.transform.position);
-                if (settings.Outward.x != 0) local.x = settings.Outward.x > 0
-                    ? world.Grid.Width * world.Grid.CellSize - settings.RetreatExitMargin : settings.RetreatExitMargin;
-                if (settings.Outward.y != 0) local.z = settings.Outward.y > 0
-                    ? world.Grid.Depth * world.Grid.CellSize - settings.RetreatExitMargin : settings.RetreatExitMargin;
-                local.y = 0f;
+                // 판 바깥 끝, 분지 맵처럼 이미 끝을 지났으면 지금 자리보다 더 바깥(BUG-basin-retreat-outward).
+                float size = world.Grid.CellSize;
+                Vector3 local = SiegeRetreatRules.LocalPoint(world.LocalPoint(enemy.transform.position), settings.Outward,
+                    world.Grid.Width * size, world.Grid.Depth * size, settings.RetreatExitMargin, settings.RetreatOutwardDistance);
                 Vector3 target = world.transform.TransformPoint(local);
                 // 걷는 적은 NavMesh 출구로 걸어가고, 나는 적은 그 위로 날아간다.
                 retreatTargets[enemy] = enemy.BeginExit(target, settings.RetreatExitMargin);

@@ -24,6 +24,8 @@ namespace ProjectNeo.Flow
         [SerializeField, Min(0.1f)] float rowSpacing = 2.5f;
         [SerializeField, Min(1f)] float retreatExitMargin = 5f;
         [SerializeField, Min(0.1f)] float retreatArrivalDistance = 2f;
+        [Tooltip("판 끝을 이미 지난 적이 지금 자리에서 더 바깥으로 물러날 최소 거리(BUG-basin-retreat-outward).")]
+        [SerializeField, Min(0f)] float retreatOutwardDistance = 10f;
         [Tooltip("아군 부대 사기(B-8.2). 비우면 Game 씬에서 사기를 쓰지 않는다.")]
         [SerializeField] ProjectNeo.Morale.MoraleSettings morale;
         /// <summary>전투 소모품 사용 키의 기본값(PREP-04).</summary>
@@ -83,6 +85,7 @@ namespace ProjectNeo.Flow
         public float RowSpacing => rowSpacing;
         public float RetreatExitMargin => retreatExitMargin;
         public float RetreatArrivalDistance => retreatArrivalDistance;
+        public float RetreatOutwardDistance => retreatOutwardDistance;
         public static GameBattleSettings Create(SiegeSettings siege, SiegeUnitGroup[] enemies,
             ProjectNeo.Morale.MoraleSettings morale = null, float consumableCooldown = 10f)
         {

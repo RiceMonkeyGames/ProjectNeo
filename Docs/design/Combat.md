@@ -125,6 +125,7 @@ Team decisions 2026-11-19 (Q-62~Q-65); implementation COMBAT-06.
 
 - Confirmed 2026-11-12: If victory and defeat occur simultaneously, **defeat takes priority**.
 - If no siege-capable enemies remain and no walkable path exists to surviving allies, remaining enemies retreat off-map and are excluded from victory kill tallies (Q-30).
+  - Retreat destination (BUG-basin-retreat-outward, user decision 2026-11-28): along the outward axis, the farther of the build grid's outward edge and a point a fixed distance (`RetreatOutwardDistance`, default 10m) beyond the enemy's current position. Enemies that start outside the grid (basin map spawn field) therefore never walk back toward the wall.
 
 | Result | Conditions |
 |---|---|

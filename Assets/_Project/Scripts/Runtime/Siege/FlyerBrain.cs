@@ -471,16 +471,12 @@ namespace ProjectNeo.Siege
             }
         }
 
-        // 지금 자리에서 성 바깥 방향으로 판 끝까지 간 지점의 순항 높이.
+        // 지금 자리에서 성 바깥 방향으로 판 끝, 이미 끝을 지났으면 더 바깥으로 간 지점의 순항 높이(SiegeRetreatRules).
         Vector3 RetreatPoint()
         {
-            Vector3 local = world.LocalPoint(transform.position);
-            float size = world.Grid.CellSize, margin = settings.RetreatEdgeMargin;
-            if (outward.x > 0) local.x = world.Grid.Width * size - margin;
-            else if (outward.x < 0) local.x = margin;
-            else if (outward.y > 0) local.z = world.Grid.Depth * size - margin;
-            else local.z = margin;
-            local.y = 0f;
+            float size = world.Grid.CellSize;
+            Vector3 local = SiegeRetreatRules.LocalPoint(world.LocalPoint(transform.position), outward,
+                world.Grid.Width * size, world.Grid.Depth * size, settings.RetreatEdgeMargin, settings.RetreatOutwardDistance);
             Vector3 point = world.transform.TransformPoint(local);
             point.y = cruiseHeight;
             return point;
