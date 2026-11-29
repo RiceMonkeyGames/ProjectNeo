@@ -52,22 +52,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(state.TryWait(), "주문을 끝낼 준비 시간이 남아 있어야 한다.");
         }
 
-        Vector2Int FreeCell()
-        {
-            for (int x = 30; x < 50; x++)
-                for (int z = 31; z < 50; z++)
-                {
-                    var cell = new Vector2Int(x, z);
-                    if (world.Layout.ColumnHeight(cell) != 0 || world.CheckPlacement(wall, cell, 0) != PlacementIssue.None) continue;
-                    // 유닛과 겹쳐 지으면 유닛이 위로 올라가 철거가 막히므로 유닛에서 떨어진 칸을 쓴다.
-                    Vector3 center = world.WorldCenter(wall, cell, 0);
-                    if (ProjectNeo.Combat.CharacterActor.ActiveActors.Any(actor =>
-                        Vector3.Distance(actor.transform.position, center) < 6f)) continue;
-                    return cell;
-                }
-            Assert.Fail("빈 칸이 없다.");
-            return default;
-        }
+        Vector2Int FreeCell() => GameBuildCellFinder.FreeWallCell(world, wall);
 
         PlacedStructure Build(Vector2Int cell)
         {

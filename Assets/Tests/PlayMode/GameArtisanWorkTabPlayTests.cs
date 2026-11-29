@@ -56,21 +56,7 @@ namespace ProjectNeo.Tests
         RunState State => GameSession.Flow.Run.State;
         GameConstructionWork Work => economy.Work;
 
-        Vector2Int FreeCell(params Vector2Int[] taken)
-        {
-            for (int x = 30; x < 50; x++)
-                for (int z = 31; z < 50; z++)
-                {
-                    var cell = new Vector2Int(x, z);
-                    if (taken.Any(used => Mathf.Abs(used.x - x) < 2 && Mathf.Abs(used.y - z) < 2)) continue;
-                    if (world.Layout.ColumnHeight(cell) != 0 || world.CheckPlacement(wall, cell, 0) != PlacementIssue.None) continue;
-                    Vector3 center = world.WorldCenter(wall, cell, 0);
-                    if (ProjectNeo.Combat.CharacterActor.ActiveActors.Any(actor => Vector3.Distance(actor.transform.position, center) < 6f)) continue;
-                    return cell;
-                }
-            Assert.Fail("빈 칸이 없다.");
-            return default;
-        }
+        Vector2Int FreeCell(params Vector2Int[] taken) => GameBuildCellFinder.FreeWallCell(world, wall, taken);
 
         PlacedStructure Build(Vector2Int cell)
         {
