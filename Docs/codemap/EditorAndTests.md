@@ -123,6 +123,7 @@ Last Updated: 2026-11-21 16:13:08 (KST)
 - `CombatPrototypePlayTests.cs`: Movement, collisions, windup, range, LoS, death, camera collision avoidance.
 - `UnitCombatPlayTests.cs`: Targeting, projectile ally penetration, agent death, 10v10 combat, DecisionInterval/offset collider regressions.
 - `ConstructionPlayTests.cs`: Camera 4-way orbit, non-snapping interpolation, preview safety, async NavMesh rebuilds, unit displacement, stairs, collapse. Destination-collapse Move/Engage covers rebuild start delays 0–7 frames (16 cases), retaining >1m movement and requiring <0.6m ground arrival.
+- `GameBuildCellFinder.cs` (`QA-basin-build-cell-tests`): shared PlayMode helper `FreeWallCell(world, wall, params Vector2Int[] taken)` that scans the whole construction grid for a cell where a wall can be placed; used by `GameBuildEconomyPlayTests`, `GameConstructionWorkPlayTests` and `GameArtisanWorkTabPlayTests`.
 - `StackedConstructionPlayTests.cs`: 2nd/3rd-tier stacking, multi-tier NavMesh connectivity, unit elevation without damage, collapse settling.
 - `WallCommandPlayTests.cs`: View/input toggling, order persistence, wall traversal, stair loss handling, collapse handling.
 - `SquadCommandPlayTests.cs`: Squad movement, Hold posture, Attack engagement, screen-center targeting.
