@@ -24,6 +24,7 @@ namespace ProjectNeo.Walls
         public Vector2 Focus => focus;
         public float ZoomSize => zoom;
         public float MinimumGridLinePixels => settings.MinimumGridLinePixels;
+        public BuildCameraSettings Settings => settings;
         public void Configure(ConstructionWorld owner, BuildCameraSettings cameraSettings)
         { world = owner; settings = cameraSettings; }
         void Awake()

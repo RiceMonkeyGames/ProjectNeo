@@ -430,14 +430,16 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
-        public IEnumerator 기본_성은_외벽으로_닫혀_있고_안뜰에서_성벽_위로_올라갈_수_있다()
+        public IEnumerator 기본_성은_북쪽_성벽으로_닫혀_있고_성_안의_시설_NPC까지_걸어갈_수_있다()
         {
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
             LogAssert.NoUnexpectedReceived();
             var world = Object.FindAnyObjectByType<ConstructionWorld>();
-            Assert.AreEqual(345f, world.Grid.Width * world.Grid.CellSize);
-            Assert.AreEqual(397.5f, world.Grid.Depth * world.Grid.CellSize);
+            // 분지 맵(SIEGE-40): 5m 칸 42×12 북쪽 성벽 띠, 성벽은 맨 안쪽 줄(z 0), 성은 격자 남쪽 너머 분지다.
+            Assert.AreEqual(210f, world.Grid.Width * world.Grid.CellSize);
+            Assert.AreEqual(60f, world.Grid.Depth * world.Grid.CellSize);
+            Assert.IsTrue(world.Grid.CastleBehindSouthEdge);
             var facilities = world.transform.Find("Geometry/CourtyardLayout");
             Assert.IsNotNull(facilities);
             foreach (string name in new[] { "Tavern", "Shop", "Training", "Smithy", "Construction", "HeroHall" })
@@ -445,35 +447,20 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(1, world.Structures.Count(piece => piece.Placement.Definition.Kind == BuildPieceKind.Gate));
             PlacedStructure gate = world.Structures.Single(piece => piece.Placement.Definition.Kind == BuildPieceKind.Gate);
             Assert.IsTrue(gate.Placement.IsFixed);
+            Assert.IsTrue(world.Layout.Placements.All(piece => piece.Cell.y == 0), "기본 성은 성벽 한 줄이다.");
             var center = Object.FindAnyObjectByType<SquadCommandCenter>();
             Vector3 inside = center.Squads[0].Members[0].transform.position;
-            float height = gate.Placement.Definition.Height;
-            Vector3 wallTop = gate.transform.position + new Vector3(-9f, height, 0f);
-            Vector3 outside = gate.transform.position + new Vector3(0f, 0f, 12f);
-            Assert.IsTrue(NavMesh.SamplePosition(inside, out NavMeshHit from, 1f, NavMesh.AllAreas), "안뜰 시작 자리 " + inside);
-            Assert.IsTrue(NavMesh.SamplePosition(wallTop, out NavMeshHit top, 0.5f, NavMesh.AllAreas), "성벽 위가 걸을 수 있어야 한다.");
-            Assert.IsTrue(NavMesh.SamplePosition(outside, out NavMeshHit field, 0.5f, NavMesh.AllAreas), "성 밖 들판이 있어야 한다.");
-            Assert.Less(Mathf.Abs(field.position.y), 0.5f);
-
+            Vector3 outside = gate.transform.position + world.transform.forward * 12f;
+            Assert.IsTrue(NavMesh.SamplePosition(inside, out NavMeshHit from, 1f, NavMesh.AllAreas), "성 안 시작 자리 " + inside);
+            Assert.IsTrue(NavMesh.SamplePosition(outside, out NavMeshHit field, 1f, NavMesh.AllAreas), "성 밖 들판이 있어야 한다.");
             var path = new NavMeshPath();
-            NavMesh.CalculatePath(from.position, top.position, NavMesh.AllAreas, path);
-            Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, "안뜰에서 계단으로 성벽 위에 닿아야 한다.");
             NavMesh.CalculatePath(from.position, field.position, NavMesh.AllAreas, path);
-            Assert.AreNotEqual(NavMeshPathStatus.PathComplete, path.status, "성문과 외벽이 온전하면 걸어서 밖으로 나갈 수 없다.");
+            Assert.AreNotEqual(NavMeshPathStatus.PathComplete, path.status, "성문과 성벽이 온전하면 걸어서 밖으로 나갈 수 없다.");
+            // 성 안에서 성벽 위로 오르는 길은 아직 없다(QA-basin-stacked-tests에서 확인, 별도 작업).
 
             var player = Object.FindAnyObjectByType<PlayerInputController>(FindObjectsInactive.Include);
-            Vector3 playerLocal = world.LocalPoint(player.transform.position);
-            Assert.AreEqual(0f, playerLocal.y, 0.1f, "플레이어는 안뜰 바닥에서 시작한다.");
-            // 7.5m 칸의 성벽 고리 x 10~35, z 11~36(SIEGE-36) 안쪽 안뜰.
-            Assert.Greater(playerLocal.x, 11f * world.Grid.CellSize);
-            Assert.Less(playerLocal.x, 35f * world.Grid.CellSize);
-            Assert.Greater(playerLocal.z, 12f * world.Grid.CellSize);
-            Assert.Less(playerLocal.z, 36f * world.Grid.CellSize);
-            var perimeter = world.Layout.Placements.Where(piece => piece.Definition.Kind != BuildPieceKind.Stairs).ToArray();
-            Assert.AreEqual(195f, (perimeter.Max(piece => piece.Cell.x + piece.Size.x) - perimeter.Min(piece => piece.Cell.x)) * world.Grid.CellSize);
-            Assert.AreEqual(195f, (perimeter.Max(piece => piece.Cell.y + piece.Size.y) - perimeter.Min(piece => piece.Cell.y)) * world.Grid.CellSize);
-            Assert.AreEqual(120f, (world.Grid.Depth - perimeter.Max(piece => piece.Cell.y + piece.Size.y)) * world.Grid.CellSize);
-            // 시설마다 입구 앞 NPC가 있고(SIEGE-36), 안뜰에서 그 NPC 앞까지 걸어갈 수 있다(조형물·건물이 길을 막지 않는다).
+            Assert.Less(world.LocalPoint(player.transform.position).z, 0f, "플레이어는 성벽 뒤 성 안에서 시작한다.");
+            // 시설마다 입구 앞 NPC가 있고(SIEGE-36), 성 안에서 그 NPC 앞까지 걸어갈 수 있다(조형물·건물이 길을 막지 않는다).
             foreach (string name in new[] { "Tavern", "Shop", "Training", "Smithy", "Construction", "HeroHall" })
             {
                 var station = facilities.Find(name).GetComponent<PreparationStation>();
@@ -493,18 +480,20 @@ namespace ProjectNeo.Tests
             yield return null;
             Assert.IsTrue(Object.FindAnyObjectByType<GamePhaseView>().EnterConstruction());
             var camera = Object.FindAnyObjectByType<ConstructionCameraController>();
+            var world = Object.FindAnyObjectByType<ConstructionWorld>();
             Vector2 focus = camera.Focus;
             float zoom = camera.ZoomSize;
-            camera.Pan(new Vector2(30f, 40f));
-            Assert.AreEqual(focus + new Vector2(30f, 40f), camera.Focus);
+            // 분지 맵 판은 210×60m다(SIEGE-40). 판 안에 머무는 만큼 옮긴다.
+            camera.Pan(new Vector2(30f, 10f));
+            Assert.AreEqual(focus + new Vector2(30f, 10f), camera.Focus);
             camera.Zoom(2f);
             Assert.Less(camera.ZoomSize, zoom);
             camera.Zoom(1000f);
-            Assert.AreEqual(20f, camera.ZoomSize);
+            Assert.AreEqual(camera.Settings.MinZoom, camera.ZoomSize);
             camera.Zoom(-1000f);
-            Assert.AreEqual(320f, camera.ZoomSize);
+            Assert.AreEqual(camera.Settings.MaxZoom, camera.ZoomSize);
             camera.Pan(new Vector2(10000f, -10000f));
-            Assert.AreEqual(new Vector2(345f, 0f), camera.Focus);
+            Assert.AreEqual(new Vector2(world.Grid.Width * world.Grid.CellSize, 0f), camera.Focus);
             camera.ResetNavigation();
             Assert.AreEqual(focus, camera.Focus);
             Assert.AreEqual(zoom, camera.ZoomSize);
@@ -607,10 +596,10 @@ namespace ProjectNeo.Tests
                 Assert.Greater(camera.ZoomSize, startZoom * 0.85f);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = position, scroll = Vector2.up * 1000f });
                 yield return null;
-                Assert.AreEqual(20f, camera.ZoomSize);
+                Assert.AreEqual(camera.Settings.MinZoom, camera.ZoomSize);
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = position, scroll = Vector2.down * 1000f });
                 yield return null;
-                Assert.AreEqual(320f, camera.ZoomSize);
+                Assert.AreEqual(camera.Settings.MaxZoom, camera.ZoomSize);
 
                 camera.Pan(new Vector2(10f, 10f));
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Home));
@@ -661,7 +650,7 @@ namespace ProjectNeo.Tests
                 StationNpc npc = station.Npc;
                 Assert.IsNotNull(npc, "건설소에는 NPC가 있다.");
                 Vector3 near = npc.transform.position + npc.transform.forward * 2.2f;
-                near.y = 0f;
+                near.y = npc.transform.position.y; // 분지 맵의 성 안 땅은 높이 0이 아니다(SIEGE-40).
                 motor.enabled = false; player.transform.position = near; motor.enabled = true;
                 yield return null;
                 Cursor.lockState = CursorLockMode.Locked;

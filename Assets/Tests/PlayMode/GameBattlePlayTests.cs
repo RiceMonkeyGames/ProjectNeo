@@ -100,37 +100,23 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
-        public IEnumerator 기존_깃발은_즉시_시작하지_않고_전투_시작_후_먼_들판의_적이_성을_향해_온다()
+        public IEnumerator 분지_맵에는_전투_시작_깃발이_없고_전투_시작_후_먼_들판의_적이_성을_향해_온다()
         {
             Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
             Assert.Greater(battle.Enemies.Count, 0);
             Assert.IsTrue(battle.Enemies.All(enemy => !enemy.gameObject.activeSelf));
-            var station = Object.FindAnyObjectByType<BattleStartStation>();
-            var interaction = Object.FindAnyObjectByType<PreparationInteraction>();
-            var bounds = station.GetComponent<BoxCollider>().bounds;
-            var motor = player.GetComponent<CharacterController>();
-            motor.enabled = false;
-            player.transform.position = new Vector3(bounds.center.x, 0f, bounds.min.z - 2f);
-            motor.enabled = true;
-            yield return null;
-            Cursor.lockState = CursorLockMode.Locked;
-            var camera = Object.FindAnyObjectByType<FirstPersonCamera>();
-            camera.transform.rotation = Quaternion.LookRotation(Vector3.forward);
-            Physics.SyncTransforms();
-            interaction.RefreshTarget();
-            Assert.IsNull(interaction.Target);
-            Assert.IsFalse(interaction.TryInteract());
-            Assert.IsFalse(station.Interact());
-            Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
+            // 분지 격자에서는 전투 시작 깃발을 두지 않는다(SIEGE-40, GameBattleSetup).
+            Assert.IsNull(Object.FindAnyObjectByType<BattleStartStation>());
             Assert.IsTrue(battle.TryStartBattle());
             Assert.AreEqual(GamePhase.Battle, GameSession.Flow.Phase);
             Assert.IsTrue(battle.IsRunning);
             Assert.IsTrue(battle.Enemies.All(enemy => enemy.gameObject.activeSelf));
-            Assert.IsFalse(station.Interact(), "중복 전투 시작을 막는다.");
+            Assert.IsFalse(battle.TryStartBattle(), "중복 전투 시작을 막는다.");
             Assert.IsFalse(Object.FindAnyObjectByType<GamePhaseView>().EnterConstruction());
             Vector3 start = battle.Enemies[0].transform.position;
-            // 북쪽 외벽 바깥면(z 277.5m, SIEGE-36)에서 70m 넘게 떨어진 들판에서 나온다.
-            Assert.Greater(start.z - world.transform.TransformPoint(new Vector3(176.25f, 0f, 277.5f)).z, 70f);
+            // 북쪽 성벽 바깥면에서 70m 넘게 떨어진 들판에서 나온다(출현 칸 (29, 19), SIEGE-40).
+            float wallFace = world.transform.TransformPoint(new Vector3(0f, 0f, world.Grid.CellSize)).z;
+            Assert.Greater(start.z - wallFace, 70f);
             for (int i = 0; i < 120; i++) yield return null;
             Assert.Less(battle.Enemies[0].transform.position.z, start.z - 1f, "적이 먼 들판에서 성으로 접근해야 한다.");
         }
