@@ -1,9 +1,9 @@
 ---
 id: QA-basin-flow-tests
 title: Game Flow Tests Assume The Old Map And Battle Start Flag
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/qa-basin-flow-tests
 area: QA
 depends_on: [SIEGE-40]
 created: 2026-11-29
