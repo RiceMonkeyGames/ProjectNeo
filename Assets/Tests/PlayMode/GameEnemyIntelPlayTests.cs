@@ -60,6 +60,16 @@ namespace ProjectNeo.Tests
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
+        static void AssertNoOverlapRects(EnemyIntelHud hud, params RectTransform[] others)
+        {
+            Rect intelArea = ScreenRect(hud.transform.Find("EnemyIntel"));
+            foreach (RectTransform other in others)
+            {
+                Assert.IsNotNull(other);
+                Assert.IsFalse(intelArea.Overlaps(ScreenRect(other)), "적 목록 창이 " + other.name + "와 겹치지 않는다.");
+            }
+        }
+
         static void AssertNoOverlap(EnemyIntelHud hud, params string[] names)
         {
             Rect intelArea = ScreenRect(hud.transform.Find("EnemyIntel"));
@@ -122,8 +132,9 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(battle.TryStartBattle());
             yield return null;
             Assert.IsTrue(hud.IsShowing, "전투 중에는 창을 닫아 두어도 보인다.");
-            // 전투 중에는 예전 자리(왼쪽 분대 목록 아래)로 돌아가 오른쪽 위 전투 상태 상자를 피한다.
-            AssertNoOverlap(hud, "SquadsBacking", "BattleStatus");
+            // UI-13 전투 HUD A안: 전투 중에도 준비 때 자리(칩 아래)에 서서 분대 카드·전투 상황판 칩과 겹치지 않는다.
+            AssertNoOverlapRects(hud, Object.FindAnyObjectByType<PrepSquadCardsHud>().Area,
+                Object.FindAnyObjectByType<BattleStatusHud>().HeaderArea, Object.FindAnyObjectByType<BattleStatusHud>().ChipArea);
             Assert.AreEqual($"{EnemyIntelHud.BattleTitle} 3", hud.Title);
             Assert.IsTrue(battle.Intel.AnyHidden, "둘째 웨이브는 아직 나오지 않았다.");
 

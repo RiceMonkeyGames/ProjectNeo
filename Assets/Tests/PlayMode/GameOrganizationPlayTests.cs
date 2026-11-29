@@ -162,6 +162,8 @@ namespace ProjectNeo.Tests
         [UnityTest]
         public IEnumerator 편성_키를_다시_누르면_창이_닫힌다()
         {
+            // 편집기 창이 포커스를 잃어도 키 입력이 들어가게 한다(다른 입력 테스트와 같은 방식).
+            using var inputScope = new FocusIndependentInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
             try
             {

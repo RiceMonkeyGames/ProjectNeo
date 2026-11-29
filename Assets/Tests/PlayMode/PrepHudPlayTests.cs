@@ -100,12 +100,12 @@ namespace ProjectNeo.Tests
                 for (int b = a + 1; b < areas.Length; b++)
                     Assert.IsFalse(areas[a].Overlaps(areas[b]), $"{a} / {b}");
 
-            // 전투가 시작되면 자원 바와 카드는 숨고 단계 상자와 시험용 목록이 돌아온다.
+            // UI-13 전투 HUD A안: 전투가 시작되면 자원 바는 숨고 분대 카드는 그대로 보이며 전투 상황판이 나온다.
             Assert.IsTrue(battle.TryStartBattle());
             yield return null;
-            Assert.IsFalse(bar.IsShowing || cards.IsShowing);
-            Assert.IsTrue(hud.transform.Find("Panel").gameObject.activeSelf);
-            Assert.IsTrue(list.ListVisible);
+            Assert.IsFalse(bar.IsShowing);
+            Assert.IsTrue(cards.IsShowing, "분대 카드는 전투에서도 보인다.");
+            Assert.IsTrue(BattleStatusHud.Showing);
         }
 
         [UnityTest]
@@ -190,10 +190,10 @@ namespace ProjectNeo.Tests
                 StringAssert.Contains($"{interaction.EquipmentKey} - 장비", keys.Body);
                 Assert.IsFalse(keys.Rows.Any(row => row.gameObject.activeSelf && row.RightAligned), "펼치면 줄은 다시 왼쪽 정렬이다.");
 
-                // 다른 화면(건설)에서는 가이드와 안내 줄이 보이지 않는다.
+                // 건설 화면에서는 같은 자리의 키 가이드가 건설 키를 보여 준다(UI-13). 탐색용 안내 줄은 없다.
                 Assert.IsTrue(Object.FindAnyObjectByType<GamePhaseView>().EnterConstruction());
                 yield return null; yield return null;
-                Assert.IsFalse(keys.IsShowing || keys.HintShowing);
+                Assert.IsTrue(keys.IsShowing, "건설 모드에서도 키 가이드가 보인다.");
                 Assert.AreEqual(string.Empty, hud.ContextPrompt);
             }
             finally
