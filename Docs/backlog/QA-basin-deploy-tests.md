@@ -1,9 +1,9 @@
 ---
 id: QA-basin-deploy-tests
 title: Squad Deploy And Move Tests On The Basin Map
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/qa-basin-deploy-tests
 area: QA
 depends_on: [SIEGE-40]
 created: 2026-11-29
