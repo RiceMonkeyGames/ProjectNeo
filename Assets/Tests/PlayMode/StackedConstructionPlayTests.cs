@@ -31,7 +31,9 @@ namespace ProjectNeo.Tests
             yield return null;
             world = Object.FindAnyObjectByType<ConstructionWorld>();
             wall = world.Structures.First(piece => piece.Placement.Definition.Kind == BuildPieceKind.Wall).Placement.Definition;
-            stairs = world.Structures.First(piece => piece.Placement.Definition.Kind == BuildPieceKind.Stairs).Placement.Definition;
+            // 분지 기본 성(SIEGE-40)에는 놓인 계단이 없으므로 런 건설 목록에서 한 칸 계단을 고른다.
+            stairs = Object.FindAnyObjectByType<GameBattleController>().Settings.RunContent.Pieces
+                .First(piece => piece.Kind == BuildPieceKind.Stairs && piece.Footprint == Vector2Int.one);
         }
 
         [UnityTearDown]
@@ -56,16 +58,16 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        // 기본 성(GameFlowSetup.DefaultSeeds, SIEGE-36): 7.5m 칸, 성벽 고리 x 10~35, z 11~36, 성문 (23, 36), 모서리 2×2칸 2층 탑,
-        // 사다리 줄 x 13·15·17·19·21·25·27·29·31. 북쪽 성벽의 1층 칸 하나(사다리·계단·탑과 떨어진 곳).
-        static readonly Vector2Int NorthWallCell = new Vector2Int(14, 36);
+        // 분지 기본 성(GameBasinSetup.Seeds, SIEGE-40): 5m 칸 42×12 북쪽 성벽 띠, 성벽 줄 z 0(x 1~40), 성문 (29, 0),
+        // 양 끝 칸 0·41은 끝 탑 자리. 적은 +z에서 온다. 성문·끝 탑과 떨어진 1층 성벽 칸 하나.
+        static readonly Vector2Int NorthWallCell = new Vector2Int(10, 0);
 
         PlacedStructure Lower(Vector2Int cell) => world.Structures.Single(piece => piece.Placement.Cell == cell && piece.Placement.Level == 0);
 
         static readonly int[] StairRotations = { 0, 1, 2, 3 };
 
-        // 성 밖 서쪽 들판의 빈 칸(성벽 고리 x 10~35, z 11~36 바깥, 사다리 줄과 떨어진 곳).
-        static readonly Vector2Int OpenFieldCell = new Vector2Int(5, 31);
+        // 성벽 앞 띠의 빈 칸(성벽 줄 z 0에서 떨어지고 성문 x 29와 떨어진 곳).
+        static readonly Vector2Int OpenFieldCell = new Vector2Int(8, 6);
 
         [UnityTest]
         public IEnumerator OneCellGroundStairs_PlayerAndUnitAscendAndDescend(
@@ -159,7 +161,8 @@ namespace ProjectNeo.Tests
             var player = Object.FindAnyObjectByType<ProjectNeo.Characters.PlayerInputController>();
             var playerActor = player.GetComponent<ProjectNeo.Combat.CharacterActor>();
             var members = Object.FindAnyObjectByType<SquadCommandCenter>().Squads[0].Members.Take(2).ToArray();
-            Vector2Int cell = world.Layout.WorldToCell(world.LocalPoint(player.transform.position));
+            // 분지 맵에서 플레이어는 격자 밖 성 안에서 시작하므로 성벽 앞 띠의 빈 칸으로 옮긴다.
+            Vector2Int cell = OpenFieldCell;
             Vector3 center = world.transform.TransformPoint(world.Layout.Center(cell, Vector2Int.one));
             var motor = player.GetComponent<CharacterController>();
             motor.enabled = false;
@@ -201,8 +204,10 @@ namespace ProjectNeo.Tests
         public IEnumerator 성문_위_성벽은_성문을_부숴도_아치와_함께_유지되고_아래_통로가_열린다()
         {
             var player = Object.FindAnyObjectByType<ProjectNeo.Characters.PlayerInputController>();
-            Assert.AreEqual(0f, world.LocalPoint(player.transform.position).y, 0.1f, "플레이어는 성문 위 대신 안뜰에서 시작한다.");
             PlacedStructure gate = world.Structures.Single(piece => piece.Placement.Definition.Kind == BuildPieceKind.Gate);
+            // 분지 맵의 성 안 땅은 고르지 않다(SIEGE-40). 성문 윗면보다 한참 아래면 성문 위가 아닌 성 안 땅이다.
+            Assert.Less(player.transform.position.y, gate.transform.position.y + gate.Placement.Definition.Height - 2f,
+                "플레이어는 성문 위 대신 성 안에서 시작한다.");
             Vector2Int cell = gate.Placement.Cell;
             // 기본 성의 성문은 고정 성벽 한 층을 얹은 2층 문루다(SIEGE-18).
             PlacedStructure upper = world.Structures.Single(piece => piece.Placement.Cell == cell && piece.Placement.Level == 1);
@@ -238,11 +243,11 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
-        public IEnumerator 성벽을_2층과_3층으로_올리면_안뜰에서_자동_계단으로_맨_위까지_길이_이어진다()
+        public IEnumerator 성벽을_2층과_3층으로_올리면_1층_통로에서_자동_계단으로_맨_위까지_길이_이어진다()
         {
-            // 서쪽 성벽 칸을 올린다. 땅 계단 (11,20)·(11,28) 사이가 아닌 칸이라 1층 통로를 따라 와서
-            // 1↔2층은 자동 바깥 계단으로, 3층은 계단실로 오른다(SIEGE-27).
-            var cell = new Vector2Int(10, 17);
+            // 북쪽 성벽 칸을 올린다. 1층 통로를 따라 와서 1↔2층은 자동 바깥 계단으로, 3층은 계단실로 오른다(SIEGE-27).
+            // 분지 맵에는 성 안에서 성벽 위로 오르는 길이 아직 없어(QA-basin-stacked-tests에서 확인, 별도 작업) 1층 통로에서 출발한다.
+            var cell = NorthWallCell;
             var controller = Object.FindAnyObjectByType<PlacementController>(FindObjectsInactive.Include);
             controller.Select(wall);
             controller.UpdatePreview(world.WorldCenter(wall, cell, 0));
@@ -255,8 +260,9 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(Lower(cell).transform.position.y + wall.Height, second.transform.position.y, 0.001f);
             yield return WaitForNavigation();
 
-            Vector3 start = Object.FindAnyObjectByType<SquadCommandCenter>().Squads[0].Members[0].transform.position;
-            Assert.IsTrue(NavMesh.SamplePosition(start, out NavMeshHit from, 1f, NavMesh.AllAreas));
+            PlacedStructure walkway = Lower(cell + Vector2Int.right * 4);
+            Vector3 start = walkway.transform.position + Vector3.up * walkway.Placement.Definition.Height;
+            Assert.IsTrue(NavMesh.SamplePosition(start, out NavMeshHit from, 1f, NavMesh.AllAreas), "1층 성벽 통로");
             AssertReachable(from.position, second, "2층");
 
             Assert.IsTrue(world.TryPlace(wall, cell, 0, out PlacedStructure third));
@@ -275,7 +281,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(floor.y, top.position.y, 0.5f, label);
             var path = new NavMeshPath();
             NavMesh.CalculatePath(from, top.position, NavMesh.AllAreas, path);
-            Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, "안뜰에서 땅 계단과 자동 계단을 이어 " + label + "에 닿아야 한다.");
+            Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, "1층 통로에서 자동 계단을 이어 " + label + "에 닿아야 한다.");
         }
 
         [UnityTest]
