@@ -81,6 +81,27 @@ namespace ProjectNeo.Tests
         }
 
         [Test]
+        public void Tower_FitsTheSingleWallRow_BecauseTheBasinBehindIsInside()
+        {
+            // QA-basin-tower-tests: 안쪽 줄의 안쪽 이웃(z -1)은 격자 밖이지만 분지라 성 안이다.
+            var tower = Track(BuildPieceDefinition.Create(BuildPieceKind.Tower, "tower", new Vector2Int(2, 2), 5f, 400f));
+            BattlementRules.CollectOutside(layout, grid, outside);
+            var replaced = new List<BuildPlacement>();
+            Assert.AreEqual(PlacementIssue.None, TowerRules.CheckInLine(layout, grid, outside, tower, new Vector2Int(2, 0), 0, replaced));
+            Assert.AreEqual(2, replaced.Count, "성벽 줄 두 칸을 바꿔 끼운다.");
+            Assert.AreEqual(PlacementIssue.TowerNeedsWall, TowerRules.CheckInLine(layout, grid, outside, tower, new Vector2Int(2, 2), 0),
+                "성벽 앞 띠의 빈 땅");
+
+            var ring = Track(BuildGridDefinition.Create(6, 4, 5f, 4, blockedSideCells: 1));
+            var ringLayout = new BuildLayout(ring);
+            for (int x = 1; x <= 4; x++) Assert.IsTrue(ringLayout.TryPlace(wall, new Vector2Int(x, 0), 0, out _));
+            var ringOutside = new HashSet<Vector2Int>();
+            BattlementRules.CollectOutside(ringLayout, ring, ringOutside);
+            Assert.AreEqual(PlacementIssue.TowerNeedsWall, TowerRules.CheckInLine(ringLayout, ring, ringOutside, tower, new Vector2Int(2, 0), 0),
+                "깃발 없이는 격자 남쪽 밖이 바깥이라 혼자 선 성벽이다.");
+        }
+
+        [Test]
         public void WithoutTheFlag_OffGridIsStillOutside_LikeTheRingCastle()
         {
             var ring = Track(BuildGridDefinition.Create(6, 4, 5f, 4));

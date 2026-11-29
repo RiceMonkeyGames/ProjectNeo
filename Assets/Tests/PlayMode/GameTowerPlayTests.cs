@@ -57,7 +57,7 @@ namespace ProjectNeo.Tests
         RunState State => GameSession.Flow.Run.State;
         GameConstructionWork Work => economy.Work;
 
-        // 남쪽 성벽(바깥 = 남)부터 망루를 놓을 수 있고 근처에 유닛이 없는 자리를 찾는다.
+        // 성벽 줄 앞쪽(z가 작은 줄)부터 망루를 놓을 수 있고 근처에 유닛이 없는 자리를 찾는다.
         Vector2Int FindSpot(out List<BuildPlacement> replaced)
         {
             replaced = new List<BuildPlacement>();
