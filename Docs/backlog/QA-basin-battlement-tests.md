@@ -1,9 +1,9 @@
 ---
 id: QA-basin-battlement-tests
 title: Battlement Tests Assume The 26-Cell Wall Ring
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/qa-basin-battlement-tests
 area: QA
 depends_on: [SIEGE-40]
 created: 2026-11-29
