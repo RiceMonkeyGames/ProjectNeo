@@ -1,9 +1,9 @@
 ---
 id: SIEGE-43
 title: Citizens On The Basin Town Paths
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/siege-43
 area: SIEGE
 depends_on: [SIEGE-40, SIEGE-36]
 created: 2026-11-29
