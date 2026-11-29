@@ -68,15 +68,16 @@ namespace ProjectNeo.Tests
             var hud = Object.FindAnyObjectByType<GameFlowHud>();
             var command = Object.FindAnyObjectByType<SquadCommandHud>();
             Assert.IsFalse(hud.transform.Find("InteractionPrompt").gameObject.activeSelf);
-            Assert.IsTrue(hud.transform.Find("BattleStatus").gameObject.activeSelf);
-            Transform[] panels = { hud.transform.Find("Panel"), hud.transform.Find("BattleStatus"),
-                command.transform.Find("SquadsBacking"), command.transform.Find("HelpBacking") };
-            foreach (string name in new[] { "Squads", "Help" })
-            {
-                Rect backing = Bounds(command.transform.Find(name + "Backing"));
-                Rect label = Bounds(command.transform.Find(name));
-                Assert.IsTrue(backing.Contains(label.min) && backing.Contains(label.max), name + " 배경이 글자를 감싸야 한다.");
-            }
+            // UI-13 전투 HUD A안: 전투 상황판(머리판·칩)이 예전 오른쪽 위 BattleStatus 상자를 대신하고,
+            // 분대 카드와 키 가이드가 준비 때 자리에 그대로 보인다.
+            var board = Object.FindAnyObjectByType<BattleStatusHud>();
+            Assert.IsTrue(BattleStatusHud.Showing && board.Visible, "전투 상황판이 보인다.");
+            Assert.IsFalse(hud.transform.Find("BattleStatus").gameObject.activeInHierarchy, "예전 전투 상태 상자는 숨긴다.");
+            var cards = Object.FindAnyObjectByType<PrepSquadCardsHud>();
+            var guide = Object.FindAnyObjectByType<KeyListHud>();
+            Assert.IsTrue(cards.IsShowing, "분대 카드가 전투에서도 보인다.");
+            Assert.IsTrue(guide.IsShowing, "전투 키 가이드가 보인다.");
+            RectTransform[] panels = { board.HeaderArea, board.ChipArea, cards.Area, guide.Area };
             for (int a = 0; a < panels.Length; a++)
                 for (int b = a + 1; b < panels.Length; b++)
                     Assert.IsFalse(Bounds(panels[a]).Overlaps(Bounds(panels[b])), panels[a].name + " / " + panels[b].name);
