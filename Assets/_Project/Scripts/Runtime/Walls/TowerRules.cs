@@ -90,11 +90,9 @@ namespace ProjectNeo.Walls
                     }
                 if (!fits || inner.Count == 0) continue;
                 // 안쪽 줄의 안쪽 이웃이 성 바깥이면 성벽 줄이 아니다(혼자 선 성벽).
+                // 분지 맵처럼 성이 격자 남쪽 너머에 있으면 격자 남쪽 밖은 성 안이다(SIEGE-40, QA-basin-tower-tests).
                 foreach (Vector2Int key in inner)
-                {
-                    Vector2Int behind = key - outward;
-                    if (behind.x < 0 || behind.y < 0 || behind.x >= grid.Width || behind.y >= grid.Depth || outside.Contains(behind)) fits = false;
-                }
+                    if (BattlementRules.IsOutside(grid, outside, key - outward)) fits = false;
                 if (!fits) continue;
                 if (StairLeansOn(layout, inner)) { best = PlacementIssue.Occupied; continue; }
                 if (replaced != null)
