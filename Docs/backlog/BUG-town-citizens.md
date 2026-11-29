@@ -1,9 +1,9 @@
 ---
 id: BUG-town-citizens
 title: No Citizens Walk The Basin Town
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/bug-town-citizens
 area: PREP
 depends_on: [SIEGE-40]
 created: 2026-11-29
