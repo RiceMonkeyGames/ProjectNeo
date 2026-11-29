@@ -69,10 +69,13 @@ namespace ProjectNeo.Tests
             Assert.IsNotNull(battlements, "Game 씬 성에 자동 성가퀴가 붙어 있어야 한다.");
             yield return null;
             Assert.AreEqual(BattlementStyle.Parapet, battlements.Style, "새 런은 방어 시설 1레벨 = 낮은 난간이다.");
-            int ringCells = world.Structures.Where(p => p.Placement.Definition.Kind != BuildPieceKind.Stairs)
+            // 분지 기본 성(SIEGE-40): 북쪽 성벽 한 줄(z 0)의 지을 수 있는 칸마다 성벽(성문 칸 포함). 양 끝 탑 칸은 비어 있다.
+            int wallRowCells = Enumerable.Range(0, world.Grid.Width).Count(x => world.Grid.IsBuildable(new Vector2Int(x, 0)));
+            int castleCells = world.Structures.Where(p => p.Placement.Definition.Kind != BuildPieceKind.Stairs)
                 .Select(p => p.Placement.Cell).Distinct().Count();
-            Assert.AreEqual(104, ringCells, "7.5m 칸 26칸 성벽 고리 100칸 + 모서리 탑 안쪽 칸 4(SIEGE-36).");
-            Assert.AreEqual(100, battlements.BuiltCount, "바깥 면이 있는 고리 칸마다 선다. 모서리 탑 안쪽 칸은 바깥 면이 없어 서지 않는다.");
+            Assert.AreEqual(wallRowCells, castleCells, "성벽 줄 칸마다 성 조각이 있다.");
+            Assert.IsTrue(world.Structures.All(p => p.Placement.Cell.y == 0), "기본 성은 성벽 한 줄이다.");
+            Assert.AreEqual(castleCells, battlements.BuiltCount, "성벽 줄 칸마다 바깥(북) 면에 선다.");
 
             PlacedStructure wall = NorthWallWithoutLadder();
             Assert.AreEqual(North, battlements.FacesAt(wall.Placement.Cell), "북쪽 성벽은 바깥(북) 면에만 선다.");
@@ -163,28 +166,26 @@ namespace ProjectNeo.Tests
         System.Collections.Generic.Dictionary<Vector2Int, int> AllFaces() =>
             world.Structures.Select(p => p.Placement.Cell).Distinct().ToDictionary(cell => cell, cell => battlements.FacesAt(cell));
 
-        // BUG-battlement-inner-faces: 성벽 고리 모서리 두 칸이 무너진 성을 저장·불러와도 성가퀴 면이 같고, 안뜰 쪽 면에는 서지 않는다.
+        // BUG-battlement-inner-faces, 분지 맵(SIEGE-40): 북쪽 성벽 가운데 두 칸이 무너진 성을 저장·불러와도 성가퀴 면이 같고,
+        // 성 안(남) 쪽 면과 틈을 향한 끝 면에는 서지 않는다.
         [UnityTest]
-        public IEnumerator GappedDefaultRing_KeepsTheSameFaces_AfterPreparationAndRestore()
+        public IEnumerator GappedNorthWall_KeepsTheSameFaces_AfterPreparationAndRestore()
         {
             yield return null;
-            int north = world.Structures.Where(p => p.Placement.Definition.Kind == BuildPieceKind.Wall).Max(p => p.Placement.Cell.y);
-            int west = world.Structures.Where(p => p.Placement.Definition.Kind == BuildPieceKind.Wall).Min(p => p.Placement.Cell.x);
-            int south = world.Structures.Where(p => p.Placement.Definition.Kind == BuildPieceKind.Wall).Min(p => p.Placement.Cell.y);
-            foreach (int x in new[] { west, west + 1 })
-                world.Collapse(world.Structures.First(p => p.Placement.Cell == new Vector2Int(x, north)));
+            const int GapX = 10;
+            foreach (int x in new[] { GapX, GapX + 1 })
+                world.Collapse(world.Structures.First(p => p.Placement.Cell == new Vector2Int(x, 0)));
             yield return null;
-            Assert.IsNull(world.Layout.Top(new Vector2Int(west, north)), "북서쪽 모서리에 두 칸짜리 틈이 났다.");
+            Assert.IsNull(world.Layout.Top(new Vector2Int(GapX, 0)), "북쪽 성벽에 두 칸짜리 틈이 났다.");
 
             // 준비 단계에 들어설 때 다시 판정한다.
             battlements.RecomputeOutside();
             var prepared = AllFaces();
-            const int East = 1 << 1, South = 1 << 2, West = 1 << 3;
-            Assert.AreEqual(West, prepared[new Vector2Int(west, north - 1)], "틈 옆 서쪽 성벽: 바깥 면에만, 틈을 향한 끝 면은 비운다");
-            Assert.AreEqual(North, prepared[new Vector2Int(west + 2, north)], "틈 옆 북쪽 성벽: 바깥 면에만, 틈을 향한 끝 면은 비운다");
-            Assert.AreEqual(West, prepared[new Vector2Int(west, (north + south) / 2)], "서쪽 성벽 가운데는 바깥(서) 면에만");
-            Assert.AreEqual(South, prepared[new Vector2Int(west + 8, south)], "남쪽 성벽은 바깥(남) 면에만");
-            Assert.AreEqual(0, prepared[new Vector2Int(west, north - 1)] & East, "안뜰 쪽 면은 비어 있다");
+            const int South = 1 << 2;
+            Assert.AreEqual(North, prepared[new Vector2Int(GapX - 1, 0)], "틈 서쪽 성벽: 바깥 면에만, 틈을 향한 끝 면은 비운다");
+            Assert.AreEqual(North, prepared[new Vector2Int(GapX + 2, 0)], "틈 동쪽 성벽: 바깥 면에만, 틈을 향한 끝 면은 비운다");
+            Assert.AreEqual(North, prepared[new Vector2Int(20, 0)], "성벽 가운데는 바깥(북) 면에만");
+            Assert.IsTrue(prepared.Values.All(faces => (faces & South) == 0), "성 안 쪽 면은 비어 있다");
 
             // 저장된 성 되살리기와 같은 순서로 모두 지우고 아래층부터 다시 놓는다.
             var saved = world.Structures.Select(p => p.Placement).OrderBy(p => p.Level)
@@ -249,7 +250,9 @@ namespace ProjectNeo.Tests
             // 성가퀴의 솟은 부분 바로 뒤에서는 온몸이 가려진다.
             battlements.SetStyle(BattlementStyle.Crenellated);
             Physics.SyncTransforms();
-            Collider merlon = Battlement(wall).GetComponentsInChildren<Collider>().First(part => part.name == "Merlon");
+            // 면 끝의 반쪽 솟은 부분이 아닌 온전한 솟은 부분 뒤에 세운다(5m 면, SIEGE-38).
+            Collider merlon = Battlement(wall).GetComponentsInChildren<Collider>().Where(part => part.name == "Merlon")
+                .OrderByDescending(part => Vector3.Dot(part.bounds.size, new Vector3(Mathf.Abs(world.transform.right.x), 0f, Mathf.Abs(world.transform.right.z)))).First();
             Vector3 behind = merlon.bounds.center - world.transform.forward * 0.8f;
             behind.y = defender.transform.position.y;
             defender.transform.position = behind;
