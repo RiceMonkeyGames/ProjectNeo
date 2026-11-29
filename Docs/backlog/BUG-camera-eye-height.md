@@ -1,9 +1,9 @@
 ---
 id: BUG-camera-eye-height
 title: First-Person Camera Sits 0.22m Off Eye Height
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/bug-camera-eye-height
 area: COMBAT
 depends_on: [SIEGE-40]
 created: 2026-11-29
