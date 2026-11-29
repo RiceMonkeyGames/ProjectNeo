@@ -1,9 +1,9 @@
 ---
 id: BUG-hud-overlap-tests
 title: HUD Overlap And Key Toggle Test Failures
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/bug-hud-overlap-tests
 area: UI
 depends_on: [SIEGE-40]
 created: 2026-11-29
