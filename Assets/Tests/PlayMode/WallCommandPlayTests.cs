@@ -73,9 +73,15 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(player.enabled && input.enabled && first.gameObject.activeInHierarchy);
             Assert.IsFalse(placement.enabled || orbit.gameObject.activeInHierarchy);
             Assert.IsFalse(first.GetComponent<Camera>().orthographic);
-            Assert.That(Vector3.Distance(first.transform.position,
-                player.transform.position + Vector3.up * 1.6f), Is.LessThan(0.01f));
-            var renderer = player.transform.Find("Visual").GetComponentInChildren<Renderer>();
+            // 눈높이 1.6m에서 얼굴 앞으로 CameraForwardOffset만큼 내민다(SIEGE-36).
+            var control = Resources.FindObjectsOfTypeAll<PlayerControlSettings>().First();
+            Vector3 eye = player.transform.position + Vector3.up * 1.6f
+                + Quaternion.Euler(0f, first.transform.eulerAngles.y, 0f) * Vector3.forward * control.CameraForwardOffset;
+            Assert.That(Vector3.Distance(first.transform.position, eye), Is.LessThan(0.01f));
+            // SIEGE-36 1인칭 몸: 원래 기사 모델의 몸은 그림자만 그리고, 화면에는 머리 없는 복사본(_FirstPerson)을 그린다.
+            // 무기·칼집 같은 부품은 그대로 보이므로 원래 모델의 몸 메시를 본다.
+            var renderer = player.transform.Find("Visual").GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .First(skin => !skin.transform.GetComponentsInParent<Transform>(true).Any(node => node.name.EndsWith("_FirstPerson")));
             Assert.AreEqual(ShadowCastingMode.ShadowsOnly, renderer.shadowCastingMode);
             Vector3 before = first.transform.forward;
             first.Look(new Vector2(90f, -50f));
