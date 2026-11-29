@@ -1,9 +1,9 @@
 ---
 id: QA-basin-tower-tests
 title: Tower Tests Find No Wall-Line Spot On The Basin Wall
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/qa-basin-tower-tests
 area: QA
 depends_on: [SIEGE-40]
 created: 2026-11-29
