@@ -171,8 +171,7 @@ namespace ProjectNeo.Tests
         {
             var walls = world.Structures.Where(piece => piece.Placement.Definition.Kind == BuildPieceKind.Wall).ToArray();
             Vector3 middle = walls.Aggregate(Vector3.zero, (sum, piece) => sum + piece.transform.position) / walls.Length;
-            middle.y = 0f;
-            // 성 가운데는 분수 광장이라(SIEGE-36) 그 남쪽 큰길 위 빈 땅을 쓴다.
+            // 분지 맵(SIEGE-40)에서 성벽은 북쪽 한 줄이고 성 안 땅은 높이 0이 아니다. 성벽 뒤 15m 성 안 땅을 쓴다.
             middle += Vector3.right * offset + Vector3.back * 15f;
             Assert.IsTrue(NavMesh.SamplePosition(middle, out NavMeshHit hit, 10f, NavMesh.AllAreas));
             return hit.position;

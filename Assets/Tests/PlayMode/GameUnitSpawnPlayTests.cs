@@ -62,9 +62,10 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(center.TryGetGatherPoint(0, out Vector3 gather));
             FacilityStation barracksStation = Object.FindObjectsByType<FacilityStation>()
                 .First(station => station.Type == FacilityType.TrainingGround);
-            Vector3 barracks = barracksStation.transform.position;
-            // SIEGE-36: 건물이 모델 크기라 정면 바깥면(반 깊이) 앞 6m에 흩어져 선다.
-            float frontLimit = barracksStation.GetComponent<BoxCollider>().size.z * 0.5f + 8f;
+            // 시설 NPC가 선 문 앞에 나타난다(QA-basin-deploy-tests). 분지 맵의 시설 루트는 지붕 높이라 그 대신 NPC를 기준으로 잰다.
+            Assert.IsNotNull(barracksStation.Npc, "병영에는 NPC가 있다.");
+            Vector3 barracks = barracksStation.Npc.transform.position;
+            const float frontLimit = 8f;
 
             UnitCombatAI unit = spawner.Recruit(spawner.DebugSoldier, FacilityType.TrainingGround);
             Assert.IsNotNull(unit);
