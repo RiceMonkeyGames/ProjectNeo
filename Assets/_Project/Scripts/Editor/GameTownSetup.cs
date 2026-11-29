@@ -26,7 +26,8 @@ namespace ProjectNeo.Editor
         const string MaterialFolder = ArtFolder + "/Materials";
         const string SettingsPath = "Assets/_Project/Data/GameFlow/Town.asset";
         const string Locomotion = "Assets/ThirdParty/Synty/AnimationBaseLocomotion/Animations/Polygon/";
-        const int CitizenSeed = 37;
+        internal const int CitizenSeed = 37;
+        internal const string CitizenPrefix = "Citizen_";
 
         /// <summary>시설 이름별 NPC 모델·이름·몸 동작(여성 동작이면 true). 사용자 결정 2026-11-25(추천 배정).</summary>
         static readonly Dictionary<string, (string model, string name, bool feminine)> Npcs = new Dictionary<string, (string, string, bool)>
@@ -74,22 +75,34 @@ namespace ProjectNeo.Editor
                 residents.Add(resident);
             }
 
-            var random = new SeededRandom(CitizenSeed);
-            var homes = new List<Vector2>(plan.WanderPoints);
-            for (int i = 0; i < Citizens.Length && homes.Count > 0; i++)
-            {
-                int pick = random.NextInt(homes.Count);
-                Vector2 home = homes[pick];
-                homes.RemoveAt(pick);
-                (string model, bool female) = Citizens[i];
-                residents.Add(Resident(root.transform, "Citizen_" + (i + 1), model, female ? feminine : masculine, World(home),
-                    random.NextFloat() * 360f, false, converted));
-            }
+            residents.AddRange(AddCitizens(root.transform, plan.WanderPoints.Select(World).ToList(), converted));
 
             var director = root.AddComponent<TownDirector>();
             director.Configure(settings, residents.ToArray(), plan.WanderPoints.Select(World).ToArray(),
                 plan.Buildings.Select(b => World(b.Entrance)).Concat(plan.HouseDoors.Select(World)).ToArray(), 3610);
             EditorUtility.SetDirty(director);
+        }
+
+        /// <summary>
+        /// 시민 여덟 명을 <paramref name="spots"/>(월드 좌표) 중 겹치지 않는 자리에 고정 시드로 놓는다(SIEGE-36, 분지는 SIEGE-43).
+        /// </summary>
+        internal static List<TownResident> AddCitizens(Transform parent, List<Vector3> spots, Dictionary<Material, Material> converted)
+        {
+            var masculine = Controller("Masc");
+            var feminine = Controller("Femn");
+            var random = new SeededRandom(CitizenSeed);
+            var homes = new List<Vector3>(spots);
+            var citizens = new List<TownResident>();
+            for (int i = 0; i < Citizens.Length && homes.Count > 0; i++)
+            {
+                int pick = random.NextInt(homes.Count);
+                Vector3 home = homes[pick];
+                homes.RemoveAt(pick);
+                (string model, bool female) = Citizens[i];
+                citizens.Add(Resident(parent, CitizenPrefix + (i + 1), model, female ? feminine : masculine, home,
+                    random.NextFloat() * 360f, false, converted));
+            }
+            return citizens;
         }
 
         /// <summary>
