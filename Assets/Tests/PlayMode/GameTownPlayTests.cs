@@ -52,7 +52,8 @@ namespace ProjectNeo.Tests
             var npcs = town.Residents.Where(r => r.IsStationNpc).ToArray();
             var citizens = town.Residents.Where(r => !r.IsStationNpc).ToArray();
             Assert.AreEqual(6, npcs.Length, "시설 여섯 곳마다 NPC 한 명");
-            Assert.AreEqual(8, citizens.Length, "시민 여덟 명");
+            // 분지 맵(SIEGE-40)은 링 시절 시민을 지웠다. 데모 마을 길 위 시민은 SIEGE-43에서 다시 둔다.
+            Assert.AreEqual(0, citizens.Length, "분지 맵에는 아직 시민이 없다(SIEGE-43).");
             Assert.IsTrue(town.Residents.All(r => r.gameObject.activeSelf && r.Agent.enabled && r.Agent.isOnNavMesh),
                 "준비 단계에는 모두 보이고 길찾기 메시 위에 있다.");
             Assert.IsTrue(npcs.All(n => n.State == TownResidentState.Standing));
@@ -61,8 +62,8 @@ namespace ProjectNeo.Tests
 
             Vector3[] start = citizens.Select(c => c.transform.position).ToArray();
             Vector3[] npcStart = npcs.Select(n => n.transform.position).ToArray();
-            bool walked = false;
-            for (int frame = 0; frame < 450 && !walked; frame++)
+            bool walked = citizens.Length == 0;
+            for (int frame = 0; frame < 450 && (!walked || citizens.Length == 0); frame++)
             {
                 yield return null;
                 for (int i = 0; i < citizens.Length; i++)
