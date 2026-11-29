@@ -24,6 +24,8 @@ namespace ProjectNeo.Flow
         [SerializeField] FallSettings fallSettings;
         [Tooltip("시설 건물 정면 바깥면(충돌 상자 끝)에서 유닛이 나타나는 곳까지의 거리(m). 정면은 시설 루트의 앞(+z) 방향이다.")]
         [SerializeField, Min(0f)] float facilityFrontDistance = 6f;
+        [Tooltip("시설 NPC 앞에서 유닛이 나타나는 곳까지의 거리(m). NPC가 있으면 건물 정면 대신 이 자리를 쓴다.")]
+        [SerializeField, Min(0f)] float npcFrontDistance = 3f;
         [Tooltip("나타날 곳을 걸을 수 있는 지점으로 붙일 때 찾는 반경(m).")]
         [SerializeField, Min(0.1f)] float navigationSnapDistance = 4f;
         [Tooltip("부대가 모인 곳 주변에서 새 부대원이 설 자리를 흩뜨리는 반경(m).")]
@@ -221,9 +223,18 @@ namespace ProjectNeo.Flow
             return unit;
         }
 
-        // 건물 정면 바깥면에서 facilityFrontDistance 앞. 건물이 커도(SIEGE-36 모델 크기 충돌 상자) 건물 안에 나타나지 않는다.
+        // 시설 NPC가 있으면 그 앞(문 앞, SIEGE-36)에 나타난다. 분지 맵(SIEGE-40)의 시설 루트는 집 지붕 높이에 있고
+        // 정면이 문을 향하지 않아 건물 앞이 허공이나 막힌 곳이 되므로 NPC 자리를 쓴다(QA-basin-deploy-tests).
+        // NPC가 없으면 건물 정면 바깥면에서 facilityFrontDistance 앞. 건물이 커도(모델 크기 충돌 상자) 건물 안에 나타나지 않는다.
         Vector3 FrontOf(Vector3 building, Vector3 toward, FacilityStation station)
         {
+            if (station != null && station.Npc != null)
+            {
+                Transform npc = station.Npc.transform;
+                Vector3 front = npc.position + npc.forward * npcFrontDistance;
+                if (NavMesh.SamplePosition(front, out NavMeshHit near, navigationSnapDistance, NavMesh.AllAreas)) return near.position;
+                if (NavMesh.SamplePosition(npc.position, out NavMeshHit atNpc, navigationSnapDistance, NavMesh.AllAreas)) return atNpc.position;
+            }
             Vector3 direction = toward - building;
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.01f) direction = Vector3.forward;
