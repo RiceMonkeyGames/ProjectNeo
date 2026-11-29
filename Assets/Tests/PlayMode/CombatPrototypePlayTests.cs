@@ -156,10 +156,15 @@ namespace ProjectNeo.Tests
             Place(player, new Vector3(0f, 0f, -13f));
             Physics.SyncTransforms();
             yield return null;
-            Vector3 pivot = player.transform.position + Vector3.up * settings.CameraHeight;
+            // 얼굴 앞으로 CameraForwardOffset만큼 내민다(SIEGE-36, 내 모델 머리 안쪽이 보이지 않게).
+            Vector3 flatForward = Quaternion.Euler(0f, view.transform.eulerAngles.y, 0f) * Vector3.forward;
+            Vector3 pivot = player.transform.position + Vector3.up * settings.CameraHeight + flatForward * settings.CameraForwardOffset;
             Assert.That(Vector3.Distance(view.transform.position, pivot), Is.LessThan(0.01f));
+            // SIEGE-36 1인칭 몸: 원래 기사 모델의 몸 메시는 그림자만 그린다(화면에는 머리 없는 복사본 _FirstPerson, 무기는 그대로 보인다).
             Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly,
-                player.transform.Find("Visual").GetComponentInChildren<Renderer>().shadowCastingMode);
+                player.transform.Find("Visual").GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                    .First(skin => !skin.transform.GetComponentsInParent<Transform>(true).Any(node => node.name.EndsWith("_FirstPerson")))
+                    .shadowCastingMode);
         }
 
         [UnityTest]
