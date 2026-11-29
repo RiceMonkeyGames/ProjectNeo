@@ -55,8 +55,8 @@ namespace ProjectNeo.Morale
         [SerializeField, Min(0f)] float postBattleFloor = 80f;
 
         [Header("도망 이동(씬, Q-44)")]
-        [Tooltip("퇴각 지점: 적이 오는 쪽의 반대편 성 가장자리에서 성 안쪽으로 들어온 거리(m).")]
-        [SerializeField, Min(0f)] float retreatInset = 9f;
+        [Tooltip("퇴각 지점: 가장 안쪽 성벽 줄에서 적 반대쪽(성 안)으로 들어간 거리(m, BUG-basin-rout-point).")]
+        [SerializeField, Min(0f)] float retreatBehindWall = 20f;
         [Tooltip("퇴각 지점에서 이 거리(m, 수평) 안에 들어오면 전투에서 빠진다.")]
         [SerializeField, Min(0.1f)] float retreatArrivalDistance = 2.5f;
         [Tooltip("도망을 시작하고 이 시간(초) 안에 퇴각 지점에 닿지 못하면 그 자리에서 전투에서 빠진다.")]
@@ -84,7 +84,7 @@ namespace ProjectNeo.Morale
         public float ContagionInterval => contagionInterval;
         public float PostBattleRecovery => postBattleRecovery;
         public float PostBattleFloor => postBattleFloor;
-        public float RetreatInset => retreatInset;
+        public float RetreatBehindWall => retreatBehindWall;
         public float RetreatArrivalDistance => retreatArrivalDistance;
         public float RetreatTimeout => retreatTimeout;
 

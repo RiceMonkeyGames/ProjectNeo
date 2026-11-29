@@ -546,7 +546,7 @@ namespace ProjectNeo.Morale
         static bool IsAlive(UnitCombatAI unit) => unit != null && unit.isActiveAndEnabled && unit.Actor != null
             && unit.Actor.Health != null && !unit.Actor.Health.IsDead;
 
-        // 적이 오는 쪽의 반대편 성 가장자리에서 안쪽으로 들어온 곳(Q-44). 성 조각들의 범위로 성 가장자리를 찾는다.
+        // 가장 안쪽 성벽 줄에서 적 반대쪽으로 들어간 곳(Q-44, BUG-basin-rout-point). 성 조각들의 범위로 성벽 줄을 찾는다.
         Vector3 ComputeRetreatPoint()
         {
             if (world == null) return transform.position;
@@ -563,15 +563,10 @@ namespace ProjectNeo.Morale
                 minX = 0f; minZ = 0f;
                 maxX = world.Grid.Width * world.Grid.CellSize; maxZ = world.Grid.Depth * world.Grid.CellSize;
             }
-            var direction = new Vector2(outward.x, outward.y);
-            if (direction.sqrMagnitude < 0.0001f) direction = Vector2.up;
-            direction.Normalize();
-            var middle = new Vector2((minX + maxX) * 0.5f, (minZ + maxZ) * 0.5f);
-            float extent = Mathf.Abs(direction.x) * (maxX - minX) * 0.5f + Mathf.Abs(direction.y) * (maxZ - minZ) * 0.5f;
-            Vector2 flat = middle - direction * Mathf.Max(0f, extent - settings.RetreatInset);
+            Vector2 flat = RoutPointRules.FlatPoint(new Vector2(minX, minZ), new Vector2(maxX, maxZ),
+                new Vector2(outward.x, outward.y), settings.RetreatBehindWall);
             Vector3 point = world.transform.TransformPoint(new Vector3(flat.x, 0f, flat.y));
-            return NavMesh.SamplePosition(point, out NavMeshHit hit, settings.RetreatInset + 5f, NavMesh.AllAreas)
-                ? hit.position : point;
+            return NavMesh.SamplePosition(point, out NavMeshHit hit, 10f, NavMesh.AllAreas) ? hit.position : point;
         }
     }
 }
