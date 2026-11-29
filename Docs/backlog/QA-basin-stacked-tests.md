@@ -1,9 +1,9 @@
 ---
 id: QA-basin-stacked-tests
 title: Stacked Construction Tests Expect Stairs In The Default Castle
-status: Waiting
+status: In Progress
 assignee: SeongminHwang
-branch:
+branch: fix/qa-basin-stacked-tests
 area: QA
 depends_on: [SIEGE-40]
 created: 2026-11-29
