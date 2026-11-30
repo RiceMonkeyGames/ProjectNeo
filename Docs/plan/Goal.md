@@ -35,7 +35,7 @@ First-time players must intuitively grasp the game flow via in-game guidance, pl
 | Item | Decision & Implementation Impact |
 |---|---|
 | Art Style | Low-poly Synty assets (packs per role decided in Q-01, 2026-11-22); decouple grid, footprints, heights, and visuals into data assets. |
-| Combat Perspective | 3D First-Person (2026-11-11); ortho camera reserved for construction. Profile performance early. |
+| Combat Perspective | 3D First-Person (2026-11-11), changing to third person by default with a first-person toggle (Q-85, 2026-11-30; COMBAT-26, COMBAT-27); ortho camera reserved for construction. Profile performance early. |
 | Castle & Map | Single castle per run; free grid placement with dynamic NavMesh rebuilds. |
 | Grunt Recruitment | Barracks dual function (Training + Recruitment); rescued prisoners act as supplemental reinforcements. |
 | Monster Materials | Multiple distinct material definitions tracked in `Cost` and `Wallet`. |
