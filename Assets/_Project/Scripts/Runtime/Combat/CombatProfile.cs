@@ -88,5 +88,31 @@ namespace ProjectNeo.Combat
             profile.footingClearance = Mathf.Max(0f, footingClearance);
             return profile;
         }
+
+        /// <summary>
+        /// 몸통·엄폐 값은 <paramref name="body"/>에서, 공격 값은 <paramref name="attack"/>에서 가져온 프로필을 만든다(COMBAT-19).
+        /// 저장되지 않는 실행 중 사본이며, 만든 쪽이 지운다.
+        /// </summary>
+        public static CombatProfile CreateWithAttack(CombatProfile body, WeaponAttackProfile attack)
+        {
+            CombatProfile profile = Instantiate(body);
+            profile.name = body.name + "+" + attack.name;
+            profile.hideFlags = HideFlags.DontSave;
+            profile.impactDelay = attack.ImpactDelay;
+            profile.attackHalfAngle = attack.AttackHalfAngle;
+            profile.attackKind = attack.AttackKind;
+            profile.minimumDamage = attack.MinimumDamage;
+            profile.staggerPower = attack.StaggerPower;
+            profile.projectilePrefab = attack.ProjectilePrefab;
+            profile.projectileSpeed = attack.ProjectileSpeed;
+            profile.projectileRadius = attack.ProjectileRadius;
+            profile.projectileLifetime = attack.ProjectileLifetime;
+            profile.projectileGravity = attack.ProjectileGravity;
+            profile.upwardShotMinimumRise = attack.UpwardShotMinimumRise;
+            profile.upwardShotDamageRatio = attack.UpwardShotDamageRatio;
+            profile.highGroundMinimumDrop = attack.HighGroundMinimumDrop;
+            profile.highGroundRangeBonus = attack.HighGroundRangeBonus;
+            return profile;
+        }
     }
 }
