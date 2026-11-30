@@ -26,7 +26,8 @@ First-time players must intuitively grasp the game flow via in-game guidance, pl
 ## Scope & Horizon Granularity
 
 - **Core Release Scope**: Siege combat, preparation facilities, run iteration, meta progression, UI, skill integration, save systems, audio-visual feedback, verification.
-- **Candidate Follow-ups**: Jump/guard/directional melee attacks (evaluated post-playtest); exterior foraging expeditions, hero loyalty, difficulty modes (post-core).
+- **M4 player combat (Q-80, 2026-11-30)**: shield guard and parry, directional melee, player bow with weapon swap, staged with a playtest after each step ([Combat](../design/Combat.md)).
+- **Candidate Follow-ups**: exterior foraging expeditions, hero loyalty, difficulty modes (post-core).
 - **Granularity**: M1 detailed to tasks/assignments; M2/M3 planned as feature bundles/gates; M4+ kept as milestones until reached.
 
 ## Established Design & Implementation Decisions
@@ -34,7 +35,7 @@ First-time players must intuitively grasp the game flow via in-game guidance, pl
 | Item | Decision & Implementation Impact |
 |---|---|
 | Art Style | Low-poly Synty assets (packs per role decided in Q-01, 2026-11-22); decouple grid, footprints, heights, and visuals into data assets. |
-| Combat Perspective | 3D First-Person (2026-11-11); ortho camera reserved for construction. Profile performance early. |
+| Combat Perspective | 3D First-Person (2026-11-11), changing to third person by default with a first-person toggle (Q-85, 2026-11-30; COMBAT-26, COMBAT-27); ortho camera reserved for construction. Profile performance early. |
 | Castle & Map | Single castle per run; free grid placement with dynamic NavMesh rebuilds. |
 | Grunt Recruitment | Barracks dual function (Training + Recruitment); rescued prisoners act as supplemental reinforcements. |
 | Monster Materials | Multiple distinct material definitions tracked in `Cost` and `Wallet`. |
