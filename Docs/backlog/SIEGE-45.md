@@ -1,9 +1,9 @@
 ---
 id: SIEGE-45
 title: Fill Empty North Wall Cells With Rubble Or A Wall Floor
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: feature/siege-45
 area: SIEGE
 depends_on: [SIEGE-40]
 created: 2026-11-30
