@@ -88,6 +88,8 @@ namespace ProjectNeo.Editor
             (CastleKitPiece.RoomPanelHalf, "SM_Bld_Castle_Wall_Cut_01", Body.Solid),
             // 성 바깥 모서리 내닫이 망루(SIEGE-19): 외형 전용.
             (CastleKitPiece.CornerTurret, "SM_Bld_Castle_Wall_Tower_M_01", Body.None),
+            // 땅까지 빈 성벽 칸의 돌바닥(SIEGE-45): 외형 전용(성벽 줄 바닥 판이 길찾기·발판을 맡는다).
+            (CastleKitPiece.RuinFloor, "SM_Bld_Castle_Floor_Stone_01", Body.None),
         };
         const string KeysHint = "시험 키  P: 쇠창살 올림/내림 · O: 성문 열기/닫기 · B: 성문 부수기/고치기 · K: 조준한 성벽·계단·망루 무너뜨리기";
         // 7.5m 칸 계단 방(SIEGE-35, 모듈 기준 m): 층참을 넓히고(꺾는 곳 1m → 2m) 계단 한 줄을 모델 폭 그대로 둔다(가운데 통로 약 2.6m).
@@ -304,6 +306,22 @@ namespace ProjectNeo.Editor
             CombatPrototypeSetup.EnsureFolder(KitFolder);
             foreach ((CastleKitPiece piece, string model, Body body) in Kit)
                 kit.SetPrefab(piece, KitCopy(model, piece.ToString(), body, converted));
+            EditorUtility.SetDirty(kit);
+        }
+
+        /// <summary>
+        /// 아직 없는 킷 조각 프리팹만 만들고, 모든 조각을 <paramref name="kit"/>에 다시 넣는다(SIEGE-45). 이미 있는 프리팹은 그대로 둔다.
+        /// 새 조각을 더했을 때 다른 프리팹을 다시 쓰지 않으려고 쓴다.
+        /// </summary>
+        internal static void SaveMissingKitPrefabs(CastleKitSettings kit)
+        {
+            var converted = new Dictionary<Material, Material>();
+            CombatPrototypeSetup.EnsureFolder(KitFolder);
+            foreach ((CastleKitPiece piece, string model, Body body) in Kit)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(KitFolder + "/" + piece + ".prefab");
+                kit.SetPrefab(piece, prefab != null ? prefab : KitCopy(model, piece.ToString(), body, converted));
+            }
             EditorUtility.SetDirty(kit);
         }
 

@@ -92,6 +92,8 @@ namespace ProjectNeo.Walls
         readonly HashSet<Vector2Int> outside = new HashSet<Vector2Int>();
         // 기본 성(시작 배치)이 둘러싼 안뜰. 성벽이 무너져 틈이 나도 늘 안쪽이다(성가퀴와 같은 규칙).
         readonly HashSet<Vector2Int> enclosed = new HashSet<Vector2Int>();
+        // 기본 성(시작 배치)의 성벽·성문 칸. 이 칸이 땅까지 비면(철거든 무너짐이든) 무너진 성벽처럼 잔해를 둔다(SIEGE-45).
+        readonly HashSet<Vector2Int> wallLine = new HashSet<Vector2Int>();
         bool enclosedReady;
         readonly HashSet<int> unfinished = new HashSet<int>();
         readonly Dictionary<Vector2Int, int> breaches = new Dictionary<Vector2Int, int>();
@@ -312,6 +314,7 @@ namespace ProjectNeo.Walls
             EnsureEnclosed();
             BattlementRules.CollectOutside(world.Layout, world.Grid, outside, enclosed);
             ForgetRebuiltBreaches();
+            FillEmptiedWallLine();
             unfinished.Clear();
             watched.Clear();
             foreach (PlacedStructure structure in world.Structures)
@@ -415,12 +418,31 @@ namespace ProjectNeo.Walls
             if (enclosedReady) return;
             enclosedReady = true;
             var start = new BuildLayout(world.Grid);
+            wallLine.Clear();
             // 보루는 성벽 바깥에 덧붙은 조각이라 뺀다. 넣으면 무너진 보루 칸이 늘 안뜰로 남아,
             // 뒤 성벽의 바깥 면이 안쪽 장식(성가퀴 없음)으로 바뀐다.
             foreach (InitialBuildPiece seed in world.InitialPieces)
                 if (seed.definition != null && seed.definition.Kind != BuildPieceKind.Bastion)
-                    start.TryPlace(seed.definition, seed.cell, seed.rotation, out _, seed.fixedGate);
+                {
+                    if (!start.TryPlace(seed.definition, seed.cell, seed.rotation, out BuildPlacement placed, seed.fixedGate)) continue;
+                    BuildPieceKind kind = seed.definition.Kind;
+                    if (kind != BuildPieceKind.Wall && kind != BuildPieceKind.Gate) continue;
+                    for (int x = 0; x < placed.Size.x; x++)
+                        for (int z = 0; z < placed.Size.y; z++) wallLine.Add(placed.Cell + new Vector2Int(x, z));
+                }
             BattlementRules.CollectEnclosed(start, world.Grid, enclosed);
+        }
+
+        /// <summary>
+        /// 기본 성벽 줄 칸이 땅까지 비었으면 땅 높이(0층)에서 무너진 칸으로 둔다(SIEGE-45, 사용자 결정 2026-11-30: 철거와 무너짐 모두 잔해).
+        /// 성벽 줄 바닥은 보이지 않는 판이라 비워 두면 아래 낮은 땅이 구멍처럼 비쳐 보였다. 칸 상태로 매번 정하므로
+        /// 저장한 런을 다시 불러와도 같은 모습이고, 그 칸에 다시 지으면 <see cref="ForgetRebuiltBreaches"/>가 지운다.
+        /// 무너진 보루·망루 돌무더기(rubble)가 남은 칸은 그대로 둔다.
+        /// </summary>
+        void FillEmptiedWallLine()
+        {
+            foreach (Vector2Int cell in wallLine)
+                if (world.Layout.Top(cell) == null && !rubble.ContainsKey(cell)) breaches[cell] = 0;
         }
 
         void ForgetRebuiltBreaches()

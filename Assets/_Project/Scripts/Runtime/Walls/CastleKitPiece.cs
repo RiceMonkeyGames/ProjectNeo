@@ -88,5 +88,10 @@ namespace ProjectNeo.Walls
         Crenellation = 34,
         /// <summary>성가퀴(Lv2) 면의 반쪽 흉벽(Battlements_03_Half).</summary>
         CrenellationHalf = 35,
+        /// <summary>
+        /// 땅까지 빈 성벽 칸의 돌바닥(Floor_Stone_01, 외형 전용, SIEGE-45). 성벽 줄 바닥은 보이지 않는 판이라
+        /// 그 아래 낮은 땅이 비쳐 구멍처럼 보였다. 무너진 칸 잔해(V자·돌무더기) 밑에 깐다.
+        /// </summary>
+        RuinFloor = 36,
     }
 }
