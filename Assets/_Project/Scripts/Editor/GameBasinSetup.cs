@@ -234,6 +234,8 @@ namespace ProjectNeo.Editor
             EditorUtility.SetDirty(orbit);
             Find<FirstPersonCamera>(game).GetComponent<Camera>().farClipPlane = 2500f;
             GameBattleSetup.ConfigureScene(game);
+            // 길찾기 메시는 걸을 수 있는 곳에만 만든다(PERF-playmode-game-scene).
+            log.Add(GameNavVolumeSetup.Apply(game));
 
             EditorSceneManager.MarkSceneDirty(game);
             EditorSceneManager.SaveScene(game);

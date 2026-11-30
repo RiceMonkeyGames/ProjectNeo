@@ -37,6 +37,7 @@ unity command test status --caller plugin --skill unity-cli --result-only
 - PlayMode may still be exiting when status reports `completed`. Verify `UnityEditor.EditorApplication.isPlaying == false` via `script eval` before starting EditMode.
 - Always execute `editor set_auto_tick` before running PlayMode tests to prevent background frame throttling.
 - Use `--filter <substring>` to target specific tests. `[Explicit]` tests require `--include-explicit`.
+- **Game scene load time (`PERF-playmode-game-scene`)**: about 165 PlayMode tests load `Game.unity` again in their own setup, so its load time multiplies across the suite. `ConstructionWorld.Awake` builds the NavMesh synchronously, so keep the Game `NavMeshSurface` on `Volume` collection limited to the walkable play area (menu `ProjectNeo/Setup/Limit Game NavMesh To Play Area (PERF-playmode-game-scene)`, also run by the basin setup). Do not let it collect the distant mountains and hills again: a 2.2km build took about 5 seconds per load, the play area takes about 0.3 seconds.
 - `unity test` without `command` is rejected when editor is open.
 
 When validating PlayMode visuals manually, enable background execution temporarily:
