@@ -1,9 +1,9 @@
 ---
 id: SIEGE-44
 title: Courtyard Route Up Onto The North Wall
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: feature/siege-44
 area: SIEGE
 depends_on: [SIEGE-40]
 created: 2026-11-29
