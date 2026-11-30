@@ -1,7 +1,7 @@
 ---
 id: BUG-north-plain-ground
 title: North Battle Plain Feels Wrong Underfoot
-status: Pending Decision
+status: Waiting
 assignee: Unassigned
 branch:
 area: BUG
@@ -30,14 +30,6 @@ Method: the player was teleported onto the build band (grid-local z 5-60 m, nort
 
 Screenshots (from the analysis session, not committed): `east_3rd_person` (player buried to the shoulders), `west_3rd_person` (player floating with a detached shadow), `east_fp_north` (first-person eye at grass level), `overview`.
 
-### Open Decision (ask the user)
-
-How the visible field and the walk surface should match on the build band:
-
-- A. Flatten the visual field over the band to the slab height (for example, flatten or replace the `ApproachGround` tiles inside the band with a gently varied surface within a few centimetres). This keeps the flat grid, placement and NavMesh, and also resolves [SIEGE-42](SIEGE-42.md).
-- B. Make collision follow the visible field (a height-following hidden mesh like `ApproachBridge` over the band). The ground feels natural, but this conflicts with the flat build plane rule in SIEGE-42 (wall and stair placement, grid lines, NavMesh per cell).
-- C. Hybrid: clamp the visual tiles to within about +-0.15 m of the slab and keep the slab as collision.
-
-In every option, disable or remove the leftover `DemoWorld` ground colliders that poke through the slab.
+The fix approach is not decided yet; decide it with the user when the task is claimed. Related: [SIEGE-42](SIEGE-42.md) (grid lines buried under the same bumpy field).
 
 Done when the visible ground and the walk surface agree on the whole band (sample gap within about +-0.15 m), the player and squads neither sink nor float in Play Mode, and a regression test samples the band (visible surface vs physics hit).
