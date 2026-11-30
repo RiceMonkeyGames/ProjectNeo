@@ -9,7 +9,7 @@
 - **Fix**:
   - `ConstructionCameraController` exposes `Settings` (read-only `BuildCameraSettings`) so tests read the zoom limits instead of hard-coding them.
   - `GameFlowPlayTests`:
-    - The default castle case is renamed `기본_성은_북쪽_성벽으로_닫혀_있고_성_안의_시설_NPC까지_걸어갈_수_있다`. It checks the 210 x 60 grid, `CastleBehindSouthEdge`, one wall row, no exit to the outside, a player start south of the wall, and walkable routes to the facility NPCs. The old wall-top reach check is dropped (no route exists yet, see [SIEGE-44](../../backlog/SIEGE-44.md)).
+    - The default castle case is renamed `기본_성은_북쪽_성벽으로_닫혀_있고_성_안의_시설_NPC까지_걸어갈_수_있다`. It checks the 210 x 60 grid, `CastleBehindSouthEdge`, one wall row, no exit to the outside, a player start south of the wall, and walkable routes to the facility NPCs. The old wall-top reach check is dropped (no route exists yet, see [SIEGE-44](../SIEGE/SIEGE-44.md)).
     - The wide-map camera case pans and checks zoom against `Settings.MinZoom` / `MaxZoom` and the far grid corner.
     - The wheel case uses `Settings.MinZoom` / `MaxZoom`.
     - The construction station F case stands the player at the NPC's height.

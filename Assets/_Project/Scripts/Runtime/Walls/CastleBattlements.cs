@@ -157,7 +157,7 @@ namespace ProjectNeo.Walls
             EnsureOutside();
             float size = world.Grid.CellSize;
             float thickness = Mathf.Min(settings.Thickness, size * 0.5f);
-            float inset = thickness + CrenelStandOffset - BattlementRules.Outset(BattlementStyle.Crenellated, settings);
+            float baseInset = thickness + CrenelStandOffset - BattlementRules.Outset(BattlementStyle.Crenellated, settings);
             Vector3 local = world.LocalPoint(center);
             Vector2Int middle = world.Layout.WorldToCell(local);
             int reach = Mathf.CeilToInt(radius / size) + 1;
@@ -173,6 +173,8 @@ namespace ProjectNeo.Walls
                     int gunPorts = GunPortFaces(top);
                     float surface = top.Elevation + top.Definition.Height;
                     float minX = x * size, minZ = z * size;
+                    // 망루 지붕 흉벽은 받침 고리만큼 바깥에 서므로 사격 자리도 그만큼 바깥이다(SIEGE-28).
+                    float inset = baseInset - Overhang(top);
                     BattlementRules.CrenelCenters(BattlementStyle.Crenellated, settings, size, crenelBuffer);
                     for (int face = 0; face < 4; face++)
                     {
@@ -406,20 +408,22 @@ namespace ProjectNeo.Walls
                         if ((faces & (1 << face)) == 0) continue;
                         BattlementStyle faceStyle = StyleFor(placement, face);
                         BattlementRules.Segments(faceStyle, settings, size, segments);
+                        float overhang = Overhang(placement);
                         foreach (BattlementSegment segment in segments)
-                            AddSegment(root.transform, material, cell, face, faceStyle, segment, size, surface, thickness, entry);
+                            AddSegment(root.transform, material, cell, face, faceStyle, segment, size, surface, thickness, entry, overhang);
                     }
                 }
             return root;
         }
 
         void AddSegment(Transform root, Material material, Vector2Int cell, int face, BattlementStyle faceStyle, BattlementSegment segment,
-            float size, float surface, float thickness, Built entry)
+            float size, float surface, float thickness, Built entry, float overhang)
         {
             float minX = cell.x * size, minZ = cell.y * size;
             float along = segment.Start + segment.Length * 0.5f;
             // 덩어리 가운데가 칸 가장자리에서 안쪽으로 들어간 거리. 성가퀴는 킷처럼 바깥으로 내민다(SIEGE-20).
-            float depth = thickness * 0.5f - BattlementRules.Outset(faceStyle, settings);
+            // 망루 지붕은 킷 받침 고리만큼 더 내민다(SIEGE-28): 보이는 지붕 흉벽과 같은 자리에서 막는다.
+            float depth = thickness * 0.5f - BattlementRules.Outset(faceStyle, settings) - overhang;
             Vector3 local; Vector3 dimensions;
             switch (face)
             {
@@ -456,6 +460,20 @@ namespace ProjectNeo.Walls
             visual.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = visual.AddComponent<MeshRenderer>();
             if (material != null) renderer.sharedMaterial = material;
+        }
+
+        CastleKitDresser kit;
+        bool kitLooked;
+
+        /// <summary>
+        /// 그 조각의 흉벽을 칸 가장자리에서 더 내미는 거리(m). 망루 지붕만 성 킷 받침 고리(<see cref="CastleKitSettings.TowerOverhang"/>)만큼
+        /// 내민다(SIEGE-28). 킷 꾸밈이 없는 성(시험 장면)은 0이다.
+        /// </summary>
+        public float Overhang(BuildPlacement placement)
+        {
+            if (placement == null || placement.Definition.Kind != BuildPieceKind.Tower) return 0f;
+            if (!kitLooked) { kit = GetComponent<CastleKitDresser>(); kitLooked = true; }
+            return kit != null && kit.Settings != null ? kit.Settings.TowerOverhang : 0f;
         }
 
         static Material WallMaterial(PlacedStructure structure)

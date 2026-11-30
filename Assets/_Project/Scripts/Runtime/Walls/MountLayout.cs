@@ -99,6 +99,24 @@ namespace ProjectNeo.Walls
             return true;
         }
 
+        /// <summary>
+        /// 무기를 같은 설치 지점·방향 그대로 다른 받침으로 옮긴다(SIEGE-28: 망루가 자라면 지붕 무기가 새 맨 위층으로 간다).
+        /// 무기 번호는 그대로다. 새 받침에 그 지점이 없거나 이미 차 있으면 false.
+        /// </summary>
+        public bool TryMove(int id, int supportId, out MountedWeapon moved)
+        {
+            moved = null;
+            if (!mounted.TryGetValue(id, out var weapon)) return false;
+            BuildPlacement support = layout.Find(supportId);
+            if (support == null || !HasPoint(support.Definition, weapon.MountId) || slots.ContainsKey((supportId, weapon.MountId)))
+                return false;
+            slots.Remove((weapon.SupportId, weapon.MountId));
+            moved = new MountedWeapon(weapon.Id, weapon.Definition, supportId, weapon.MountId, weapon.Rotation);
+            mounted[id] = moved;
+            slots.Add((supportId, weapon.MountId), moved);
+            return true;
+        }
+
         /// <summary>지지 조각이 사라질 때 그 위의 무기를 모두 빼고 돌려준다.</summary>
         public List<MountedWeapon> RemoveSupportedBy(int supportId)
         {

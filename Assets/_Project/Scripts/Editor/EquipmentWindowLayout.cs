@@ -215,7 +215,7 @@ namespace ProjectNeo.Editor
         }
 
         // Tooltip beside the hovered cell: grows with its lines (one effect per line), never takes the mouse.
-        static TMP_Text Tooltip(RectTransform panel, TMP_FontAsset noto, out RectTransform box)
+        internal static TMP_Text Tooltip(RectTransform panel, TMP_FontAsset noto, out RectTransform box)
         {
             box = FW.Node(panel, TooltipName);
             box.sizeDelta = new Vector2(TooltipWidth, 40f);

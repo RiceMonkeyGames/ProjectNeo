@@ -40,6 +40,11 @@ namespace ProjectNeo.Run
         public ScoreRecord score = new ScoreRecord();
         /// <summary>이 런의 승천 단계(FLOW-03). 예전 저장에는 없어 0(기본 게임)으로 읽힌다.</summary>
         public int ascensionLevel;
+        /// <summary>
+        /// 성벽 등급 기록 버전(SIEGE-28, <see cref="ProjectNeo.Facilities.CastleTierRules.SaveVersion"/>). 예전 저장에는 없어 0으로
+        /// 읽히고, 그러면 되살리기 전에 지은 것에 맞춰 방어 시설 레벨(성벽 등급)을 다시 정한다.
+        /// </summary>
+        public int castleTierVersion;
     }
 
     /// <summary>런 점수에 쓰는 누적 수(META-04). 예전 저장에는 없어서 0으로 읽힌다.</summary>

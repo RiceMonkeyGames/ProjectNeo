@@ -125,6 +125,17 @@ namespace ProjectNeo.Walls
         public PlacementIssue CheckPlacement(BuildPieceDefinition definition, Vector2Int cell, int rotation,
             out int level, out float elevation)
         {
+            // 성벽 등급(SIEGE-28): 잠긴 조각은 짓지 않고, 망루는 등급 높이로만 서므로 위에 손으로 쌓지 않는다.
+            if (tierLimits.Active && definition != null)
+            {
+                level = 0; elevation = 0f;
+                if (definition.Kind == BuildPieceKind.Bastion && !tierLimits.BastionsUnlocked) return PlacementIssue.TierLocked;
+                if (definition.Kind == BuildPieceKind.Tower)
+                {
+                    if (!tierLimits.TowersUnlocked) return PlacementIssue.TierLocked;
+                    if (!IsNewTower(definition, cell, rotation)) return PlacementIssue.TierCap;
+                }
+            }
             // 망루를 새로 놓는 자리는 성벽 줄 안이다(SIEGE-24): 안쪽 줄 성벽을 바꿔 끼우고 땅부터 쌓는다.
             if (IsNewTower(definition, cell, rotation))
             {
@@ -151,6 +162,10 @@ namespace ProjectNeo.Walls
                         if (structures.TryGetValue(Layout.At(cell + new Vector2Int(x, z), level - 1).Id, out PlacedStructure below)
                             && below != null && below.IsUnderConstruction) return PlacementIssue.UnfinishedSupport;
             }
+            // 성벽·보루는 등급의 최대 층까지(SIEGE-28, 골짜기를 메워 한 번에 쌓는 층까지 센다).
+            if (tierLimits.Active && (definition.Kind == BuildPieceKind.Wall || definition.Kind == BuildPieceKind.Bastion)
+                && level + Mathf.Max(1, Layout.ValleyFill(definition, cell, rotation)) > tierLimits.WallStoreyCap)
+                return PlacementIssue.TierCap;
             RefreshOutside();
             PlacementIssue outwork = BastionRules.Check(Layout, grid, outsideCells, definition, cell, rotation, level, elevation);
             if (outwork != PlacementIssue.None) return outwork;
@@ -180,7 +195,8 @@ namespace ProjectNeo.Walls
         public int PlacementCount(BuildPieceDefinition definition, Vector2Int cell, int rotation)
         {
             if (CheckPlacement(definition, cell, rotation, out int level, out _) != PlacementIssue.None) return 0;
-            if (definition.Kind == BuildPieceKind.Tower) return TowerRules.Tiers(grid, definition, level);
+            if (definition.Kind == BuildPieceKind.Tower)
+                return TowerRules.Tiers(grid, definition, level, tierLimits.Active ? tierLimits.TowerStoreys : 0);
             return Mathf.Max(1, Layout.ValleyFill(definition, cell, rotation));
         }
 
@@ -380,8 +396,77 @@ namespace ProjectNeo.Walls
             SetPose(body.transform, placement.Definition, placement.Cell, placement.Rotation, placement.Elevation);
             var structure = body.GetComponent<PlacedStructure>();
             structure.Initialize(this, placement);
+            structure.SetHealthScale(tierLimits.HealthScale(placement.Definition.Kind));
             structures.Add(placement.Id, structure);
             return structure;
+        }
+
+        CastleTierLimits tierLimits;
+
+        /// <summary>지금 성벽 등급의 건설 한도(SIEGE-28). 기본값은 등급 규칙 없음.</summary>
+        public CastleTierLimits TierLimits => tierLimits;
+
+        /// <summary>
+        /// 성벽 등급 한도를 바꾼다(SIEGE-28). 성벽·보루의 최대 체력을 새 배율로 맞추고, 늘어난 만큼 살아 있는 조각의 현재 체력도
+        /// 올린다(깎인 체력은 그대로). 망루 높이는 <see cref="GrowTowers"/>가 맞춘다. 같으면 아무것도 하지 않고 false.
+        /// </summary>
+        public bool SetTierLimits(CastleTierLimits limits)
+        {
+            if (tierLimits.Equals(limits)) return false;
+            tierLimits = limits;
+            foreach (PlacedStructure structure in structures.Values)
+                if (structure != null) structure.SetHealthScale(tierLimits.HealthScale(structure.Placement.Definition.Kind));
+            return true;
+        }
+
+        readonly List<BuildPlacement> towerBases = new List<BuildPlacement>();
+
+        /// <summary>
+        /// 등급의 망루 높이보다 낮은 망루마다 그 높이까지 망루 층을 공짜로 바로 더 쌓는다(SIEGE-28). 지붕 수성 무기는 새 맨 위층으로
+        /// 옮기고, 지붕에 선 유닛은 새 지붕 위로 올린다. 더한 층을 <paramref name="added"/>에 아래층부터 담는다.
+        /// </summary>
+        public int GrowTowers(List<PlacedStructure> added = null)
+        {
+            added?.Clear();
+            if (!tierLimits.Active || tierLimits.TowerStoreys <= 0 || Layout == null) return 0;
+            towerBases.Clear();
+            foreach (BuildPlacement placement in Layout.Placements)
+                if (TowerRules.IsBaseTier(placement)) towerBases.Add(placement);
+            int grown = 0;
+            foreach (BuildPlacement bottom in towerBases)
+            {
+                int target = TowerRules.Tiers(grid, bottom.Definition, 0, tierLimits.TowerStoreys);
+                while (true)
+                {
+                    BuildPlacement top = Layout.Top(bottom.Cell);
+                    if (top == null || top.Definition.Kind != BuildPieceKind.Tower || top.Cell != bottom.Cell || top.Level + 1 >= target) break;
+                    if (!Layout.TryPlace(bottom.Definition, bottom.Cell, bottom.Rotation, out BuildPlacement stacked)) break;
+                    PlacedStructure body = CreateBody(stacked);
+                    if (structures.TryGetValue(top.Id, out PlacedStructure below)) MoveWeapons(below, body);
+                    LiftOverlappingUnits(body);
+                    added?.Add(body);
+                    grown++;
+                }
+            }
+            towerBases.Clear();
+            if (grown == 0) return 0;
+            rebuildPending = true;
+            LayoutRevision++;
+            Changed?.Invoke();
+            return grown;
+        }
+
+        // 받침 조각 위 수성 무기를 같은 설치 지점·방향으로 새 받침 위로 옮긴다. 무기 번호(작업 주문·환불 기준)는 그대로다.
+        void MoveWeapons(PlacedStructure from, PlacedStructure to)
+        {
+            foreach (PlacedSiegeWeapon weapon in weapons.Values)
+            {
+                if (weapon.Support != from) continue;
+                if (!Mounts.TryMove(weapon.Mount.Id, to.Placement.Id, out MountedWeapon moved)) continue;
+                weapon.MoveTo(moved, to);
+                if (to.TryGetMountPose(moved.MountId, out Pose pose))
+                    SetMountPose(weapon.transform, weapon.Definition, RotateMountPose(pose, moved.Rotation));
+            }
         }
 
         bool IsLive(PlacedStructure structure) => structure != null

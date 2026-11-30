@@ -168,6 +168,7 @@ namespace ProjectNeo.Tests
             BuildPieceDefinition tower = Object.FindObjectsByType<ProjectNeo.UI.ConstructionHud>(FindObjectsInactive.Include)
                 .Select(hud => hud.Tower).FirstOrDefault(piece => piece != null);
             Assert.IsNotNull(tower);
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             int row = dresser.AccessStairs.WallRow;
             foreach (int column in dresser.AccessStairs.Columns)
             {
@@ -182,6 +183,8 @@ namespace ProjectNeo.Tests
         public IEnumerator 계단이_붙은_성벽을_높이면_계단도_새_통로_높이까지_오른다()
         {
             yield return null;
+            // 양옆 칸에 2층 문루(성문 칸)가 있을 수 있어 3층까지 여는 5등급으로 올린다(SIEGE-28).
+            CastleTierTestSupport.Raise(CastleTierTestSupport.ThreeStoreys);
             int column = dresser.AccessStairs.Columns[3];
             var wallCell = new Vector2Int(column, dresser.AccessStairs.WallRow);
             BuildPieceDefinition wall = world.Layout.Top(wallCell).Definition;

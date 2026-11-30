@@ -6,6 +6,8 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 Base path: `Assets/_Project/Scripts/Runtime/`. Assembly: `ProjectNeo.Runtime`. Namespace: `ProjectNeo.<Folder>`.
 
+Castle wall tiers game glue (`SIEGE-28`): `Flow/GameBattlements` applies the tier limits every frame, grows towers when the tier changes or a run is first seen (never during battle), labels the build-bar button (`성벽 N등급 · X골드 · 1시간`, or `성벽 6등급 (최고)`) and shows the tier tooltip while `UI/HoverFlag` reports hover. `GameBuildEconomy`: a tower pays once (base tier only), upper tiers are free, towers are dismantled whole and only the base tier is refunded. `GameFacilities.DescribeDefense` uses the tier text. `RunSnapshot.castleTierVersion` (1, written by `Capture`); `RunSaveMigration` CastleTiers step gives pre-tier saves the lowest tier that allows the existing castle (removes nothing) and scales saved wall and bastion HP by the tier percent; `GameRunRestorer` sets the tier limits before rebuilding the castle. `ConstructionHud` shows the TierLocked and TierCap texts. Tests: EditMode `CastleTierRulesTests`; PlayMode `CastleTierTestSupport` helper and the tier-aware Game tests. [History](../history/SIEGE/SIEGE-28.md)
+
 | Folder | Key Classes | Role |
 |---|---|---|
 | Run | `RunSnapshot` + records, `RunState.Capture` / `TryValidate` / `Restore` (`RunStateSnapshot.cs`), `RunRestoreOptions` (`FLOW-02`) | Pure run save rules: the run as ids and numbers, validation before anything is created, and a restore that reproduces unit ids, seed, stock, upgrades and morale. |

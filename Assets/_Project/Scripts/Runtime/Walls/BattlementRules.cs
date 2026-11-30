@@ -6,7 +6,7 @@ namespace ProjectNeo.Walls
     /// <summary>
     /// 성가퀴 규칙(SIEGE-10). 씬을 알지 않는다.
     /// 성벽·성문 칸의 맨 위 조각에서, 성 바깥을 향한 면에만 세운다. 같은 높이 이상의 조각과 맞닿은 면(이어진 성벽, 계단 꼭대기)과
-    /// 성 안쪽 면은 비운다. 성 바깥은 격자 밖에서 빈 칸을 따라 닿을 수 있는 칸이다.
+    /// 성 안쪽 면은 비운다. 성 바깥은 격자 밖에서 빈 칸을 따라 닿을 수 있는 칸이다. 망루 지붕만은 성 안쪽 면에도 선다(SIEGE-28).
     /// </summary>
     public static class BattlementRules
     {
@@ -103,7 +103,9 @@ namespace ProjectNeo.Walls
                 BuildPlacement other = InGrid(grid, next) ? layout.Top(next) : null;
                 // 같은 높이 이상과 맞닿으면 걸어서 이어지거나 벽면이 막아 주므로 비운다.
                 if (other != null && other.Elevation + other.Definition.Height >= surface - SurfaceTolerance) continue;
-                if (!IsOutside(grid, outside, next)) continue;
+                // 망루 지붕은 더 낮은 쪽 둘레 전부에 선다(성 안쪽·성벽 줄 쪽 포함). 성 킷 지붕 흉벽과 같은 면이라
+                // 보이는 흉벽마다 충돌이 있다(SIEGE-28, 사용자 보고 2026-11-30: 망루 뒤쪽 흉벽을 지나 떨어졌다).
+                if (top.Definition.Kind != BuildPieceKind.Tower && !IsOutside(grid, outside, next)) continue;
                 mask |= 1 << i;
             }
             return mask;

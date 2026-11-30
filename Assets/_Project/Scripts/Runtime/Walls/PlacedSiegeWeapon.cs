@@ -37,6 +37,13 @@ namespace ProjectNeo.Walls
             foreach (ISiegeWeaponModule module in modules) module.OnInstalled(this);
         }
 
+        /// <summary>받침을 바꾼다(SIEGE-28 망루가 자랄 때). 자세는 <see cref="ConstructionWorld"/>가 맞춘다. 체력·모듈 상태는 그대로다.</summary>
+        public void MoveTo(MountedWeapon mount, PlacedStructure support)
+        {
+            Mount = mount;
+            Support = support;
+        }
+
         /// <summary>제거된 무기는 피해를 받지 않는다. 실제로 깎인 양을 돌려준다.</summary>
         public float ReceiveDamage(float amount) => IsRemoved || Health == null ? 0f : Health.TakeDamage(amount);
 

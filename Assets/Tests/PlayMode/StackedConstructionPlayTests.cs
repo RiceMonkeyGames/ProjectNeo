@@ -34,6 +34,9 @@ namespace ProjectNeo.Tests
             // 분지 기본 성(SIEGE-40)에는 놓인 계단이 없으므로 런 건설 목록에서 한 칸 계단을 고른다.
             stairs = Object.FindAnyObjectByType<GameBattleController>().Settings.RunContent.Pieces
                 .First(piece => piece.Kind == BuildPieceKind.Stairs && piece.Footprint == Vector2Int.one);
+            // 이 시험들은 성벽·보루를 3층까지 쌓는다. 1등급은 1층까지라(SIEGE-28) 5등급으로 올린다.
+            yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.ThreeStoreys);
         }
 
         [UnityTearDown]

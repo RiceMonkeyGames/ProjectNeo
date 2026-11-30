@@ -40,11 +40,27 @@ namespace ProjectNeo.Walls
         {
             world = owner;
             Placement = placement;
-            var stats = new StatSheet();
+            stats = new StatSheet();
             stats.SetBase(StatType.MaxHealth, placement.Definition.MaxHealth);
             Health = new Health(stats);
             Health.Died += Collapse;
             Health.Changed += OnHealthChanged;
+        }
+
+        StatSheet stats;
+
+        /// <summary>
+        /// 최대 체력을 정의 값 × <paramref name="scale"/>로 맞춘다(성벽 등급, SIEGE-28). 늘어나면 살아 있는 조각의 현재 체력도
+        /// 그만큼 올려 깎인 양을 그대로 두고, 줄어들면 현재 체력이 새 최대를 넘지 않게 한다.
+        /// </summary>
+        public void SetHealthScale(float scale)
+        {
+            if (stats == null || Placement == null) return;
+            float before = Health.Maximum;
+            float after = Placement.Definition.MaxHealth * (scale > 0f ? scale : 1f);
+            if (UnityEngine.Mathf.Approximately(before, after)) return;
+            stats.SetBase(StatType.MaxHealth, after);
+            if (after > before && !Health.IsDead) Health.Heal(after - before);
         }
 
         public void ApplyDoorState(bool open)

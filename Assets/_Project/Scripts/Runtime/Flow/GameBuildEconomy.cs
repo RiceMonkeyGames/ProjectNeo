@@ -130,8 +130,10 @@ namespace ProjectNeo.Flow
             BuildEconomy current = EnsureEconomy();
             if (current == null || placement == null) return true;
             // 한 번에 여러 조각이 쌓이면(망루 2층 등) 그 수만큼 낸다(SIEGE-24, 층마다 비용).
+            // 성벽 등급(SIEGE-28)에서는 망루 한 채가 정해진 값이다(맨 아래 층만 내고 등급 높이의 위층은 공짜).
+            int count = TowerPricedWhole(placement.Selected) ? 1 : placement.PreviewCount;
             bool affordable = placement.SelectedWeapon != null ? current.CanAfford(placement.SelectedWeapon)
-                : placement.Selected == null || current.CanAfford(placement.Selected, placement.PreviewCount);
+                : placement.Selected == null || current.CanAfford(placement.Selected, count);
             if (!affordable) Message = "골드가 부족합니다.";
             return affordable;
         }
@@ -140,7 +142,8 @@ namespace ProjectNeo.Flow
         {
             BuildEconomy current = EnsureEconomy();
             if (current == null || body == null) return;
-            if (!current.PayForPiece(body.Placement.Definition, body.Placement.Id))
+            bool free = IsFreeTowerTier(body.Placement);
+            if (!free && !current.PayForPiece(body.Placement.Definition, body.Placement.Id))
                 Debug.LogWarning("설치 확인 뒤 골드가 모자라 비용을 내지 못했다: " + body.Placement.Definition.DisplayName);
             // 준비 시간이 켜져 있으면 바로 완성하지 않고 작업 주문으로 짓는다(SIEGE-08).
             if (Preparing) work?.OrderPiece(body);
@@ -169,6 +172,14 @@ namespace ProjectNeo.Flow
         }
 
         bool Preparing => flow.Phase == GamePhase.Preparation;
+
+        bool TierRule => world != null && world.TierLimits.Active;
+
+        // 성벽 등급(SIEGE-28): 망루는 한 채 값을 맨 아래 층이 지닌다(새로 지을 때 한 번 내고 해체하면 한 번 돌려받는다).
+        bool TowerPricedWhole(BuildPieceDefinition piece) => TierRule && piece != null && piece.Kind == BuildPieceKind.Tower;
+
+        bool IsFreeTowerTier(BuildPlacement placed) =>
+            TierRule && placed != null && placed.Definition.Kind == BuildPieceKind.Tower && !TowerRules.IsBaseTier(placed);
 
         /// <summary>철거 도구를 켜고 끈다. 켜진 동안 건설 화면에서 조각을 클릭하면 철거한다.</summary>
         public void ToggleDismantle()
@@ -228,8 +239,9 @@ namespace ProjectNeo.Flow
             {
                 BuildPieceDefinition piece = tier.Placement.Definition;
                 int id = tier.Placement.Id;
+                bool free = IsFreeTowerTier(tier.Placement);
                 if (!world.TryDismantle(tier)) break;
-                gold += current.RefundPiece(piece, id) + (work != null ? work.Cancel(tier) : 0);
+                gold += (free ? 0 : current.RefundPiece(piece, id)) + (work != null ? work.Cancel(tier) : 0);
                 removed++;
             }
             if (removed == 0) { Message = "해체할 수 없습니다: 위에 조각이나 유닛이 있습니다."; return false; }
@@ -379,7 +391,8 @@ namespace ProjectNeo.Flow
                 if (tier != null && tier.Placement != null && tier.Placement.Definition.Kind == BuildPieceKind.Tower
                     && tier.Placement.Cell == placed.Cell) group.Add(tier);
             group.Sort((a, b) => b.Placement.Level.CompareTo(a.Placement.Level));
-            if (group.Count > placed.Definition.InitialTiers) group.RemoveRange(1, group.Count - 1);
+            // 성벽 등급에서는 망루 높이가 등급을 따르므로 늘 한 채를 통째로 해체한다(SIEGE-28).
+            if (!TierRule && group.Count > placed.Definition.InitialTiers) group.RemoveRange(1, group.Count - 1);
             return group;
         }
 

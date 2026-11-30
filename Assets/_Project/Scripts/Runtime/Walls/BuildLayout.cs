@@ -26,6 +26,10 @@ namespace ProjectNeo.Walls
         StoreyCap = 16,
         /// <summary>성벽 뒤 고정 계단이 붙은 성벽 칸에는 망루를 놓지 않는다(SIEGE-44, 사용자 결정 2026-11-30).</summary>
         AccessStairs = 17,
+        /// <summary>지금 성벽 등급에서는 아직 지을 수 없는 조각이다(망루·보루, SIEGE-28).</summary>
+        TierLocked = 18,
+        /// <summary>지금 성벽 등급의 최대 층보다 높아진다(성벽·보루). 망루 높이는 등급을 따르므로 손으로 쌓지 않는다(SIEGE-28).</summary>
+        TierCap = 19,
     }
 
     public sealed class BuildPlacement

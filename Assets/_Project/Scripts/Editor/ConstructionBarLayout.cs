@@ -29,6 +29,8 @@ namespace ProjectNeo.Editor
         const float TabWidth = 120f, TabHeight = 28f, StripHeight = 70f, Edge = 16f;
         static readonly Color PlateColor = new Color32(0x10, 0x16, 0x1A, 0xEE), BoxFill = new Color32(0x08, 0x0B, 0x0D, 0xD8);
         static readonly Color ThinFrame = new Color(0.85f, 0.85f, 0.85f, 0.6f);
+        internal const string TierTooltipName = "BuildTierTooltip";
+        const float TierTooltipWidth = 270f;
 
         [MenuItem("ProjectNeo/Setup/Construction Bar (UI-13)")]
         public static void ApplyToActiveScene()
@@ -47,7 +49,7 @@ namespace ProjectNeo.Editor
             var battlements = UnityEngine.Object.FindAnyObjectByType<GameBattlements>(FindObjectsInactive.Include);
             TMP_FontAsset noto = FW.Noto;
             Transform root = hud.transform;
-            foreach (string old in new[] { "BuildTabs", "BuildStatus", "BuildEconomy", "BuildKeys", "BuildUnused" })
+            foreach (string old in new[] { "BuildTabs", "BuildStatus", "BuildEconomy", "BuildKeys", "BuildUnused", TierTooltipName })
             {
                 Transform found = root.Find(old);
                 if (found != null) UnityEngine.Object.DestroyImmediate(found.gameObject);
@@ -108,6 +110,7 @@ namespace ProjectNeo.Editor
             {
                 var facilities = (GameFacilities)new SerializedObject(battlements).FindProperty("facilities").objectReferenceValue;
                 battlements.ConfigureUpgrade(facilities, battlementsButton, battlementsLabel);
+                AddTierTooltip(root, battlements, noto);
                 EditorUtility.SetDirty(battlements);
             }
 
@@ -182,6 +185,26 @@ namespace ProjectNeo.Editor
             if (battlementsButton != null) buildTools.Add(battlementsButton.gameObject);
             barHud.ConfigureWork(workTab, workTabLabel, buildTools.ToArray(), workTools.gameObject, earlier, later, cancelWork, hire, hireLabel);
             EditorUtility.SetDirty(barHud);
+            // The tier tooltip draws over the tabs and the status strip.
+            root.Find(TierTooltipName)?.SetAsLastSibling();
+        }
+
+        /// <summary>
+        /// SIEGE-28 (option A, user 2026-11-30): hovering the tier button shows current -> next tier in the equipment window's
+        /// tooltip style, standing on the bar's top edge at the right end and growing upward. Replaces an earlier copy.
+        /// </summary>
+        internal static void AddTierTooltip(Transform root, GameBattlements battlements, TMP_FontAsset noto)
+        {
+            Transform old = root.Find(TierTooltipName);
+            if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            TMP_Text text = EquipmentWindowLayout.Tooltip((RectTransform)root, noto, out RectTransform tip);
+            tip.name = TierTooltipName;
+            FW.Place(tip, new Vector2(0.5f, 0f), new Vector2(BarWidth * 0.5f - Inset, BarBottom + BarHeight + 6f),
+                new Vector2(TierTooltipWidth, 40f), new Vector2(1f, 0f));
+            text.fontSize = 15f;
+            text.richText = true;
+            tip.SetAsLastSibling();
+            battlements.ConfigureTooltip(tip.gameObject, text);
         }
 
         static Button Plate(RectTransform parent, string name, string caption, TMP_FontAsset noto, float size, out TMP_Text label)
