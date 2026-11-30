@@ -196,34 +196,10 @@ namespace ProjectNeo.Editor
             // 시설을 고른 데모 집에 붙인다: 기준점은 집 가운데 땅, NPC는 집에서 성문 쪽을 향한 면 바로 앞에서 성문 쪽(다가오는 플레이어)을 본다.
             if (layout != null) PlaceFacilitiesAtHouses(game, geometry, layout, world.transform, gateInside, log);
 
-            // 링 시절 주민 8명과 전투 시작 깃발은 걷어 낸다(사용자 2026-11-28). 주민은 데모 마을 길에 맞춰 나중에 새로 놓는다.
+            // 링 시절 전투 시작 깃발은 걷어 낸다(사용자 2026-11-28). 시민은 데모 마을 길 위에 새로 놓는다(SIEGE-43).
             Transform startStation = geometry.Find("BattleStartStation");
             if (startStation != null) { Object.DestroyImmediate(startStation.gameObject); log.Add("removed BattleStartStation"); }
-            foreach (GameObject root in game.GetRootGameObjects())
-            {
-                if (root.name != "Town") continue;
-                var director = root.GetComponent<ProjectNeo.Town.TownDirector>();
-                if (director != null)
-                {
-                    var data = new SerializedObject(director);
-                    SerializedProperty residents = data.FindProperty("residents");
-                    for (int r = residents.arraySize - 1; r >= 0; r--)
-                    {
-                        var resident = residents.GetArrayElementAtIndex(r).objectReferenceValue as Component;
-                        if (resident == null || resident.name.StartsWith("Citizen_"))
-                        {
-                            residents.GetArrayElementAtIndex(r).objectReferenceValue = null;
-                            residents.DeleteArrayElementAtIndex(r);
-                        }
-                    }
-                    data.ApplyModifiedPropertiesWithoutUndo();
-                    EditorUtility.SetDirty(director);
-                }
-                int removed = 0;
-                foreach (Transform child in root.transform.Cast<Transform>().ToList())
-                    if (child.name.StartsWith("Citizen_")) { Object.DestroyImmediate(child.gameObject); removed++; }
-                if (removed > 0) log.Add("removed citizens x" + removed);
-            }
+            log.Add(PlaceCitizens(game, geometry));
 
             // 5. 부대·플레이어는 성문 안쪽 길에서 성벽(북)을 본다.
             Vector3[] squadPoints = { gateInside + new Vector3(-14f, 0f, 0f), gateInside + new Vector3(14f, 0f, 0f), gateInside + new Vector3(0f, 0f, -6f) };
@@ -493,7 +469,7 @@ namespace ProjectNeo.Editor
                 }
                 log.Add(facilityName + " -> " + houseName + " at (" + centre.x.ToString("0") + ", " + centre.z.ToString("0") + ")");
             }
-            // 링 시절 걷기 지점(주민용)과 피난처(전투 때 숨는 곳)는 들판 쪽이다. 주민이 없으니 걷기 지점은 비우고,
+            // 링 시절 걷기 지점(주민용)과 피난처(전투 때 숨는 곳)는 들판 쪽이다. 걷기 지점은 비우고(시민을 놓을 때 마을 길로 다시 채운다),
             // 피난처는 각 NPC 자리(자기 집 문 앞)로 둔다.
             var director = town != null ? town.GetComponent<ProjectNeo.Town.TownDirector>() : null;
             if (director != null)
@@ -508,6 +484,102 @@ namespace ProjectNeo.Editor
                 EditorUtility.SetDirty(director);
             }
         }
+
+        [MenuItem("ProjectNeo/Setup/Place Citizens On Basin Town Paths (SIEGE-43)")]
+        public static string ApplyCitizens()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");
+            EditorSceneManager.SaveOpenScenes();
+            Scene game = EditorSceneManager.OpenScene(GameFlowSetup.GamePath, OpenSceneMode.Single);
+            string result = PlaceCitizens(game, Find<ConstructionWorld>(game).transform.Find("Geometry"));
+            EditorSceneManager.MarkSceneDirty(game);
+            EditorSceneManager.SaveScene(game);
+            AssetDatabase.SaveAssets();
+            return result;
+        }
+
+        /// <summary>
+        /// SIEGE-43: 데모 마을 길(벽돌 길 조각)을 <see cref="WalkCell"/>m 칸으로 묶어 조각이 <see cref="WalkMinPieces"/>개 이상인 칸의
+        /// 가운데 맨 위 땅(길 조각 높이와 <see cref="WalkMaxStep"/>m 안)을 산책 지점으로 삼고, 서로 가장 멀리 떨어지게 <see cref="WalkPointCount"/>곳을 고른다(성벽 줄 남쪽만).
+        /// 지난 시민을 지우고 링 시절과 같은 시민 여덟 명을 그 지점에 새로 놓는다. 피난처(NPC 문 앞)는 바꾸지 않는다. 다시 실행해도 같은 결과다.
+        /// </summary>
+        public static string PlaceCitizens(Scene game, Transform geometry)
+        {
+            Transform town = game.GetRootGameObjects().FirstOrDefault(root => root.name == "Town")?.transform;
+            var director = town != null ? town.GetComponent<ProjectNeo.Town.TownDirector>() : null;
+            Transform demo = geometry.Find("DemoWorld");
+            if (director == null || demo == null) return "no Town director or DemoWorld for citizens";
+
+            // 성벽 줄(성 루트 z) 안쪽 여유를 두고 남쪽의 길 조각만.
+            float wallZ = geometry.parent.position.z - WalkWallMargin;
+            var cells = new Dictionary<Vector2Int, List<Vector3>>();
+            foreach (Transform piece in demo.GetComponentsInChildren<Transform>(false))
+            {
+                if (!piece.name.StartsWith("SM_Prop_Path_Brick", StringComparison.Ordinal) || piece.position.z > wallZ) continue;
+                var key = new Vector2Int(Mathf.FloorToInt(piece.position.x / WalkCell), Mathf.FloorToInt(piece.position.z / WalkCell));
+                if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<Vector3>();
+                list.Add(piece.position);
+            }
+            // 칸 가운데의 맨 위 땅이 길 조각 높이와 다르면(절벽·돋운 길 밑, 지붕 아래) 길찾기 메시가 그 자리에 없으니 버린다.
+            var candidates = new List<Vector3>();
+            foreach (var cell in cells.Where(c => c.Value.Count >= WalkMinPieces).OrderBy(c => c.Key.y).ThenBy(c => c.Key.x))
+            {
+                Vector3 centre = cell.Value.Aggregate(Vector3.zero, (sum, p) => sum + p) / cell.Value.Count;
+                Vector3 top = Ground(centre, geometry.parent);
+                if (Mathf.Abs(top.y - centre.y) <= WalkMaxStep) candidates.Add(top);
+            }
+            var points = SpreadOut(candidates, WalkPointCount);
+
+            // 지난 시민을 지운다.
+            int removed = 0;
+            foreach (Transform child in town.Cast<Transform>().ToList())
+                if (child.name.StartsWith(GameTownSetup.CitizenPrefix, StringComparison.Ordinal)) { Object.DestroyImmediate(child.gameObject); removed++; }
+            var data = new SerializedObject(director);
+            SerializedProperty residents = data.FindProperty("residents");
+            var keep = new List<Object>();
+            for (int r = 0; r < residents.arraySize; r++)
+            {
+                Object resident = residents.GetArrayElementAtIndex(r).objectReferenceValue;
+                if (resident != null) keep.Add(resident);
+            }
+
+            var citizens = GameTownSetup.AddCitizens(town, points, new Dictionary<Material, Material>());
+            keep.AddRange(citizens);
+            residents.arraySize = keep.Count;
+            for (int r = 0; r < keep.Count; r++) residents.GetArrayElementAtIndex(r).objectReferenceValue = keep[r];
+            SerializedProperty wander = data.FindProperty("wanderPoints");
+            wander.arraySize = points.Count;
+            for (int i = 0; i < points.Count; i++) wander.GetArrayElementAtIndex(i).vector3Value = points[i];
+            data.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(director);
+            return "citizens x" + citizens.Count + " (removed " + removed + "), walk points x" + points.Count + " of " + candidates.Count + " path cells";
+        }
+
+        /// <summary>첫 점(가장 남서쪽)에서 시작해 이미 고른 점들과 가장 먼 점을 차례로 고른다.</summary>
+        static List<Vector3> SpreadOut(List<Vector3> candidates, int count)
+        {
+            var picked = new List<Vector3>();
+            if (candidates.Count == 0) return picked;
+            picked.Add(candidates[0]);
+            while (picked.Count < count && picked.Count < candidates.Count)
+            {
+                Vector3 best = candidates[0];
+                float bestDistance = -1f;
+                foreach (Vector3 candidate in candidates)
+                {
+                    float nearest = picked.Min(p => (p - candidate).sqrMagnitude);
+                    if (nearest > bestDistance) { bestDistance = nearest; best = candidate; }
+                }
+                if (bestDistance <= 0f) break;
+                picked.Add(best);
+            }
+            return picked;
+        }
+
+        // 산책 지점: 길 조각 묶음 칸(m), 칸마다 최소 조각 수, 고를 지점 수, 성벽 줄에서 안쪽으로 뺄 거리(m).
+        // WalkMaxStep: 칸 가운데 맨 위 땅과 길 조각 평균 높이의 최대 차이(m).
+        const float WalkCell = 10f, WalkWallMargin = 8f, WalkMaxStep = 1f;
+        const int WalkMinPieces = 4, WalkPointCount = 14;
 
         /// <summary>시작 배치: 성벽 줄의 1~40번 칸, 29번 칸은 고정 성문 위에 고정 성벽 한 층(2층 성문탑).</summary>
         static InitialBuildPiece[] Seeds(BuildPieceDefinition wall, BuildPieceDefinition gate)
@@ -540,7 +612,7 @@ namespace ProjectNeo.Editor
             EditorUtility.SetDirty(target);
         }
 
-        // 그 자리의 땅 높이(성·유닛·NPC는 빼고 가장 높은 충돌면).
+        // 그 자리의 땅 높이(성·유닛·주민은 빼고 가장 높은 충돌면).
         static Vector3 Ground(Vector3 point, Transform world)
         {
             Physics.SyncTransforms();
@@ -549,6 +621,7 @@ namespace ProjectNeo.Editor
             {
                 if (hit.collider.GetComponentInParent<ProjectNeo.Combat.CharacterActor>() != null) continue;
                 if (hit.collider.GetComponentInParent<PlacedStructure>() != null) continue;
+                if (hit.collider.GetComponentInParent<ProjectNeo.Town.TownResident>() != null) continue;
                 best = Mathf.Max(best, hit.point.y);
             }
             return new Vector3(point.x, float.IsNegativeInfinity(best) ? world.position.y : best + 0.05f, point.z);

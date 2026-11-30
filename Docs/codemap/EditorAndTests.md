@@ -136,7 +136,7 @@ Last Updated: 2026-11-21 16:13:08 (KST)
 - `GameFacilityPlayTests.cs`: Facility pop-ups, movement freezing, cursor release, battle lock, shop buy/sell stock persistence, tavern upgrades.
 - `GameEquipmentPlayTests.cs`: Shared Character, `I`/`Esc` input toggles, immediate stat reflection, battle lock, helmet max HP keeping a full-health player full (CONTENT-03). COMBAT-06 skill view is covered in `GameSkillPlayTests`.
 - `GameUnitSpawnPlayTests.cs`: D-0b Game scene recruit spawn in front of barracks, walk to squad, battle input/commands/result, new squad creation.
-- `GameTownPlayTests.cs` (`SIEGE-36`): facility NPCs stand at their doors and link to their stations, citizens walk (the basin map has none yet, so the test expects 0 until `SIEGE-43`); at battle start everyone runs indoors and hides, and returns home in the next preparation.
+- `GameTownPlayTests.cs` (`SIEGE-36`): facility NPCs stand at their doors and link to their stations, eight citizens start on walk points that all lie on the NavMesh and walk (basin demo paths, `SIEGE-43`); at battle start everyone runs indoors and hides, and returns home in the next preparation.
 - `GameBarracksPlayTests.cs`: D-4 Game scene barracks popup recruit with cost/squad choice, insufficient funds, battle input, upgrade bonus on existing/new grunts.
 - `GameOrganizationPlayTests.cs`: D-8 Game scene organization window moves a grunt to a new squad and back via cards (UI-01), hired hero to captain, to another squad and back to reserve, (run + scene squads + commander stay aligned, emptied squad removed); closed during battle.
 - `GameTavernPlayTests.cs`: D-3 Game scene tavern hire as captain and reserve, shared scene/run character, equipment hero selector, reserve hero deactivated in battle.
