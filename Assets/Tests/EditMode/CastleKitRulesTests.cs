@@ -253,6 +253,67 @@ namespace ProjectNeo.Tests
                 "no panel on the face between the tower's own cells");
         }
 
+        // ART-08 (user decision 2026-11-30): banners only on the accent panels of three-storey walls, at the top storey.
+        [Test]
+        public void ThreeStoreyWall_HangsOneBannerOnEachTopAccentPanel()
+        {
+            foreach (int x in new[] { 3, 4, 5, 6 }) for (int i = 0; i < 3; i++) Place(wall, x, 3);
+            Collect();
+            List<CastleKitPlacement> accents = Of(CastleKitPiece.PanelAccent).Where(p => Mathf.Abs(p.Position.y - 2 * Cell) < 1e-3f).ToList();
+            List<CastleKitPlacement> banners = Of(CastleKitPiece.WallBanner).ToList();
+            Assert.Greater(accents.Count, 0);
+            Assert.AreEqual(accents.Count, banners.Count, "one banner per top-storey accent panel");
+            foreach (CastleKitPlacement banner in banners)
+            {
+                Assert.AreEqual(3 * Cell - settings.WallBannerDrop, banner.Position.y, 1e-3f, "hung below the battlements");
+                Assert.IsTrue(Mathf.Approximately(banner.StretchX, settings.WallBannerScale) && Mathf.Approximately(banner.ScaleY, settings.WallBannerScale)
+                    && Mathf.Approximately(banner.StretchZ, settings.WallBannerScale), "shrunk evenly to fit the recess between the buttresses");
+                Assert.IsTrue(accents.Any(a => a.Cell == banner.Cell && Mathf.Abs(Mathf.DeltaAngle(a.Yaw, banner.Yaw)) < 1f),
+                    "on an accent panel of its own cell, facing outward");
+                Vector2 middle = new Vector2(banner.Cell.x + 0.5f, banner.Cell.y + 0.5f) * Cell;
+                Vector2 offset = new Vector2(banner.Position.x, banner.Position.z) - middle;
+                Assert.AreEqual(Cell * 0.5f + settings.WallBannerOutset, offset.magnitude, 1e-3f, "centred on the face, in front of the accent panel");
+            }
+        }
+
+        [Test]
+        public void TwoStoreyWall_HasNoBanner()
+        {
+            foreach (int x in new[] { 3, 4, 5, 6 }) { Place(wall, x, 3); Place(wall, x, 3); }
+            Collect();
+            Assert.Greater(Of(CastleKitPiece.PanelAccent).Count(), 0);
+            CollectionAssert.IsEmpty(Of(CastleKitPiece.WallBanner));
+        }
+
+        // ART-08 (user decision 2026-11-30): every tower gets a long banner centred on each face, between the arrow slits,
+        // unless something in front of that face reaches above the banner's lower end.
+        [Test]
+        public void Tower_HangsACentredBannerOnEachFaceClearOfItsNeighbours()
+        {
+            var tower = Track(BuildPieceDefinition.Create(BuildPieceKind.Tower, "tower", new Vector2Int(2, 2), Cell, 400f));
+            foreach (int x in new[] { 3, 4, 5, 6 }) Place(wall, x, 3);
+            for (int tier = 0; tier < 2; tier++) Place(tower, 4, 4);
+            Collect();
+            List<CastleKitPlacement> banners = Of(CastleKitPiece.TowerBanner).ToList();
+            Assert.AreEqual(3, banners.Count, "north, east and west; the south face has the wall in front of it");
+            float hang = 2 * Cell - settings.TowerBannerDrop;
+            Assert.IsTrue(banners.All(p => Mathf.Abs(p.Position.y - hang) < 1e-3f), "hung below the roof corbels");
+            CastleKitPlacement north = banners.Single(p => Mathf.Abs(Mathf.DeltaAngle(p.Yaw, CastleKitRules.FaceYaw(0))) < 1f);
+            Assert.AreEqual(5 * Cell, north.Position.x, 1e-3f, "at the joint between the face's two cells");
+            Assert.AreEqual(6 * Cell + settings.TowerBannerOutset, north.Position.z, 1e-3f);
+            CastleKitPlacement west = banners.Single(p => Mathf.Abs(Mathf.DeltaAngle(p.Yaw, CastleKitRules.FaceYaw(3))) < 1f);
+            Assert.AreEqual(5 * Cell, west.Position.z, 1e-3f);
+        }
+
+        [Test]
+        public void Tower_TooShortForTheBanner_GetsNone()
+        {
+            var tower = Track(BuildPieceDefinition.Create(BuildPieceKind.Tower, "tower", new Vector2Int(2, 2), Cell, 400f));
+            Place(tower, 4, 4);
+            Collect();
+            CollectionAssert.IsEmpty(Of(CastleKitPiece.TowerBanner), "a one-storey tower would drag the banner into the ground");
+        }
+
         [Test]
         public void TowerPillars_StandOnlyAtItsFourCorners()
         {

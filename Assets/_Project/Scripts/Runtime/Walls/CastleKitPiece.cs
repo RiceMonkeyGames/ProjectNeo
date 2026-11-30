@@ -93,5 +93,13 @@ namespace ProjectNeo.Walls
         /// 그 아래 낮은 땅이 비쳐 구멍처럼 보였다. 무너진 칸 잔해(V자·돌무더기) 밑에 깐다.
         /// </summary>
         RuinFloor = 36,
+        /// <summary>
+        /// 3층 성벽 바깥 장식 벽판에 거는 깃발(SM_Prop_Flag_04, 외형 전용, ART-08). 기준점은 걸이 막대 가운데이고 아래로 약 5.6m 늘어진다.
+        /// </summary>
+        WallBanner = 37,
+        /// <summary>
+        /// 망루 바깥 면 가운데(두 칸 사이)에 거는 긴 깃발(SM_Prop_Flag_08, 외형 전용, ART-08). 기준점은 걸이 막대 가운데이고 아래로 약 6.8m 늘어진다.
+        /// </summary>
+        TowerBanner = 38,
     }
 }

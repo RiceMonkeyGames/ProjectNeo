@@ -50,6 +50,8 @@ MonoBehaviour:
   - {fileID: 8119440668285145918, guid: 5c5b869e1c54bc74ab48c8ebcf513bc9, type: 3}
   - {fileID: 4309553011817653158, guid: 6d1a841fedd38274e8dd1132e71d5055, type: 3}
   - {fileID: 2316746082327443574, guid: e9b0dc04d82e8fb41b8746116d71bcfd, type: 3}
+  - {fileID: 3206578183033346989, guid: 88986ad3a54c6ae43a41bc6bf764d7af, type: 3}
+  - {fileID: 903116113476448967, guid: 2f7e62b3c58b6154e9ba4c2da88aaae2, type: 3}
   moduleSize: 5
   accentSpacingCells: 2
   stairWidth: 2.16
@@ -74,3 +76,10 @@ MonoBehaviour:
   roomPostThickness: 0.95
   stumpHeight: 1.6
   stumpColliderHeight: 1
+  wallBannerMinLevel: 2
+  wallBannerDrop: 0.8
+  wallBannerScale: 0.75
+  wallBannerOutset: 0.39
+  towerBannerDrop: 2.1
+  towerBannerOutset: 0.45
+  towerBannerLength: 6.9
