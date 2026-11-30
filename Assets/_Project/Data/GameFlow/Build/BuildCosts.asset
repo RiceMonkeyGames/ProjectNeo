@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Run.BuildCostTable
   pieces:
   - piece: {fileID: 11400000, guid: c1c038f7a168fe347bc9a0582b3d05bf, type: 2}
-    gold: 10
-  - piece: {fileID: 11400000, guid: 9bec35695a6f5a848b88ce14e4da5884, type: 2}
     gold: 15
+  - piece: {fileID: 11400000, guid: 9bec35695a6f5a848b88ce14e4da5884, type: 2}
+    gold: 10
   - piece: {fileID: 11400000, guid: dc1e88579bbb29f428e498188dcd48e4, type: 2}
-    gold: 25
+    gold: 40
   - piece: {fileID: 11400000, guid: 72553e8ad3c32cc4e98b0a6426f8d9f3, type: 2}
     gold: 60
   weapons:
   - weapon: {fileID: 11400000, guid: dcd5362db7ff6a84db2f93ac232125a8, type: 2}
     gold: 30
   olderRefundRatio: 0.5
-  repairGoldPerHealth: 0.2
+  repairGoldPerHealth: 0.05

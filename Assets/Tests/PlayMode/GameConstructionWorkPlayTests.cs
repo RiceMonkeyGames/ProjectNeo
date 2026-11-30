@@ -160,7 +160,7 @@ namespace ProjectNeo.Tests
         {
             yield return null;
             BuildPieceDefinition bastion = BastionTestSupport.Definition(SceneManager.GetActiveScene());
-            Assert.AreEqual(25, economy.Table.CostOf(bastion), "보루 임시 비용(SIEGE-11)");
+            Assert.AreEqual(40, economy.Table.CostOf(bastion), "보루 임시 비용(SIEGE-25)");
             Assert.IsTrue(BastionTestSupport.TryFindSpot(world, bastion, out Vector2Int cell), "성벽 앞에 보루 자리가 있어야 한다.");
             int gold = State.Wallet.Gold;
             controller.Select(bastion);
@@ -168,8 +168,8 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(PlacementIssue.None, controller.Issue);
             Assert.IsTrue(controller.Confirm());
             PlacedStructure piece = world.Structures.Single(p => p.Placement.Cell == cell && p.Placement.Level == 0);
-            Assert.AreEqual(gold - 25, State.Wallet.Gold);
-            Assert.AreEqual(150f, piece.Health.Maximum);
+            Assert.AreEqual(gold - 40, State.Wallet.Gold);
+            Assert.AreEqual(225f, piece.Health.Maximum);
             Assert.IsTrue(piece.IsUnderConstruction);
             Assert.AreEqual(MountIssue.UnfinishedSupport, world.CheckMount(Cannon, piece, "top"), "짓는 중인 보루에는 무기를 놓지 않는다.");
             Assert.IsTrue(State.TryWait());

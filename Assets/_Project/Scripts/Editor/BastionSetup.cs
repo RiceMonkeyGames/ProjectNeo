@@ -22,8 +22,8 @@ namespace ProjectNeo.Editor
         const string CostsPath = "Assets/_Project/Data/GameFlow/Build/BuildCosts.asset";
         // 임시 값(2026-11-22). 플레이 시험 뒤 조정한다. 높이는 7.5m 격자의 한 층(SIEGE-23).
         public const float Height = Grid75Migration.Storey;
-        public const float MaxHealth = 150f;
-        public const int Gold = 25;
+        public const float MaxHealth = PieceBalanceSetup.BastionHealth;
+        public const int Gold = PieceBalanceSetup.BastionGold;
         public const float AutoAimHalfAngle = 90f;
         public const float ManualAimHalfAngle = 135f;
 

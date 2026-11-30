@@ -60,11 +60,12 @@ namespace ProjectNeo.Editor
             if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets/_Project/Data/GameFlow", "Build");
             if (AssetDatabase.LoadAssetAtPath<BuildCostTable>(CostsPath) == null)
             {
-                // 프로토타입 임의 값(2026-11-12). 성문은 짓는 조각이 아니라 표에 없다.
+                // 성벽·계단·수리 값은 SIEGE-25 밸런스. 성문은 짓는 조각이 아니라 표에 없다.
                 var weaponCosts = new List<WeaponGoldCost>();
                 foreach (SiegeWeaponDefinition weapon in weapons) if (weapon != null) weaponCosts.Add(new WeaponGoldCost(weapon, 30));
                 AssetDatabase.CreateAsset(BuildCostTable.Create(
-                    new[] { new PieceGoldCost(wall, 10), new PieceGoldCost(stairs, 15) }, weaponCosts.ToArray(), 0.5f, 0.2f), CostsPath);
+                    new[] { new PieceGoldCost(wall, PieceBalanceSetup.WallGold), new PieceGoldCost(stairs, PieceBalanceSetup.StairsGold) },
+                    weaponCosts.ToArray(), 0.5f, PieceBalanceSetup.RepairGoldPerHealth), CostsPath);
             }
             if (AssetDatabase.LoadAssetAtPath<RunConfig>(StartPath) == null)
                 AssetDatabase.CreateAsset(RunConfig.Create(null, null, 100), StartPath);
