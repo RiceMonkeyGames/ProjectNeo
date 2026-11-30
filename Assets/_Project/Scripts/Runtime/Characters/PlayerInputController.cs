@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Combat;
 using ProjectNeo.Stats;
 using UnityEngine;
@@ -105,6 +106,14 @@ namespace ProjectNeo.Characters
             crouch.AddBinding("<Keyboard>/rightCtrl");
             sprint.AddBinding("<Keyboard>/leftShift");
             sprint.AddBinding("<Keyboard>/rightShift");
+            KeyBindings.Attach(move, KeyActionId.MoveForward, "up");
+            KeyBindings.Attach(move, KeyActionId.MoveBack, "down");
+            KeyBindings.Attach(move, KeyActionId.MoveLeft, "left");
+            KeyBindings.Attach(move, KeyActionId.MoveRight, "right");
+            KeyBindings.Attach(attack, KeyActionId.Attack);
+            KeyBindings.Attach(jump, KeyActionId.Jump);
+            KeyBindings.Attach(crouch, KeyActionId.Crouch);
+            KeyBindings.Attach(sprint, KeyActionId.Sprint);
         }
 
         void OnEnable()
@@ -125,6 +134,8 @@ namespace ProjectNeo.Characters
 
         void Update()
         {
+            // UI-11: 전투 중 메뉴가 열려 시간이 멈춘 동안에는 아무 키도 받지 않는다.
+            if (GamePause.IsPaused) return;
             // A modal can re-enable us before Update consumes the same Escape that closed it.
             if (Time.frameCount != capturedFrame && Keyboard.current != null
                 && Keyboard.current.escapeKey.wasPressedThisFrame) SetCaptured(false);
@@ -202,7 +213,8 @@ namespace ProjectNeo.Characters
         {
             // Focus callbacks also reach disabled behaviours; leave modal/result cursors alone.
             if (!isActiveAndEnabled) return;
-            SetCaptured(focused);
+            // UI-11: 전투 중 메뉴나 옵션 창이 열려 있으면 커서를 다시 잠그지 않는다.
+            if (!GamePause.IsPaused && !GamePause.OptionsOpen) SetCaptured(focused);
             if (!focused) IsSprinting = false;
         }
 

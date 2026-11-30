@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
@@ -77,14 +78,23 @@ namespace ProjectNeo.Walls
             Vector3 center = world.transform.TransformPoint(new Vector3(focus.x, 0f, focus.y));
             transform.SetPositionAndRotation(center - rotation * Vector3.forward * settings.Distance, rotation);
         }
+        // 시점 키(UI-11에서 바꿀 수 있다).
+        InputAction rotateLeft, rotateRight, resetView;
+        void EnsureKeys()
+        {
+            if (rotateLeft != null) return;
+            rotateLeft = KeyBindings.Create(KeyActionId.BuildViewLeft);
+            rotateRight = KeyBindings.Create(KeyActionId.BuildViewRight);
+            resetView = KeyBindings.Create(KeyActionId.BuildViewReset);
+            rotateLeft.Enable(); rotateRight.Enable(); resetView.Enable();
+        }
+        void OnDestroy() { rotateLeft?.Dispose(); rotateRight?.Dispose(); resetView?.Dispose(); }
         void Update()
         {
-            if (Keyboard.current != null)
-            {
-                if (Keyboard.current.qKey.wasPressedThisFrame) RotateLeft();
-                if (Keyboard.current.eKey.wasPressedThisFrame) RotateRight();
-                if (settings.NavigationEnabled && Keyboard.current.homeKey.wasPressedThisFrame) ResetNavigation();
-            }
+            EnsureKeys();
+            if (rotateLeft.WasPressedThisFrame()) RotateLeft();
+            if (rotateRight.WasPressedThisFrame()) RotateRight();
+            if (settings.NavigationEnabled && resetView.WasPressedThisFrame()) ResetNavigation();
             if (settings.NavigationEnabled && Mouse.current != null
                 && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             {

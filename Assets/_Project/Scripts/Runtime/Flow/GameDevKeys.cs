@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Walls;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,7 +20,7 @@ namespace ProjectNeo.Flow
 
         void Update()
         {
-            if (!Debug.isDebugBuild) return;
+            if (!Debug.isDebugBuild || GamePause.OptionsOpen) return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
             GameFlow flow = GameSession.Flow;

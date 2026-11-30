@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System.Collections.Generic;
 using ProjectNeo.Flow;
 using ProjectNeo.Squads;
@@ -156,11 +157,11 @@ namespace ProjectNeo.UI
             {
                 // 선택 키 범위와 전체 선택 키(`)는 따로 한 줄씩이다(한 키캡에 붙이면 `가 찌꺼기처럼 보였다).
                 guide.Add(SelectHint(squads));
-                guide.Add(new KeyHint(squads.SelectAll.GetBindingDisplayString(), "전체 선택/해제"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.SelectAll, squads.SelectAll), "전체 선택/해제"));
                 guide.Add(PageHint(squads));
-                guide.Add(new KeyHint(squads.Move.GetBindingDisplayString(), "부대 이동"));
-                guide.Add(new KeyHint(squads.Attack.GetBindingDisplayString(), "부대 공격"));
-                guide.Add(new KeyHint(squads.Hold.GetBindingDisplayString(), "부대 정지"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderMove, squads.Move), "부대 이동"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderAttack, squads.Attack), "부대 공격"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderHold, squads.Hold), "부대 정지"));
             }
             guide.Add(new KeyHint(interaction.EquipmentKey, "장비"));
             guide.Add(new KeyHint(interaction.OrganizationKey, "부대 편성"));
@@ -192,13 +193,13 @@ namespace ProjectNeo.UI
             if (squads != null)
             {
                 guide.Add(SelectHint(squads));
-                guide.Add(new KeyHint(squads.SelectAll.GetBindingDisplayString(), "전체 선택/해제"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.SelectAll, squads.SelectAll), "전체 선택/해제"));
                 guide.Add(PageHint(squads));
-                guide.Add(new KeyHint(squads.Move.GetBindingDisplayString(), "부대 이동"));
-                guide.Add(new KeyHint(squads.Attack.GetBindingDisplayString(), "부대 공격"));
-                guide.Add(new KeyHint(squads.Hold.GetBindingDisplayString(), "부대 정지"));
-                guide.Add(new KeyHint(Display(squads.DragFormation, "RMB"), "끌어서 전열"));
-                guide.Add(new KeyHint(Display(squads.CycleFormation, "G"), "진형 바꾸기"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderMove, squads.Move), "부대 이동"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderAttack, squads.Attack), "부대 공격"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderHold, squads.Hold), "부대 정지"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.DragFormation, squads.DragFormation), "끌어서 전열"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.CycleFormation, squads.CycleFormation), "진형 바꾸기"));
             }
             if (battle != null && battle.Skills != null) guide.Add(new KeyHint(battle.Skills.ModifierKey, "영웅 스킬 (+ 스킬 키)"));
             if (battle != null && battle.Consumables != null) guide.Add(new KeyHint(battle.Consumables.UseKey, battle.Consumables.GuideText()));
@@ -209,25 +210,22 @@ namespace ProjectNeo.UI
             return guide;
         }
 
-        // 예전 설정 에셋에는 진형 키가 비어 있을 수 있어 기본 키 이름을 쓴다(SquadCommandHud와 같다).
-        static string Display(InputAction action, string fallback) =>
-            action != null && action.bindings.Count > 0 ? action.GetBindingDisplayString() : fallback;
         // 건설 막대(UI-13)가 있는 씬만 건설 키 가이드를 쓴다. 예전 씬은 건설 화면 자체 안내를 쓴다.
         bool BuildShowing => phaseView != null && phaseView.IsBuildView && ConstructionBarHud.Showing;
 
         /// <summary>
         /// 건설 모드 키 가이드(UI-13). 조각 회전·취소와 건설 카메라 키(돌리기·이동·확대·초기화), 돌아가기. 접기(H)는 쓰지 않는다.
-        /// R·Q·E·Home은 건설 도구와 카메라가 키보드에서 바로 읽는 고정 키다.
+        /// 회전·시점 키는 키 설정(UI-11)에서 읽는다.
         /// </summary>
         IReadOnlyList<KeyHint> BuildConstructionGuide()
         {
             guide.Add(new KeyHint("LMB", "조각 놓기"));
-            guide.Add(new KeyHint("R", "조각 회전"));
+            guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.BuildRotatePiece), "조각 회전"));
             guide.Add(new KeyHint("RMB", "취소"));
-            guide.Add(new KeyHint("Q", "시점 돌리기", false, "E"));
+            guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.BuildViewLeft), "시점 돌리기", false, KeyBindings.Text(KeyActionId.BuildViewRight)));
             guide.Add(new KeyHint("MMB", "화면 이동"));
             guide.Add(new KeyHint("Wheel", "확대/축소"));
-            guide.Add(new KeyHint("Home", "시점 초기화"));
+            guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.BuildViewReset), "시점 초기화"));
             guide.Add(new KeyHint(interaction.InteractKey, "돌아가기", false, interaction.CloseKey));
             for (int i = guide.Count - 1; i >= 0; i--)
                 if (guide[i].Key.Length == 0 || guide[i].Action.Length == 0) guide.RemoveAt(i);
@@ -244,7 +242,7 @@ namespace ProjectNeo.UI
             if (squads != null)
             {
                 guide.Add(SelectHint(squads));
-                guide.Add(new KeyHint(squads.SelectAll.GetBindingDisplayString(), "전체 선택/해제"));
+                guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.SelectAll, squads.SelectAll), "전체 선택/해제"));
             }
             guide.Add(new KeyHint("LMB", "부대 배치"));
             guide.Add(new KeyHint("RMB", "선택 해제"));
@@ -255,8 +253,8 @@ namespace ProjectNeo.UI
         }
 
         /// <summary>분대 카드 페이지 줄(UI-12): "["와 "]"를 따로 한 칸씩 그린다.</summary>
-        static KeyHint PageHint(SquadCommandSettings squads) => new KeyHint(squads.PreviousPage.GetBindingDisplayString(),
-            "부대 페이지", false, squads.NextPage.GetBindingDisplayString());
+        static KeyHint PageHint(SquadCommandSettings squads) => new KeyHint(KeyBindings.Text(KeyActionId.PreviousSquadPage, squads.PreviousPage),
+            "부대 페이지", false, KeyBindings.Text(KeyActionId.NextSquadPage, squads.NextPage));
 
         /// <summary>
         /// 부대 선택 키 범위 줄. "F1~F10" 같은 키는 키보드에 없으므로(UI-07 사용자 결정) "F1"과 "F10"을 따로 키캡으로 그리고
@@ -266,8 +264,8 @@ namespace ProjectNeo.UI
         {
             const string action = "부대 선택/해제";
             if (squads.SelectSquad.Length == 0) return new KeyHint(string.Empty, action);
-            string first = squads.SelectSquad[0].GetBindingDisplayString();
-            string last = squads.SelectSquad[squads.SelectSquad.Length - 1].GetBindingDisplayString();
+            string first = KeyBindings.Text(KeyActionId.SelectSquad1, squads.SelectSquad[0]);
+            string last = SquadCommandHud.LastSelectKey(squads);
             return first == last ? new KeyHint(first, action) : new KeyHint(first, action, false, last, "~");
         }
 
@@ -275,7 +273,7 @@ namespace ProjectNeo.UI
         public IReadOnlyList<KeyHint> Build()
         {
             hints.Clear();
-            hints.Add(new KeyHint("WASD", "이동"));
+            hints.Add(new KeyHint(KeyBindings.MoveText, "이동"));
             hints.Add(new KeyHint(interaction.InteractKey, "상호작용"));
             hints.Add(new KeyHint(interaction.EquipmentKey, "장비"));
             hints.Add(new KeyHint(interaction.OrganizationKey, "부대 편성"));
@@ -287,9 +285,9 @@ namespace ProjectNeo.UI
             {
                 hints.Add(new KeyHint(SquadCommandHud.SelectKeys(squads), "부대 선택 · 전체 선택"));
                 hints.Add(PageHint(squads));
-                hints.Add(new KeyHint(squads.Move.GetBindingDisplayString(), "부대 이동"));
-                hints.Add(new KeyHint(squads.Attack.GetBindingDisplayString(), "부대 공격"));
-                hints.Add(new KeyHint(squads.Hold.GetBindingDisplayString(), "부대 정지"));
+                hints.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderMove, squads.Move), "부대 이동"));
+                hints.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderAttack, squads.Attack), "부대 공격"));
+                hints.Add(new KeyHint(KeyBindings.Text(KeyActionId.OrderHold, squads.Hold), "부대 정지"));
             }
             hints.Add(new KeyHint(interaction.BattleStartKey, "전투 시작", true));
             if (battle != null && battle.RunLink.State != null && battle.RunLink.State.PrepTime != null)

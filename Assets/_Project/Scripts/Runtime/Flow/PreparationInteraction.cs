@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -63,11 +64,11 @@ namespace ProjectNeo.Flow
 
         void Awake()
         {
-            interact = settings.Interact.Clone();
+            interact = KeyBindings.Attach(settings.Interact.Clone(), KeyActionId.Interact);
             close = settings.Close.Clone();
-            equipment = settings.Equipment?.Clone();
-            organization = settings.Organization?.Clone();
-            startBattle = settings.StartBattle.Clone();
+            equipment = KeyBindings.Attach(settings.Equipment?.Clone(), KeyActionId.Equipment);
+            organization = KeyBindings.Attach(settings.Organization?.Clone(), KeyActionId.Organization);
+            startBattle = KeyBindings.Attach(settings.StartBattle.Clone(), KeyActionId.StartBattle);
             // 예전 설정 에셋에 키가 비어 있어도 P로 연다.
             squadPlacement = settings.SquadPlacement != null && settings.SquadPlacement.bindings.Count > 0
                 ? settings.SquadPlacement.Clone()
@@ -84,6 +85,10 @@ namespace ProjectNeo.Flow
             keyList = settings.KeyList != null && settings.KeyList.bindings.Count > 0
                 ? settings.KeyList.Clone()
                 : new InputAction("ToggleKeyList", InputActionType.Button, "<Keyboard>/h");
+            KeyBindings.Attach(squadPlacement, KeyActionId.SquadPlacement);
+            KeyBindings.Attach(wait, KeyActionId.Wait);
+            KeyBindings.Attach(enemyPreview, KeyActionId.EnemyPreview);
+            KeyBindings.Attach(keyList, KeyActionId.KeyList);
         }
         void OnEnable()
         {
@@ -179,6 +184,8 @@ namespace ProjectNeo.Flow
 
         void Update()
         {
+            // UI-11: 옵션 창이나 전투 중 메뉴가 열려 있으면 Esc와 다른 키를 받지 않는다.
+            if (GamePause.OptionsOpen || GamePause.IsPaused) { CancelBattleStart(); CancelWait(); return; }
             if (blockedStartRemaining > 0f) blockedStartRemaining -= Time.unscaledDeltaTime;
             if (phaseView.IsBuildView)
             {

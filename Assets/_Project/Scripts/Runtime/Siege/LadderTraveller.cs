@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Characters;
 using ProjectNeo.Combat;
 using ProjectNeo.Walls;
@@ -152,6 +153,22 @@ namespace ProjectNeo.Siege
             if (traveller == null) traveller = input.gameObject.AddComponent<LadderTraveller>();
             return traveller.TickPlayer(captured, vertical);
         }
+        // 시설·대포와 같은 상호작용 키(UI-11). 플레이어만 만든다.
+        InputAction playerInteract;
+        InputAction PlayerInteract
+        {
+            get
+            {
+                if (playerInteract != null) return playerInteract;
+                playerInteract = KeyBindings.Create(KeyActionId.Interact);
+                // 켜는 순간 이미 누르고 있던 키도 눌림으로 읽는다(누른 채 사다리에 다가간 경우).
+                playerInteract.wantsInitialStateCheck = true;
+                playerInteract.Enable();
+                return playerInteract;
+            }
+        }
+        void OnDestroy() => playerInteract?.Dispose();
+        static string InteractKey => KeyBindings.Text(KeyActionId.Interact);
         bool TickPlayer(bool captured, float vertical)
         {
             PlayerHint = "";
@@ -159,7 +176,7 @@ namespace ProjectNeo.Siege
             if (interruptNoticeTimer > 0f) interruptNoticeTimer = Mathf.Max(0f, interruptNoticeTimer - Time.deltaTime);
             if (IsTraversing)
             {
-                PlayerHint = "W/S - 오르기 / 내려가기";
+                PlayerHint = $"{KeyBindings.Text(KeyActionId.MoveForward)}/{KeyBindings.Text(KeyActionId.MoveBack)} - 오르기 / 내려가기";
                 MoveOnLadder(captured ? vertical : 0f); return true;
             }
             var falling = GetComponent<UnitFallController>();
@@ -182,7 +199,7 @@ namespace ProjectNeo.Siege
             }
             if (nearest == null) return false;
             bool upper = nearest.IsNear(actor, true);
-            bool pressed = Keyboard.current != null && Keyboard.current.fKey.isPressed;
+            bool pressed = PlayerInteract.IsPressed();
             if (pressed)
             {
                 if (upper && pushInterruptCooldown > 0f)
@@ -206,8 +223,8 @@ namespace ProjectNeo.Siege
                 held = 0f;
             }
             PlayerHint = nearest.State.Phase == LadderPhase.Up
-                ? "F 누르기 - 오르기 / 꼭대기에서 F 길게 - 사다리 밀기"
-                : upper ? "사다리가 쓰러져 있음" : "F 길게 누르기 - 사다리 세우기";
+                ? $"{InteractKey} 누르기 - 오르기 / 꼭대기에서 {InteractKey} 길게 - 사다리 밀기"
+                : upper ? "사다리가 쓰러져 있음" : $"{InteractKey} 길게 누르기 - 사다리 세우기";
             if (nearest.State.IsSettling) PlayerHint = "사다리가 움직이는 중 - 잠시 기다리세요";
             if (queuedPlayer)
             {

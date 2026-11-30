@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System.Collections.Generic;
 using ProjectNeo.Meta;
 using ProjectNeo.Run;
@@ -135,7 +136,7 @@ namespace ProjectNeo.Flow
         {
             battle = GetComponent<GameBattleController>();
             flow = GameSession.Flow;
-            toggle = new InputAction("TogglePerks", InputActionType.Button, "<Keyboard>/k");
+            toggle = KeyBindings.Create(KeyActionId.Perks);
         }
 
         void OnEnable() => toggle?.Enable();
@@ -210,7 +211,7 @@ namespace ProjectNeo.Flow
 
         void Update()
         {
-            if (panel == null) return;
+            if (panel == null || GamePause.OptionsOpen) return;
             if (toggle != null && toggle.WasPressedThisFrame())
             {
                 if (IsOpen) Close();
@@ -223,6 +224,7 @@ namespace ProjectNeo.Flow
             if (rewardButton != null)
             {
                 bool show = flow.Phase == GamePhase.Reward && !IsOpen && trees != null && State?.Perks != null;
+                if (show && !rewardButton.activeSelf) rewardButton.GetComponentInChildren<TMP_Text>(true).text = $"특성 ({KeyText})";
                 if (rewardButton.activeSelf != show) rewardButton.SetActive(show);
             }
         }
@@ -411,7 +413,7 @@ namespace ProjectNeo.Flow
             Place(statusLabel.rectTransform, new Vector2(0f, 0f), new Vector2(Pad, Pad), new Vector2(statusWidth, ButtonHeight), new Vector2(0f, 0f));
             panel.SetActive(false);
 
-            rewardButton = MakeSolidButton(root.transform, "Button_OpenPerks", "특성 (K)", 44f, () => Open(), out _).gameObject;
+            rewardButton = MakeSolidButton(root.transform, "Button_OpenPerks", $"특성 ({KeyText})", 44f, () => Open(), out _).gameObject;
             var rect = (RectTransform)rewardButton.transform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
             rect.anchoredPosition = new Vector2(-24f, 24f);

@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System.Collections;
 using System.Collections.Generic;
 using ProjectNeo.Combat;
@@ -73,8 +74,8 @@ namespace ProjectNeo.Flow
                 subscribed = true;
                 SquadCommandSettings settings = center.Settings;
                 selectSquad = new InputAction[settings.SelectSquad.Length];
-                for (int i = 0; i < selectSquad.Length; i++) selectSquad[i] = settings.SelectSquad[i].Clone();
-                selectAll = settings.SelectAll.Clone();
+                for (int i = 0; i < selectSquad.Length; i++) selectSquad[i] = SquadCommandInput.AttachSelect(settings.SelectSquad[i].Clone(), i);
+                selectAll = KeyBindings.Attach(settings.SelectAll.Clone(), KeyActionId.SelectAll);
                 foreach (InputAction action in Actions()) action.Enable();
             }
             flow.PhaseChanged += OnPhaseChanged;

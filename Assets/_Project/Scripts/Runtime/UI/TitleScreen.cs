@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Flow;
 using ProjectNeo.Meta;
 using TMPro;
@@ -29,6 +30,9 @@ namespace ProjectNeo.UI
         [SerializeField, Tooltip("Slot window opened from the main menu: slots, continue, new game, unlocks, delete, back.")]
         GameObject slotMenu;
 
+        [SerializeField, Tooltip("UI-11: shared window style for the options window.")] HudStyle optionsStyle;
+
+        OptionsWindow options;
         int selectedSlot;
         string notice = string.Empty;
 
@@ -63,6 +67,23 @@ namespace ProjectNeo.UI
             slot >= 0 && slot < slotLabels.Length && slotLabels[slot] != null ? slotLabels[slot].text : string.Empty;
 
         public void Configure(SceneCatalog sceneCatalog) => catalog = sceneCatalog;
+
+        public void ConfigureOptions(HudStyle style) => optionsStyle = style;
+        /// <summary>타이틀에서 여는 옵션 창(UI-11). 아직 열지 않았으면 null.</summary>
+        public OptionsWindow Options => options;
+
+        /// <summary>메인 화면의 "설정": 옵션 창을 연다(UI-11).</summary>
+        public void OpenOptions()
+        {
+            if (SceneSwitcher.IsLoading) return;
+            if (options == null)
+            {
+                var host = new GameObject("OptionsWindow");
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(host, gameObject.scene);
+                options = OptionsWindow.Create(host, optionsStyle);
+            }
+            options.Open();
+        }
 
         public void ConfigureMenus(GameObject main, GameObject slots)
         {

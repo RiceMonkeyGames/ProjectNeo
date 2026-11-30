@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Combat;
 using UnityEngine;
 using UnityEngine.AI;
@@ -33,15 +34,21 @@ namespace ProjectNeo.Squads
             // 공유 에셋의 액션 상태를 바꾸지 않도록 복제해서 쓴다.
             SquadCommandSettings settings = center.Settings;
             selectSquad = new InputAction[settings.SelectSquad.Length];
-            for (int i = 0; i < selectSquad.Length; i++) selectSquad[i] = settings.SelectSquad[i].Clone();
-            selectAll = settings.SelectAll.Clone();
-            move = settings.Move.Clone();
-            attack = settings.Attack.Clone();
-            hold = settings.Hold.Clone();
+            for (int i = 0; i < selectSquad.Length; i++) selectSquad[i] = AttachSelect(settings.SelectSquad[i].Clone(), i);
+            selectAll = KeyBindings.Attach(settings.SelectAll.Clone(), KeyActionId.SelectAll);
+            move = KeyBindings.Attach(settings.Move.Clone(), KeyActionId.OrderMove);
+            attack = KeyBindings.Attach(settings.Attack.Clone(), KeyActionId.OrderAttack);
+            hold = KeyBindings.Attach(settings.Hold.Clone(), KeyActionId.OrderHold);
             // 예전 설정 에셋에는 이 키가 비어 있을 수 있어 기본 키를 쓴다.
             cycleFormation = OrDefault(settings.CycleFormation, "CycleFormation", SquadCommandSettings.DefaultCycleFormationBinding);
             dragFormation = OrDefault(settings.DragFormation, "DragFormation", SquadCommandSettings.DefaultDragFormationBinding);
+            KeyBindings.Attach(cycleFormation, KeyActionId.CycleFormation);
+            KeyBindings.Attach(dragFormation, KeyActionId.DragFormation);
         }
+
+        /// <summary>부대 선택 키를 키 설정(UI-11)에 맡긴다. 목록에 없는 번호는 그대로 둔다.</summary>
+        public static InputAction AttachSelect(InputAction action, int index) =>
+            index < KeyActionCatalog.SquadCount ? KeyBindings.Attach(action, KeyActionCatalog.SelectSquad(index)) : action;
 
         static InputAction OrDefault(InputAction source, string name, string binding) =>
             source != null && source.bindings.Count > 0 ? source.Clone() : new InputAction(name, InputActionType.Button, binding);
@@ -64,6 +71,7 @@ namespace ProjectNeo.Squads
 
         void Update()
         {
+            if (GamePause.IsPaused) { if (dragging) CancelDrag(); return; }
             for (int i = 0; i < selectSquad.Length; i++)
                 if (selectSquad[i].WasPressedThisFrame()) SelectSquad(i);
             if (selectAll.WasPressedThisFrame()) SelectAll();
