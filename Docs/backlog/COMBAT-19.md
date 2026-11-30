@@ -1,9 +1,9 @@
 ---
 id: COMBAT-19
 title: Weapon-Driven Attack Profile
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-19
 area: COMBAT
 depends_on: []
 created: 2026-11-30
