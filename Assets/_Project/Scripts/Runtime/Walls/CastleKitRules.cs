@@ -274,8 +274,21 @@ namespace ProjectNeo.Walls
                 AddBreachHalf(settings, cell, side, baseY, high, size, !stair, result);
                 if (pileAxis == Vector3.zero) pileAxis = new Vector3(-direction.x, 0f, -direction.y);
             }
-            if (pileAxis == Vector3.zero || baseY > HeightTolerance) return;
+            if (baseY > HeightTolerance) return;
+            AddRuinFloor(cell, size, result);
+            if (pileAxis == Vector3.zero) return;
             AddPile(cell, center, pileAxis, size, result);
+        }
+
+        /// <summary>
+        /// 땅까지 빈 칸에 까는 돌바닥(SIEGE-45). 성벽 줄 바닥은 보이지 않는 판이라 그 아래 낮은 땅이 구멍처럼 비쳐 보였다.
+        /// 모델은 로컬 x·z −모듈~0에 깔리므로 칸의 북동 모서리에 두고 칸 폭에 맞춰 늘린다. 외형 전용이라 길과 건설을 막지 않는다.
+        /// </summary>
+        static void AddRuinFloor(Vector2Int cell, float size, List<CastleKitPlacement> result)
+        {
+            float stretch = size / module;
+            var corner = new Vector3((cell.x + 1) * size, 0f, (cell.y + 1) * size);
+            result.Add(new CastleKitPlacement(CastleKitPiece.RuinFloor, cell, corner, 0f, false, 1f, stretch, stretch));
         }
 
         /// <summary>
