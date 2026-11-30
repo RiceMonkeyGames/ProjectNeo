@@ -1,9 +1,9 @@
 ---
 id: COMBAT-26
 title: Third-Person View & First-Person Toggle
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-26
 area: COMBAT
 depends_on: []
 created: 2026-11-30
