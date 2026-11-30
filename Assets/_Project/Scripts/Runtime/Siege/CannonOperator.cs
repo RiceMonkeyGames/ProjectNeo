@@ -154,7 +154,12 @@ namespace ProjectNeo.Siege
             // 철거·파괴·받침 붕괴로 무기가 사라지는 순간 바로 내린다.
             cannon.Weapon.Removed += OnWeaponRemoved;
             input?.SetMovementSuspended(true);
-            if (view != null) view.SetOrientation(ClampedYaw(view.Yaw), view.Pitch);
+            // 대포 어깨 너머 시점은 COMBAT-27. 그때까지 조작 중에는 1인칭으로 본다.
+            if (view != null)
+            {
+                view.ForceFirstPerson = true;
+                view.SetOrientation(ClampedYaw(view.Yaw), view.Pitch);
+            }
             RefreshAim();
             MannedChanged?.Invoke(cannon);
             return true;
@@ -169,6 +174,7 @@ namespace ProjectNeo.Siege
             if (!ReferenceEquals(cannon.Weapon, null)) cannon.Weapon.Removed -= OnWeaponRemoved;
             if (cannon != null) cannon.SetManned(false);
             input?.SetMovementSuspended(false);
+            if (view != null) view.ForceFirstPerson = false;
             Message = string.Empty;
             AimState = CannonAimState.NoTarget;
             MannedChanged?.Invoke(null);

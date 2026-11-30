@@ -6,7 +6,7 @@ using UnityEngine;
 namespace ProjectNeo.Flow
 {
     /// <summary>
-    /// 준비는 1인칭 탐색을 기본으로 건설소에서 건설 시점을 열고, 전투는 1인칭 직접 조작과 부대 지휘를 쓴다.
+    /// 준비는 직접 조작 탐색을 기본으로 건설소에서 건설 시점을 열고, 전투는 직접 조작과 부대 지휘를 쓴다(3인칭 기본, 1인칭 전환 가능).
     /// 보상·런 결과에서는 건설과 조작을 모두 멈춘다. 단계가 바뀌어도 지형·유닛·지시는 그대로 둔다.
     /// </summary>
     [DefaultExecutionOrder(-75)]
@@ -50,6 +50,8 @@ namespace ProjectNeo.Flow
         {
             // ConstructionWorld(-200)가 길을 만든 뒤, 지휘 센터(-50)가 편성을 읽기 전에 유닛을 활성화한다.
             foreach (GameObject actor in actors) actor.SetActive(true);
+            // COMBAT-26: Game에서만 3인칭과 시점 전환을 쓴다. 프로토타입 씬은 1인칭 그대로다.
+            battleCamera.AllowThirdPerson = true;
             flow = GameSession.Flow;
             // 준비 단계 부대 배치(PREP-05). 씬 파일을 바꾸지 않고 실행 중에 붙인다.
             if (commandInput != null && placement != null && PrepPlacement == null)

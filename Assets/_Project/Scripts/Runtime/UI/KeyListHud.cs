@@ -172,6 +172,7 @@ namespace ProjectNeo.UI
             if (battle != null && battle.RunLink.State != null && battle.RunLink.State.PrepTime != null)
                 guide.Add(new KeyHint(interaction.WaitKey, $"{battle.RunLink.State.PrepTime.WaitHours:0.#}시간 기다리기", true));
             if (battle != null && battle.PauseMenu != null) guide.Add(new KeyHint(battle.PauseMenu.KeyText, "메뉴"));
+            guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.ToggleView), "시점 전환"));
             guide.Add(new KeyHint(interaction.KeyListKey, "가이드 숨기기"));
             for (int i = guide.Count - 1; i >= 0; i--)
                 if (guide[i].Key.Length == 0 || guide[i].Action.Length == 0) guide.RemoveAt(i);
@@ -204,6 +205,7 @@ namespace ProjectNeo.UI
             if (battle != null && battle.Skills != null) guide.Add(new KeyHint(battle.Skills.ModifierKey, "영웅 스킬 (+ 스킬 키)"));
             if (battle != null && battle.Consumables != null) guide.Add(new KeyHint(battle.Consumables.UseKey, battle.Consumables.GuideText()));
             guide.Add(new KeyHint(interaction.InteractKey, "상호작용"));
+            guide.Add(new KeyHint(KeyBindings.Text(KeyActionId.ToggleView), "시점 전환"));
             guide.Add(new KeyHint(interaction.KeyListKey, "가이드 숨기기"));
             for (int i = guide.Count - 1; i >= 0; i--)
                 if (guide[i].Key.Length == 0 || guide[i].Action.Length == 0) guide.RemoveAt(i);
@@ -274,6 +276,7 @@ namespace ProjectNeo.UI
         {
             hints.Clear();
             hints.Add(new KeyHint(KeyBindings.MoveText, "이동"));
+            hints.Add(new KeyHint(KeyBindings.Text(KeyActionId.ToggleView), "시점 전환"));
             hints.Add(new KeyHint(interaction.InteractKey, "상호작용"));
             hints.Add(new KeyHint(interaction.EquipmentKey, "장비"));
             hints.Add(new KeyHint(interaction.OrganizationKey, "부대 편성"));

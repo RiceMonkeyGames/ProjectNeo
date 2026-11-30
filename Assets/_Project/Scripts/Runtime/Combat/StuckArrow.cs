@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectNeo.Characters;
 using UnityEngine;
 
 namespace ProjectNeo.Combat
@@ -18,6 +19,9 @@ namespace ProjectNeo.Combat
         [SerializeField] StuckArrowSettings settings;
 
         Transform anchor;
+        CharacterActor character;
+        Renderer[] renderers;
+        bool hidden;
         Vector3 anchorOffset;
         Quaternion anchorRotation;
         float expiresAt;
@@ -34,15 +38,14 @@ namespace ProjectNeo.Combat
 
         /// <summary>
         /// 맞은 충돌체에 박는다. reach는 발사체 중심에서 맞은 면까지의 거리(발사체 반지름)다.
-        /// 박지 못하면(설정 없음·1인칭 플레이어) false를 돌려주고, 부르는 쪽이 화살을 없앤다.
+        /// 박지 못하면(설정 없음) false를 돌려주고, 부르는 쪽이 화살을 없앤다.
         /// </summary>
         public bool Stick(Collider hit, float reach)
         {
             if (stuck) return true;
             if (settings == null || hit == null) return false;
             var actor = hit.GetComponentInParent<CharacterActor>();
-            // 1인칭 플레이어 몸에 박히면 화면을 가리므로 박지 않는다.
-            if (actor != null && actor.GetComponentInChildren<Camera>(true) != null) return false;
+            character = actor;
 
             Vector3 forward = transform.forward;
             transform.position += forward * (Mathf.Max(0f, reach) + settings.Penetration);
@@ -70,6 +73,16 @@ namespace ProjectNeo.Combat
                 return;
             }
             transform.SetPositionAndRotation(anchor.position + anchor.rotation * anchorOffset, anchor.rotation * anchorRotation);
+            // 플레이어 몸에 박힌 화살은 1인칭에서 화면을 가리므로 숨긴다(COMBAT-26).
+            SetHidden(character != null && FirstPersonCamera.IsFirstPersonBody(character.transform));
+        }
+
+        void SetHidden(bool value)
+        {
+            if (hidden == value) return;
+            hidden = value;
+            renderers ??= GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer part in renderers) if (part != null) part.forceRenderingOff = value;
         }
 
         void OnDestroy()

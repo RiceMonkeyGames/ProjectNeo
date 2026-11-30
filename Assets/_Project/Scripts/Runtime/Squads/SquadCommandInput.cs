@@ -220,7 +220,7 @@ namespace ProjectNeo.Squads
         {
             point = default;
             SquadCommandSettings settings = center.Settings;
-            Ray ray = view.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Ray ray = ProjectNeo.Characters.PlayerAimRay.From(view);
             int count = Physics.RaycastNonAlloc(ray, hits, settings.MaxAimDistance, ~0, QueryTriggerInteraction.Ignore);
             float nearest = float.PositiveInfinity;
             bool found = false;

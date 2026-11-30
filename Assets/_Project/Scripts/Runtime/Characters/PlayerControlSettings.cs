@@ -25,6 +25,15 @@ namespace ProjectNeo.Characters
         [SerializeField, Range(0f, 1f)] float airControl = 0.3f;
         // 1인칭 카메라를 몸 앞으로 내미는 거리(SIEGE-36). 플레이어 모델의 머리·투구가 화면을 가리지 않게 얼굴 앞에 둔다.
         [SerializeField, Min(0f)] float cameraForwardOffset = 0.22f;
+        // 3인칭(COMBAT-26, 사용자 2026-11-30: 오른쪽 어깨, 4m). 벽에 막히면 당겨지고, 너무 가까우면 1인칭 몸처럼 머리를 숨긴다.
+        [SerializeField, Min(0.1f)] float thirdPersonDistance = 4f;
+        [SerializeField] float thirdPersonShoulderOffset = 0.5f;
+        [SerializeField, Min(0f)] float thirdPersonReturnSpeed = 8f;
+        [SerializeField, Min(0f)] float thirdPersonBodyHideDistance = 0.8f;
+        public float ThirdPersonDistance => thirdPersonDistance;
+        public float ThirdPersonShoulderOffset => thirdPersonShoulderOffset;
+        public float ThirdPersonReturnSpeed => thirdPersonReturnSpeed;
+        public float ThirdPersonBodyHideDistance => thirdPersonBodyHideDistance;
         public float MouseSensitivity => mouseSensitivity;
         public float CameraForwardOffset => cameraForwardOffset;
         public float CameraDistance => cameraDistance;
