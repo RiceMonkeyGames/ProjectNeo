@@ -22,6 +22,8 @@ namespace ProjectNeo.Walls
         bool landed;
         public bool IsFalling { get; private set; }
         public float LastFallDamage { get; private set; }
+        /// <summary>이 유닛이 선 성(떨어질 때 받침을 찾는다).</summary>
+        public ConstructionWorld World => world;
 
         public void Configure(ConstructionWorld owner, FallSettings fallSettings) { world = owner; settings = fallSettings; }
         void Awake()

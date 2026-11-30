@@ -34,6 +34,11 @@ namespace ProjectNeo.Walls
         // 격자 동·서 끝 몇 칸을 다른 구조물(분지 성벽 양 끝 원형 탑 등)이 차지한다. 0보다 크면 그 칸(격자 밖 포함)을 향한 동·서 면에는
         // 벽판·흉벽·모서리 망루를 두지 않는다(그 자리의 탑 안으로 파고들지 않게, SIEGE-40). 남·북 면은 그대로다.
         [SerializeField, Min(0)] int closedSideCells;
+        // 성 안쪽에서 성벽 통로로 오르는 고정 계단(SIEGE-44). 없으면 두지 않는다(시험 씬).
+        [SerializeField] WallAccessStairSettings accessStairs;
+
+        /// <summary>성벽 뒤 고정 계단 설정(SIEGE-44). 없으면 null.</summary>
+        public WallAccessStairSettings AccessStairs => accessStairs;
 
         /// <summary>흉벽 킷 조각이 충돌체·엄폐를 가지는지(SIEGE-19).</summary>
         public bool BattlementColliders => battlementColliders;
@@ -320,6 +325,7 @@ namespace ProjectNeo.Walls
             seenStyle = cover != null ? cover.Style : BattlementStyle.None;
             CastleKitRules.Collect(world.Layout, world.Grid, outside, unfinished, breaches, settings, placements, rubble, fallenTops, rooms, look,
                 cover != null ? cover.IsCrenellatedFace : (System.Func<Vector2Int, int, bool>)null, closedSideCells);
+            AddAccessStairs();
             Group();
 
             bool navigation = false;
@@ -340,6 +346,68 @@ namespace ProjectNeo.Walls
             navigation |= UpdateStructures();
             // 기둥·계단 충돌체가 바뀌면 길찾기 메시를 다시 만든다(성가퀴와 같은 방식).
             if (navigation && requestNavigation) world.RequestNavigationRebuild();
+        }
+
+        // 고정 계단 자리마다 찾은 땅 높이(성 좌표 y). 땅은 바뀌지 않으므로 한 번만 잰다.
+        readonly Dictionary<int, Vector2> accessGround = new Dictionary<int, Vector2>();
+
+        /// <summary>성벽 뒤 고정 계단(SIEGE-44)을 그 성벽 칸의 조각으로 더한다. 성벽 칸이 무너지면 그 칸과 함께 사라진다.</summary>
+        void AddAccessStairs()
+        {
+            if (accessStairs == null || accessStairs.Columns == null) return;
+            float size = world.Grid.CellSize;
+            foreach (int column in accessStairs.Columns)
+            {
+                var wallCell = new Vector2Int(column, accessStairs.WallRow);
+                if (!WallAccessStairRules.TryWalkway(world.Layout, unfinished, breaches, wallCell, out float walkway)) continue;
+                if (!accessGround.TryGetValue(column, out Vector2 measured))
+                {
+                    if (!ProbeGround(WallAccessStairRules.StairCell(accessStairs, column), size, walkway, out float ground, out float footing)) continue;
+                    accessGround[column] = measured = new Vector2(ground, footing);
+                }
+                WallAccessStairRules.Add(settings, accessStairs, wallCell, size, measured.x, measured.y, walkway, placements);
+            }
+        }
+
+        static readonly List<float> groundSamples = new List<float>();
+
+        // 계단 자리의 땅 높이(성 좌표 y). 성벽 쪽 1.5m는 기초에 닿을 수 있어 빼고 고르게 9곳을 재어, 가장 낮은 곳에서 3m 안의 가장 높은 값을 쓴다
+        // (마루가 땅 위에 얹히고, 우연히 맞은 큰 장식은 무시한다). 성 조각·킷·유닛·트리거는 땅이 아니다.
+        bool ProbeGround(Vector2Int cell, float size, float walkway, out float ground, out float footing)
+        {
+            ground = footing = 0f;
+            groundSamples.Clear();
+            Vector2Int f = BattlementRules.Directions[(accessStairs.InwardFace + 2) % 4];
+            var toWall = new Vector3(f.x, 0f, f.y);
+            var across = new Vector3(f.y, 0f, -f.x);
+            var center = new Vector3((cell.x + 0.5f) * size, 0f, (cell.y + 0.5f) * size);
+            float half = size * 0.5f;
+            Physics.SyncTransforms();
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 3; j++)
+                {
+                    float u = Mathf.Lerp(-half + 0.5f, half - 1.5f, i / 2f), v = Mathf.Lerp(-half + 0.5f, half - 0.5f, j / 2f);
+                    Vector3 castle = center + toWall * u + across * v + Vector3.up * (walkway + accessStairs.GroundProbeHeight);
+                    Vector3 start = world.transform.TransformPoint(castle);
+                    float best = float.NegativeInfinity;
+                    foreach (RaycastHit hit in Physics.RaycastAll(start, -world.transform.up, accessStairs.GroundProbeDepth + accessStairs.GroundProbeHeight,
+                        ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        Transform t = hit.collider.transform;
+                        if (hit.collider.gameObject.scene != gameObject.scene || (container != null && t.IsChildOf(container))
+                            || hit.collider.GetComponentInParent<PlacedStructure>() != null
+                            || hit.collider.GetComponentInParent<Combat.CharacterActor>() != null) continue;
+                        float y = world.transform.InverseTransformPoint(hit.point).y;
+                        if (y > best) best = y;
+                    }
+                    if (!float.IsNegativeInfinity(best)) groundSamples.Add(best);
+                }
+            if (groundSamples.Count == 0) return false;
+            float lowest = float.PositiveInfinity;
+            foreach (float y in groundSamples) lowest = Mathf.Min(lowest, y);
+            ground = footing = lowest;
+            foreach (float y in groundSamples) if (y <= lowest + 3f) ground = Mathf.Max(ground, y);
+            return true;
         }
 
         void EnsureEnclosed()
@@ -560,7 +628,8 @@ namespace ProjectNeo.Walls
                 GameObject piece = Instantiate(prefab, root.transform);
                 piece.name = placement.Piece.ToString();
                 piece.transform.localPosition = placement.Position;
-                piece.transform.localRotation = Quaternion.Euler(0f, placement.Yaw, 0f);
+                // 기울기는 성벽 뒤 계단 난간의 가로 나무(SIEGE-44)만 쓴다. 다른 조각은 0이다.
+                piece.transform.localRotation = Quaternion.Euler(0f, placement.Yaw, 0f) * Quaternion.Euler(0f, 0f, placement.Tilt);
                 bool corner = placement.Piece == CastleKitPiece.CornerStairs || placement.Piece == CastleKitPiece.CornerStairsOpen;
                 float stretch = corner ? settings.CornerStairStretch : 1f;
                 bool ruin = placement.Piece == CastleKitPiece.BrokenTop || placement.Piece == CastleKitPiece.RubbleTop;

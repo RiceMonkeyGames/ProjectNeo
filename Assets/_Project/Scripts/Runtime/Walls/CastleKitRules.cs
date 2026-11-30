@@ -27,6 +27,9 @@ namespace ProjectNeo.Walls
         static readonly List<Rect> areas = new List<Rect>();
         const float HeightTolerance = 0.01f;
 
+        /// <summary>킷 모듈 크기를 정한다. <see cref="Collect"/> 밖에서 조각 자리를 만드는 규칙(성벽 뒤 고정 계단, SIEGE-44)이 먼저 부른다.</summary>
+        internal static void UseModule(CastleKitSettings settings) { if (settings != null) module = settings.ModuleSize; }
+
         /// <summary>면 <paramref name="face"/>(0 북, 1 동, 2 남, 3 서)가 바깥을 보도록 돌리는 각도(°).</summary>
         public static float FaceYaw(int face)
         {
@@ -651,7 +654,7 @@ namespace ProjectNeo.Walls
         }
 
         // 계단 모델 로컬 (x, z)의 기둥 아래에 floor → top 높이의 나무 기둥(기준점 바닥 가운데).
-        static void AddPost(CastleKitSettings settings, Vector2Int cell, CastleKitPlacement stairs, Vector2 post, float floor, float top,
+        internal static void AddPost(CastleKitSettings settings, Vector2Int cell, CastleKitPlacement stairs, Vector2 post, float floor, float top,
             List<CastleKitPlacement> result)
         {
             Vector3 local = new Vector3(post.x * stairs.StretchX, 0f, post.y * stairs.StretchZ);
@@ -663,12 +666,12 @@ namespace ProjectNeo.Walls
         }
 
         // 나무 바닥(Floor_Wood_01: 기준점 +x·+z 모서리에서 −x·−z로 한 모듈)을 사각형에 맞춰 늘린다.
-        static CastleKitPlacement FloorArea(Vector2Int cell, Rect area, float y) =>
+        internal static CastleKitPlacement FloorArea(Vector2Int cell, Rect area, float y) =>
             new CastleKitPlacement(CastleKitPiece.Floor, cell, new Vector3(area.xMax, y, area.yMax), 0f,
                 stretchX: area.width / module, stretchZ: area.height / module);
 
         // a ↔ b 양방향 길찾기 연결(평평한 곳을 가로지른다). 폭은 a → b와 직각 방향이다.
-        static CastleKitPlacement Link(Vector2Int cell, Vector3 a, Vector3 b, float width)
+        internal static CastleKitPlacement Link(Vector2Int cell, Vector3 a, Vector3 b, float width)
         {
             Vector3 flat = b - a;
             flat.y = 0f;
@@ -679,12 +682,12 @@ namespace ProjectNeo.Walls
         }
 
         // 윗면이 top 높이인 판 충돌.
-        static CastleKitPlacement Slab(Vector2Int cell, Rect area, float top, float thickness) =>
+        internal static CastleKitPlacement Slab(Vector2Int cell, Rect area, float top, float thickness) =>
             new CastleKitPlacement(CastleKitPiece.RoomCollider, cell, new Vector3(area.center.x, top - thickness * 0.5f, area.center.y), 0f,
                 scaleY: thickness, stretchX: area.width, stretchZ: area.height);
 
         // 디딤면 가운데 선(bottom → top) 아래에 붙인 경사 판 충돌. 로컬 +x가 오르는 쪽, 로컬 z축으로 기울인다.
-        static CastleKitPlacement Ramp(Vector2Int cell, Vector3 bottom, Vector3 top, float width, float thickness)
+        internal static CastleKitPlacement Ramp(Vector2Int cell, Vector3 bottom, Vector3 top, float width, float thickness)
         {
             Vector3 flat = top - bottom;
             float rise = flat.y;
@@ -700,7 +703,7 @@ namespace ProjectNeo.Walls
         }
 
         // 반 층 계단 외형(Stairs_Wood_Straight_01: 기준점은 높은 끝·낮은 높이, 로컬 +x로 한 모듈 내려가고 한 모듈 오르며, 로컬 −z로 폭).
-        static CastleKitPlacement RoomStairs(CastleKitSettings settings, Vector2Int cell, Vector3 bottom, Vector3 top, float width)
+        internal static CastleKitPlacement RoomStairs(CastleKitSettings settings, Vector2Int cell, Vector3 bottom, Vector3 top, float width)
         {
             Vector3 down = bottom - top;
             down.y = 0f;
@@ -779,7 +782,11 @@ namespace ProjectNeo.Walls
                     if (Mathf.Abs(floor - room.FirstFloor) <= HeightTolerance) FloorCell(cell, size, floor, result);
                     // 구멍은 통로 쪽 벽에서 계단 폭까지, 계단 발치부터 꼭대기 뒤 여유까지만이다(그 밖은 바닥). 그래서 계단 꼭대기에서
                     // 바로 옆 바닥으로, 위층 계단 발치로는 바닥에서 곧장 걸어 나간다.
-                    if (cell == room.StairCell) AddCeilingWithOpening(settings, cell, room, size, top, result);
+                    float holeStart = settings.TowerHoleStart(size), holeEnd = settings.TowerHoleEnd(size);
+                    if (cell == room.StairCell) AddCeilingWithOpening(settings, cell, room, size, top, holeStart, holeEnd, result);
+                    // 계단 꼭대기를 문 칸 쪽으로 넘겼으면(SIEGE-44) 문 칸 위층 바닥도 그만큼 뚫는다. 문 칸 좌표로 옮겨 잰다.
+                    else if (cell == room.StairCell + BattlementRules.Directions[room.RiseFace] && holeEnd > size * 0.5f + 0.05f)
+                        AddCeilingWithOpening(settings, cell, room, size, top, holeStart - size, holeEnd - size, result);
                     else FloorCell(cell, size, top, result);
                 }
             // 방 안 계단: 계단 칸의 바깥벽 쪽 끝에서 문 칸 쪽으로 오르고, 통로 쪽 벽을 따라 붙인다(벽 두께 안쪽).
@@ -849,8 +856,9 @@ namespace ProjectNeo.Walls
         }
 
         // 계단 칸 천장: 통로 쪽 벽에서 구멍 깊이만큼 띠 모양으로 뚫고(계단 발치 ~ 꼭대기 뒤 여유), 띠의 앞뒤 토막과 나머지 칸은 바닥.
+        // start·end: 그 칸 가운데에서 오르는 쪽으로 잰 구멍 범위(칸 밖으로 넘친 쪽은 무시한다).
         static void AddCeilingWithOpening(CastleKitSettings settings, Vector2Int cell, TowerRules.Interior room, float size, float top,
-            List<CastleKitPlacement> result)
+            float start, float end, List<CastleKitPlacement> result)
         {
             float half = size * 0.5f;
             float depth = Mathf.Min(size, settings.TowerOpeningDepth);
@@ -863,7 +871,7 @@ namespace ProjectNeo.Walls
                 Vector2 b = center + new Vector2(d.x, d.y) * half + new Vector2(r.x, r.y) * to;
                 return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
             }
-            float start = settings.TowerHoleStart(size), end = settings.TowerHoleEnd(size);
+            start = Mathf.Max(start, -half); end = Mathf.Min(end, half);
             if (start > -half + 0.05f) result.Add(FloorArea(cell, Strip(-half, start), top));
             if (end < half - 0.05f) result.Add(FloorArea(cell, Strip(end, half), top));
         }

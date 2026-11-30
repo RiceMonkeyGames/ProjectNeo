@@ -236,6 +236,8 @@ namespace ProjectNeo.Combat
         void Update()
         {
             if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Siege.LadderTraveller.HandleAI(this)) return;
+            // 성벽 위에서 내려갈 길이 없으면 성 안쪽으로 뛰어내린다(SIEGE-44, 아군만).
+            if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Walls.WallDropTraveller.HandleAI(this)) return;
             if (actor.Health == null || actor.Health.IsDead || !agent.enabled || !agent.isOnNavMesh) return;
             UpdateLodTier();
             agent.speed = actor.Stats.GetValue(StatType.MoveSpeed);

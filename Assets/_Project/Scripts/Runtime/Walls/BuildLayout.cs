@@ -24,6 +24,8 @@ namespace ProjectNeo.Walls
         StairsGroundOnly = 15,
         /// <summary>그 조각의 층 제한(<see cref="BuildPieceDefinition.MaxStorey"/>)보다 높아진다(Q-59, SIEGE-18).</summary>
         StoreyCap = 16,
+        /// <summary>성벽 뒤 고정 계단이 붙은 성벽 칸에는 망루를 놓지 않는다(SIEGE-44, 사용자 결정 2026-11-30).</summary>
+        AccessStairs = 17,
     }
 
     public sealed class BuildPlacement
