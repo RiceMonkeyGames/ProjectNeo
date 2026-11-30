@@ -1,9 +1,9 @@
 ---
 id: ART-08
 title: Outer Decorations for Three-Storey Walls
-status: Waiting
+status: In Progress
 assignee: youngho
-branch:
+branch: feature/art-08
 area: ART
 depends_on: [SIEGE-18, SIEGE-27, SIEGE-38]
 created: 2026-11-23
