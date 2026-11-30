@@ -1,9 +1,9 @@
 ---
 id: SIEGE-25
 title: Piece Balance Pass for the 7.5m Grid
-status: Waiting
+status: In Progress
 assignee: youngho
-branch:
+branch: feature/siege-25
 area: SIEGE
 depends_on: [SIEGE-18, SIEGE-40]
 created: 2026-11-23
