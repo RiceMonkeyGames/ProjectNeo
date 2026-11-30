@@ -248,7 +248,7 @@ namespace ProjectNeo.Flow
         {
             Camera camera = view?.Invoke();
             if (camera == null) return SkillAim.At(caster.transform.position + caster.transform.forward * 5f);
-            Ray ray = camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Ray ray = ProjectNeo.Characters.PlayerAimRay.From(camera);
             float distance = settings != null ? settings.SkillAimDistance : 80f;
             float radius = settings != null ? settings.SkillUnitAimRadius : 0.75f;
             return SkillAimFinder.FromRay(ray, distance, radius, caster);

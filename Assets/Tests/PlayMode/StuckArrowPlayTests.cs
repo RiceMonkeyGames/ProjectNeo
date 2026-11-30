@@ -157,7 +157,7 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
-        public IEnumerator HitFirstPersonPlayer_DoesNotStick()
+        public IEnumerator HitPlayerWithCamera_SticksLikeAnyUnit()
         {
             GameObject template = Template(StuckArrowSettings.Create());
             var archer = Unit("Archer", CombatTeam.Hostile, Vector3.zero, template);
@@ -166,7 +166,8 @@ namespace ProjectNeo.Tests
             StuckArrow arrow = Shoot(template, archer, Vector3.forward);
             yield return Frames(5);
             Assert.Less(player.Health.Current, 100f);
-            Assert.IsTrue(arrow == null, "1인칭 플레이어 몸에는 박히지 않는다.");
+            // COMBAT-26: 3인칭에서 보이도록 플레이어에게도 박힌다. 1인칭에서 숨기는 검사는 GameViewPlayTests.
+            Assert.IsTrue(arrow != null && arrow.IsStuck);
         }
     }
 }

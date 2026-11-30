@@ -52,7 +52,7 @@ namespace ProjectNeo.Walls
         public static PlacedStructure Aimed(Camera view, RaycastHit[] hits)
         {
             if (view == null || hits == null) return null;
-            Ray ray = view.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            Ray ray = ProjectNeo.Characters.PlayerAimRay.From(view);
             int count = Physics.RaycastNonAlloc(ray, hits, 200f, ~0, QueryTriggerInteraction.Ignore);
             PlacedStructure found = null;
             float nearest = float.PositiveInfinity;

@@ -11,6 +11,7 @@ namespace ProjectNeo.Controls
         Crouch = 5,
         Sprint = 6,
         Attack = 7,
+        ToggleView = 8,
         Interact = 20,
         Equipment = 21,
         Organization = 22,

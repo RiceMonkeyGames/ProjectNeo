@@ -19,6 +19,7 @@ namespace ProjectNeo.Characters
         InputAction crouch;
         InputAction sprint;
         InputAction jump;
+        InputAction toggleView;
         const float GroundStickSpeed = 4f, JumpGraceSeconds = 0.15f;
         float lastGroundedTime = float.NegativeInfinity;
         CharacterController motor;
@@ -114,6 +115,7 @@ namespace ProjectNeo.Characters
             KeyBindings.Attach(jump, KeyActionId.Jump);
             KeyBindings.Attach(crouch, KeyActionId.Crouch);
             KeyBindings.Attach(sprint, KeyActionId.Sprint);
+            toggleView = KeyBindings.Create(KeyActionId.ToggleView);
         }
 
         void OnEnable()
@@ -122,6 +124,7 @@ namespace ProjectNeo.Characters
             previousLock = Cursor.lockState;
             previousVisible = Cursor.visible;
             actions.FindActionMap("Player", true).Enable();
+            toggleView.Enable();
             SetCaptured(true);
         }
 
@@ -144,6 +147,7 @@ namespace ProjectNeo.Characters
             if (!captured && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                 SetCaptured(true);
             if (captured) view.Look(look.ReadValue<Vector2>());
+            if (captured && toggleView.WasPressedThisFrame() && view is FirstPersonCamera playerView) playerView.ToggleView();
             if (ProjectNeo.Siege.LadderTraveller.HandlePlayer(this, captured, move.ReadValue<Vector2>().y)) return;
             if (movementSuspended) return;
             SetLocomotion(captured && crouch.IsPressed(), captured && sprint.IsPressed());
@@ -223,6 +227,7 @@ namespace ProjectNeo.Characters
             active.Remove(this);
             GetComponent<ProjectNeo.Siege.LadderTraveller>()?.Interrupt();
             if (actions != null) actions.Disable();
+            toggleView?.Disable();
             IsSprinting = false;
             Cursor.lockState = previousLock;
             Cursor.visible = previousVisible;
@@ -231,6 +236,7 @@ namespace ProjectNeo.Characters
         void OnDestroy()
         {
             if (actions != null) Destroy(actions);
+            toggleView?.Dispose();
         }
     }
 }

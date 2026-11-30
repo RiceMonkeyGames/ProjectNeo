@@ -10,6 +10,8 @@ namespace ProjectNeo.Controls
     public sealed class KeyBindingSet
     {
         public const string ReservedPath = "<Keyboard>/escape";
+        // 나중에 생긴 동작의 기본 키를 예전 저장이 이미 쓰고 있을 때 대신 주는 키(COMBAT-26).
+        static readonly string[] SpareKeys = { "<Keyboard>/u", "<Keyboard>/j", "<Keyboard>/n", "<Keyboard>/m", "<Keyboard>/l", "<Keyboard>/r", "<Keyboard>/e" };
         static readonly string[] SidedKeys = { "alt", "ctrl", "shift" };
         readonly Dictionary<KeyActionId, string> custom = new Dictionary<KeyActionId, string>();
 
@@ -77,9 +79,18 @@ namespace ProjectNeo.Controls
                 if (IsMouse(entry.path) && !KeyActionCatalog.Get(id).AllowsMouse) continue;
                 custom[id] = entry.path;
             }
+            AvoidOldCustomKeys(KeyActionId.ToggleView);
             if (IsConsistent()) return true;
             custom.Clear();
             return false;
+        }
+
+        // 예전 저장에서 바꿔 둔 키가 새 동작의 기본 키와 겹치면 바꿔 둔 키를 모두 잃지 않도록 새 동작이 빈 키로 비켜 간다.
+        void AvoidOldCustomKeys(KeyActionId id)
+        {
+            if (custom.ContainsKey(id) || ConflictsOf(id, Paths(id)).Count == 0) return;
+            foreach (string spare in SpareKeys)
+                if (Conflicts(id, spare).Count == 0) { custom[id] = spare; return; }
         }
 
         /// <summary>모든 동작이 같은 상황에서 서로 다른 키를 쓰는가.</summary>

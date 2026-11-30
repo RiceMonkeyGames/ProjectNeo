@@ -36,6 +36,7 @@ namespace ProjectNeo.Controls
             Add(KeyActionId.Jump, "점프", KeyTab.Movement, Walk, "<Keyboard>/space");
             Add(KeyActionId.Crouch, "웅크리기", KeyTab.Movement, Walk, "<Keyboard>/leftCtrl", "<Keyboard>/rightCtrl");
             Add(KeyActionId.Sprint, "달리기", KeyTab.Movement, Walk, "<Keyboard>/leftShift", "<Keyboard>/rightShift");
+            Add(KeyActionId.ToggleView, "시점 전환", KeyTab.Movement, Walk, "<Keyboard>/y");
 
             Add(KeyActionId.Interact, "상호작용·대포·사다리", KeyTab.Preparation, Command | KeyContext.Construction, "<Keyboard>/f");
             Add(KeyActionId.Equipment, "장비", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/i");

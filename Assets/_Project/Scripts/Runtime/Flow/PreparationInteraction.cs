@@ -159,7 +159,7 @@ namespace ProjectNeo.Flow
             Target = null;
             if (!phaseView.IsExplorationView || Cursor.lockState != CursorLockMode.Locked
                 || player.Health == null || player.Health.IsDead) return;
-            if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
+            if (Physics.Raycast(ProjectNeo.Characters.PlayerAimRay.From(playerCamera),
                 out RaycastHit hit, settings.Distance, ~0, QueryTriggerInteraction.Ignore))
             {
                 // SIEGE-36: NPC가 맡은 시설은 그 NPC를 바라볼 때만 연다. 건물 충돌체는 대상이 아니다.

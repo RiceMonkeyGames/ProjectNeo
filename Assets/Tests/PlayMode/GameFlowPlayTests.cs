@@ -635,6 +635,7 @@ namespace ProjectNeo.Tests
             var station = Object.FindAnyObjectByType<ConstructionStation>();
             var player = Object.FindAnyObjectByType<PlayerInputController>();
             var camera = Object.FindAnyObjectByType<FirstPersonCamera>();
+            camera.ForceFirstPerson = true; // 카메라를 직접 돌려 조준하는 1인칭 검사다. 3인칭은 GameViewPlayTests가 본다.
             var hud = Object.FindAnyObjectByType<GameFlowHud>();
             var motor = player.GetComponent<CharacterController>();
             using var inputScope = new FocusIndependentInputScope();
