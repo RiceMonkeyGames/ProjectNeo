@@ -1,9 +1,9 @@
 ---
 id: SIEGE-28
 title: Castle Wall Tier Upgrades
-status: Pending Decision
+status: In Progress
 assignee: youngho
-branch:
+branch: feature/siege-28
 area: SIEGE
 depends_on: [SIEGE-18, SIEGE-24, SIEGE-38]
 created: 2026-11-23
