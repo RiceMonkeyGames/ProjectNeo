@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ProjectNeo.Combat;
 using ProjectNeo.Core;
 using ProjectNeo.Stats;
 using UnityEngine;
@@ -30,10 +31,14 @@ namespace ProjectNeo.Economy
         [SerializeField] Sprite icon;
         // 장비가 들어가는 칸(UI-07). 장비에만 쓴다.
         [SerializeField] EquipmentSlot slot;
+        // 무기 칸 장비가 정하는 공격 데이터(COMBAT-19). 비어 있으면 착용한 유닛의 전투 프로필대로 공격한다.
+        [SerializeField] WeaponAttackProfile weaponAttack;
 
         public string Id => id;
         /// <summary>장비가 들어가는 칸.</summary>
         public EquipmentSlot Slot => slot;
+        /// <summary>무기가 정하는 공격 데이터(COMBAT-19). 없으면 null.</summary>
+        public WeaponAttackProfile WeaponAttack => weaponAttack;
         /// <summary>장비 화면 아이콘. 없으면 null.</summary>
         public Sprite Icon => icon;
         public string DisplayName => displayName;
@@ -67,6 +72,14 @@ namespace ProjectNeo.Economy
         {
             var item = Create(id, ItemKind.Equipment, price, true, equipModifiers);
             item.slot = slot;
+            return item;
+        }
+
+        /// <summary>공격 데이터를 정한 무기를 만든다(테스트용).</summary>
+        public static ItemDefinition CreateWeapon(string id, WeaponAttackProfile weaponAttack, Cost price, params StatModifier[] equipModifiers)
+        {
+            var item = CreateEquipment(id, EquipmentSlot.Weapon, price, equipModifiers);
+            item.weaponAttack = weaponAttack;
             return item;
         }
 

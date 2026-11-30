@@ -18,6 +18,11 @@ namespace ProjectNeo.Combat
         float cooldown;
         float impactRemaining;
         bool pendingImpact;
+        bool resolvingImpact;
+        // 장착한 무기의 공격 데이터와, 그 값을 몸통 프로필에 합친 사본(COMBAT-19). 무기가 바뀔 때만 다시 만든다.
+        WeaponAttackProfile weaponAttack;
+        CombatProfile weaponProfile;
+        CombatProfile weaponProfileBody;
         CharacterActor attackTarget;
         bool targetedAttack;
         // 유닛이 아닌 지점(충돌체 없는 수성 무기 등)을 노린 공격(SIEGE-32). 판정 때 피해 대신 콜백을 부른다.
@@ -30,7 +35,32 @@ namespace ProjectNeo.Combat
         public SoldierDefinition SoldierDefinition => soldierDefinition;
         public StatSheet Stats { get; private set; }
         public Health Health { get; private set; }
-        public CombatProfile Profile => profile;
+        /// <summary>
+        /// 지금 쓰는 전투 프로필. 장착한 무기에 공격 데이터가 있으면 공격 값은 그 무기를 따른다(COMBAT-19, <see cref="WeaponAttackRules"/>).
+        /// 시작한 공격은 판정까지 같은 값을 쓰고, 그 사이 바꾼 무기는 다음 공격부터 적용된다.
+        /// </summary>
+        public CombatProfile Profile
+        {
+            get
+            {
+                if (profile == null) return null;
+                WeaponAttackProfile attack = pendingImpact || resolvingImpact
+                    ? weaponAttack : WeaponAttackRules.Select(Character);
+                if (attack == null)
+                {
+                    weaponAttack = null;
+                    return profile;
+                }
+                if (weaponProfile == null || attack != weaponAttack || weaponProfileBody != profile)
+                {
+                    DestroyWeaponProfile();
+                    weaponProfile = CombatProfile.CreateWithAttack(profile, attack);
+                    weaponProfileBody = profile;
+                }
+                weaponAttack = attack;
+                return weaponProfile;
+            }
+        }
         public CombatTeam Team => team;
         public Collider Body { get; private set; }
         /// <summary>공중 유닛이면 그 몸통 상태. 땅 유닛은 null이다.</summary>
@@ -59,7 +89,7 @@ namespace ProjectNeo.Combat
         /// <summary>원거리 유닛이 대상을 고를 때 보는 위협 종류(COMBAT-14).</summary>
         public TargetThreat Threat => RangedTargetPriorityRules.Classify(IsOnLadder,
             ThreatSource != null ? ThreatSource.Threat : TargetThreat.None,
-            profile != null && profile.AttackKind == AttackKind.Projectile);
+            profile != null && Profile.AttackKind == AttackKind.Projectile);
         public static IReadOnlyList<CharacterActor> ActiveActors => activeActors;
         /// <summary>활성 유닛 목록이 바뀌거나 위치가 바뀔 때 증가하는 변경 번호(PERF-ai-spatial-grid).</summary>
         public static int RegistryRevision { get; private set; }
@@ -82,7 +112,7 @@ namespace ProjectNeo.Combat
         {
             definition = hero;
             soldierDefinition = null;
-            profile = combatProfile;
+            profile = BodyOf(combatProfile);
             team = combatTeam;
         }
 
@@ -90,9 +120,13 @@ namespace ProjectNeo.Combat
         {
             definition = null;
             soldierDefinition = soldier;
-            profile = combatProfile;
+            profile = BodyOf(combatProfile);
             team = combatTeam;
         }
+
+        // Profile로 얻은 합친 사본을 다시 넣어도 원래 몸통 프로필을 쓴다(COMBAT-19).
+        CombatProfile BodyOf(CombatProfile value) =>
+            value != null && value == weaponProfile ? weaponProfileBody : value;
 
         public void SetTeam(CombatTeam combatTeam)
         {
@@ -161,7 +195,7 @@ namespace ProjectNeo.Combat
             if (IsOnLadder || Health == null || Health.IsDead || !IsEnemy(target)) return false;
             Vector3 direction = target.transform.position - transform.position;
             direction.y = 0f;
-            return Vector3.Angle(transform.forward, direction) <= profile.AttackHalfAngle
+            return Vector3.Angle(transform.forward, direction) <= Profile.AttackHalfAngle
                 && CombatPhysics.IsInRange(this, target) && CombatPhysics.HasClearShot(this, target);
         }
 
@@ -172,19 +206,22 @@ namespace ProjectNeo.Combat
             if (!pendingImpact) return;
             impactRemaining -= Time.deltaTime;
             if (impactRemaining > 0f) return;
+            // 판정 중에도 공격을 시작한 무기 값을 쓴다(COMBAT-19).
+            resolvingImpact = true;
             pendingImpact = false;
-            ResolveImpact();
+            try { ResolveImpact(); }
+            finally { resolvingImpact = false; }
         }
 
         public bool TryAttack(CharacterActor target = null)
         {
             if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f) return false;
             if (target != null && !CanAttack(target)) return false;
-            if (profile.AttackKind == AttackKind.Projectile && profile.ProjectilePrefab == null) return false;
+            if (Profile.AttackKind == AttackKind.Projectile && Profile.ProjectilePrefab == null) return false;
             float speed = Stats.GetValue(StatType.AttackSpeed);
             if (speed <= 0f) return false;
-            cooldown = Mathf.Max(1f / speed, profile.ImpactDelay);
-            impactRemaining = profile.ImpactDelay;
+            cooldown = Mathf.Max(1f / speed, Profile.ImpactDelay);
+            impactRemaining = Profile.ImpactDelay;
             pendingImpact = true;
             attackTarget = target;
             targetedAttack = target != null;
@@ -202,11 +239,11 @@ namespace ProjectNeo.Combat
         public bool TryAttackPoint(Vector3 aimPoint, float stopRadius, Action impact)
         {
             if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f) return false;
-            if (profile.AttackKind == AttackKind.Projectile && profile.ProjectilePrefab == null) return false;
+            if (Profile.AttackKind == AttackKind.Projectile && Profile.ProjectilePrefab == null) return false;
             float speed = Stats.GetValue(StatType.AttackSpeed);
             if (speed <= 0f) return false;
-            cooldown = Mathf.Max(1f / speed, profile.ImpactDelay);
-            impactRemaining = profile.ImpactDelay;
+            cooldown = Mathf.Max(1f / speed, Profile.ImpactDelay);
+            impactRemaining = Profile.ImpactDelay;
             pendingImpact = true;
             attackTarget = null;
             targetedAttack = false;
@@ -228,13 +265,13 @@ namespace ProjectNeo.Combat
         {
             Action impact = pointImpact;
             ClearPointAttack();
-            if (profile.AttackKind == AttackKind.Melee)
+            if (Profile.AttackKind == AttackKind.Melee)
             {
                 impact?.Invoke();
                 return;
             }
-            Vector3 launch = ArrowBallistics.LaunchVelocity(AimPoint, pointAim, profile.ProjectileSpeed, profile.ProjectileGravity);
-            GameObject shot = Instantiate(profile.ProjectilePrefab, AimPoint, Quaternion.LookRotation(launch));
+            Vector3 launch = ArrowBallistics.LaunchVelocity(AimPoint, pointAim, Profile.ProjectileSpeed, Profile.ProjectileGravity);
+            GameObject shot = Instantiate(Profile.ProjectilePrefab, AimPoint, Quaternion.LookRotation(launch));
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(shot, gameObject.scene);
             shot.GetComponent<CombatProjectile>().LaunchAtPoint(this, launch, pointAim, pointStopRadius, impact);
         }
@@ -258,16 +295,16 @@ namespace ProjectNeo.Combat
             }
             if (!CanAttack(nearest)) return;
             float attack = Stats.GetValue(StatType.Attack);
-            if (profile.AttackKind == AttackKind.Melee)
-                nearest.ReceiveDamage(DamageRules.Calculate(attack, nearest.Stats.GetValue(StatType.Defense), profile.MinimumDamage), this);
+            if (Profile.AttackKind == AttackKind.Melee)
+                nearest.ReceiveDamage(DamageRules.Calculate(attack, nearest.Stats.GetValue(StatType.Defense), Profile.MinimumDamage), this);
             else
             {
                 // 몸 가운데가 가려졌으면 보이는 위쪽 몸통을 겨눈다(SIEGE-10, 낮은 난간 뒤 수비병).
                 CombatPhysics.TryGetShotPoint(this, nearest, out Vector3 aimAt);
                 // 조준점 둘레로 흩어진 지점을 낮은 포물선으로 노린다(COMBAT-09). 움직이는 대상의 앞을 노리지는 않는다.
                 Vector3 landing = AimSpreadRules.Apply(AimPoint, aimAt, Stats.GetValue(StatType.AimSpread), ShotRandom);
-                Vector3 launch = ArrowBallistics.LaunchVelocity(AimPoint, landing, profile.ProjectileSpeed, profile.ProjectileGravity);
-                GameObject shot = Instantiate(profile.ProjectilePrefab, AimPoint, Quaternion.LookRotation(launch));
+                Vector3 launch = ArrowBallistics.LaunchVelocity(AimPoint, landing, Profile.ProjectileSpeed, Profile.ProjectileGravity);
+                GameObject shot = Instantiate(Profile.ProjectilePrefab, AimPoint, Quaternion.LookRotation(launch));
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(shot, gameObject.scene);
                 shot.GetComponent<CombatProjectile>().Launch(this, attack, launch);
             }
@@ -312,8 +349,18 @@ namespace ProjectNeo.Combat
             Died?.Invoke();
         }
 
+        // 날아가던 화살이 지운 사본을 들고 있어도 직렬화된 C# 값만 읽으므로 안전하다.
+        void DestroyWeaponProfile()
+        {
+            if (weaponProfile == null) return;
+            if (Application.isPlaying) Destroy(weaponProfile);
+            else DestroyImmediate(weaponProfile);
+            weaponProfile = null;
+        }
+
         void OnDestroy()
         {
+            DestroyWeaponProfile();
             if (Health == null) return;
             Health.Died -= OnDied;
             Health.Dispose();

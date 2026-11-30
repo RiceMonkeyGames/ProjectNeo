@@ -159,11 +159,11 @@ Combat continues if main gate falls as long as surviving allies remain.
   - **Ladder raising**: Uninterruptible (`IsInterruptible = false`), so hits do not cancel raising.
 - **Re-interaction Cooldown & Feedback**: Interrupted units wait `0.3s` (`SiegeSettings.LadderPushInterruptCooldown` / configurable) before re-engaging the push/interaction. For testing, only player action interruptions display a temporary HUD notice.
 
-## Player Direct Combat Expansion (Q-80, decided by the user 2026-11-30; not implemented)
+## Player Direct Combat Expansion (Q-80, decided by the user 2026-11-30; only COMBAT-19 implemented)
 
 Team review pending (`youngho`, `신용준`). Tasks COMBAT-19 to COMBAT-25, all M4 and built after the third-person view (COMBAT-26, Q-85; COMBAT-19 may run in parallel), with a playtest after each step before the next one is confirmed.
 
-- **Weapon-driven attacks**: The equipped weapon decides the attack kind (melee or bow) instead of the fixed `CombatProfile` (COMBAT-19). Today equipment only changes stats.
+- **Weapon-driven attacks**: The equipped weapon decides the attack kind (melee or bow) instead of the fixed `CombatProfile` (COMBAT-19, rule implemented; no shipped weapon has attack data yet).
 - **Two weapons and swapping**: The player carries a melee weapon and a bow and swaps in battle (default `R`, rebindable). A bow slot and its save data are added (COMBAT-20).
 - **Bow**: Hold left click to draw, release to shoot at the crosshair (over-the-shoulder view in third person, Q-85); a longer draw is faster and more accurate. Arrows per battle are limited (temporary 30; the refill rule is open). Arcing flight follows COMBAT-09. No guard while the bow is in hand. Holding the bow lets the player use gate machicolations (SIEGE-12). AI arrows stay unlimited.
 - **Guard**: Needs a shield in `Offhand`. While held, it reduces damage from the front. No stamina and no guard gauge: a blocked hit whose `StaggerPower` reaches the guard `Poise` breaks the guard for a moment (COMBAT-04 comparison).
