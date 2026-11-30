@@ -51,6 +51,7 @@ namespace ProjectNeo.Tests
                 .First(definition => definition != null && definition.Id == "cannon");
             Vector3 outward = world.transform.TransformDirection(
                 new Vector3(battle.Settings.Outward.x, 0f, battle.Settings.Outward.y)).normalized;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions); // 보루는 2등급부터(SIEGE-28)
             PlacedStructure support = BastionTestSupport.PlaceInFrontOfOutermostWall(world,
                 BastionTestSupport.Definition(SceneManager.GetActiveScene()), battle.Settings.Outward,
                 // 분지 성벽은 210m로 길고 대포 사거리는 60m다. 적이 오는 출현 칸(성문 줄) 가까운 성벽 앞에 짓는다.

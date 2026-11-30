@@ -138,15 +138,21 @@ namespace ProjectNeo.Walls
 
         /// <summary>
         /// 그 자리에 놓을 때 한 번에 쌓을 층 수. 망루를 새로 놓으면(0층) 정의의 처음 층 수(망루 2층, SIEGE-24)를 격자 층 한도까지,
-        /// 망루 위에 쌓으면 한 층. 망루가 아니면 1. 성벽 등급으로 망루 높이를 정하는 규칙(SIEGE-28)은 여기를 바꾼다.
+        /// 망루 위에 쌓으면 한 층. 망루가 아니면 1. <paramref name="tierStoreys"/>가 1 이상이면(성벽 등급 규칙, SIEGE-28)
+        /// 처음 층 수 대신 등급의 망루 높이를 쓴다.
         /// </summary>
-        public static int Tiers(BuildGridDefinition grid, BuildPieceDefinition definition, int level)
+        public static int Tiers(BuildGridDefinition grid, BuildPieceDefinition definition, int level, int tierStoreys = 0)
         {
             if (definition == null || definition.Kind != BuildPieceKind.Tower || level > 0) return 1;
-            int limit = grid != null ? grid.MaxLevels : definition.InitialTiers;
+            int wanted = tierStoreys > 0 ? tierStoreys : definition.InitialTiers;
+            int limit = grid != null ? grid.MaxLevels : wanted;
             if (definition.MaxStorey > 0) limit = Mathf.Min(limit, definition.MaxStorey);
-            return Mathf.Clamp(definition.InitialTiers, 1, Mathf.Max(1, limit - level));
+            return Mathf.Clamp(wanted, 1, Mathf.Max(1, limit - level));
         }
+
+        /// <summary>망루의 맨 아래 층인지(SIEGE-28: 망루 한 채의 값은 맨 아래 층이 지닌다. 등급으로 자란 위층은 공짜다).</summary>
+        public static bool IsBaseTier(BuildPlacement placement) =>
+            placement != null && placement.Definition.Kind == BuildPieceKind.Tower && placement.Level == 0;
 
         /// <summary>망루 한 층 방의 짜임(SIEGE-29). <see cref="HasRoom"/>이 거짓이면 방 없이 꽉 찬 층이다(통로와 이어지는 면이 없다).</summary>
         public readonly struct Interior

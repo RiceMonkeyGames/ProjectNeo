@@ -102,6 +102,9 @@ namespace ProjectNeo.Run
                 snapshot.tavern.locked.Add(IsTavernLocked(i));
             }
 
+            // 성벽 등급(SIEGE-28): 등급 버전을 적고, 망루는 맨 아래 층만 값을 지닌다(등급 높이의 위층은 공짜로 자란다).
+            snapshot.castleTierVersion = CastleTierRules.SaveVersion;
+            bool tiered = CastleTierRules.IsTiered(Facility(FacilityType.Defense)?.Definition);
             foreach (CastlePieceState piece in Castle.Pieces)
                 snapshot.castle.pieces.Add(new CastlePieceRecord
                 {
@@ -111,7 +114,9 @@ namespace ProjectNeo.Run
                     workKind = (int)piece.Work.Kind, workOrder = piece.Work.Order, workHours = piece.Work.Hours,
                     workDone = piece.Work.Done, workGold = piece.Work.GoldPaid, workStartHealth = piece.Work.StartHealth,
                     // 처음부터 있던 조각은 산 것이 아니라 돌려줄 값이 없다.
-                    value = ValueRecord.OfGold(piece.IsFixed || buildCosts == null ? 0 : buildCosts.CostOf(piece.Definition)),
+                    value = ValueRecord.OfGold(piece.IsFixed || buildCosts == null
+                        || (tiered && piece.Definition.Kind == ProjectNeo.Walls.BuildPieceKind.Tower && piece.Level > 0)
+                        ? 0 : buildCosts.CostOf(piece.Definition)),
                 });
             foreach (CastleWeaponState weapon in Castle.Weapons)
                 snapshot.castle.weapons.Add(new CastleWeaponRecord

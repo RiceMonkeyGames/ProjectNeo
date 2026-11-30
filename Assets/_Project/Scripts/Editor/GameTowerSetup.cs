@@ -23,7 +23,8 @@ namespace ProjectNeo.Editor
         // 임시 값(사용자 결정 2026-11-23·27). 플레이 시험 뒤 에셋에서 조정한다.
         public const float Height = Grid75Migration.Storey;
         public const float MaxHealth = 400f;
-        public const int Gold = 60;
+        // 망루 한 채 값(SIEGE-28, 사용자 결정 2026-11-30): 등급과 상관없이 120골드. 맨 아래 층만 내고 등급 높이의 위층은 공짜다.
+        public const int Gold = 120;
         public const int InitialTiers = 2;
         const float RangedBonus = 0.2f;
         // 지붕 무기 자리: 망루 가운데에서 ±1.3m(정규화 0.13, SIEGE-14 시험 씬과 같다). 계단 위 지붕 구멍에 대포가 걸치지 않는다.

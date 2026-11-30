@@ -15,6 +15,8 @@ namespace ProjectNeo.Walls
 
         [SerializeField] ConstructionWorld world;
         [SerializeField] CastleKitSettings settings;
+        /// <summary>킷 크기 설정. 성가퀴 충돌이 망루 지붕 돌출(<see cref="CastleKitSettings.TowerOverhang"/>)을 따를 때 읽는다(SIEGE-28).</summary>
+        public CastleKitSettings Settings => settings;
         // 쇠창살: 준비 단계에서 올리고 전투 시작에 내린다(사용자 결정 2026-11-22, 연결은 Game 통합 때). 시험 씬은 키로 바꾼다.
         [SerializeField] bool portcullisRaised = true;
         [SerializeField, Min(0.05f)] float gateMotionSeconds = 1.5f;

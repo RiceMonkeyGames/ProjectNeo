@@ -42,6 +42,8 @@ namespace ProjectNeo.Flow
             LastError = Precheck(snapshot);
             if (LastError.Length > 0) return null;
 
+            // 성벽 등급(SIEGE-28): 조각을 놓기 전에 등급 한도를 맞춰야 성벽·보루가 등급 체력으로 서고 저장된 체력이 맞게 깎인다.
+            world.SetTierLimits(TierOf(snapshot));
             RestoreCastle(snapshot.castle);
 
             // 씬 유닛을 기록에 맞춘다. 런 번호 → 씬 유닛.
@@ -158,6 +160,19 @@ namespace ProjectNeo.Flow
             }
         }
 
+        // 저장된 방어 시설 레벨의 성벽 등급 한도. 방어 시설이나 등급 표가 없으면 등급 규칙 없음.
+        CastleTierLimits TierOf(RunSnapshot snapshot)
+        {
+            if (startConfig == null) return CastleTierLimits.None;
+            ProjectNeo.Facilities.FacilityDefinition defense = null;
+            foreach (ProjectNeo.Facilities.FacilityDefinition facility in startConfig.Facilities)
+                if (facility != null && facility.Type == ProjectNeo.Facilities.FacilityType.Defense) defense = facility;
+            int level = 0;
+            foreach (FacilityRecord record in snapshot.facilities ?? new List<FacilityRecord>())
+                if (record.type == (int)ProjectNeo.Facilities.FacilityType.Defense) level = record.level;
+            return ProjectNeo.Facilities.CastleTierRules.LimitsOf(defense, level);
+        }
+
         /// <summary>되살린 성에 걸려 있던 작업 주문(SIEGE-08). 저장한 순서대로다. 씬의 작업 목록이 가져간다.</summary>
         public List<RestoredWork> RestoredWork { get; } = new List<RestoredWork>();
 
@@ -178,7 +193,7 @@ namespace ProjectNeo.Flow
                     continue;
                 }
                 placed.Add(body);
-                float lost = definition.MaxHealth - piece.health;
+                float lost = body.Health.Maximum - piece.health;
                 if (lost > 0f) body.ReceiveDamage(lost);
                 CastleWorkState pieceWork = RunState.WorkOf(piece.workKind, piece.workOrder, piece.workHours, piece.workDone,
                     piece.workGold, piece.workStartHealth);

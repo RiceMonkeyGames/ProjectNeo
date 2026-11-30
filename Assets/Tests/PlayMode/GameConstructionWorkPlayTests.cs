@@ -113,7 +113,10 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(string.Empty, Work.Summary());
             controller.Select(wall);
             controller.UpdatePreview(world.WorldCenter(wall, cell, 0));
-            Assert.AreEqual(PlacementIssue.None, controller.Issue, "완성된 조각 위에는 쌓을 수 있다.");
+            Assert.AreEqual(PlacementIssue.TierCap, controller.Issue, "1등급에서는 성벽이 1층까지다(SIEGE-28).");
+            CastleTierTestSupport.Raise(CastleTierTestSupport.TwoStoreys);
+            controller.UpdatePreview(world.WorldCenter(wall, cell, 0));
+            Assert.AreEqual(PlacementIssue.None, controller.Issue, "등급을 올리면 완성된 조각 위에 쌓을 수 있다.");
             controller.Cancel();
         }
 
@@ -161,6 +164,8 @@ namespace ProjectNeo.Tests
             yield return null;
             BuildPieceDefinition bastion = BastionTestSupport.Definition(SceneManager.GetActiveScene());
             Assert.AreEqual(40, economy.Table.CostOf(bastion), "보루 임시 비용(SIEGE-25)");
+            Assert.IsFalse(BastionTestSupport.TryFindSpot(world, bastion, out _), "1등급에서는 보루를 짓지 못한다(SIEGE-28).");
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             Assert.IsTrue(BastionTestSupport.TryFindSpot(world, bastion, out Vector2Int cell), "성벽 앞에 보루 자리가 있어야 한다.");
             int gold = State.Wallet.Gold;
             controller.Select(bastion);
@@ -169,7 +174,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(controller.Confirm());
             PlacedStructure piece = world.Structures.Single(p => p.Placement.Cell == cell && p.Placement.Level == 0);
             Assert.AreEqual(gold - 40, State.Wallet.Gold);
-            Assert.AreEqual(225f, piece.Health.Maximum);
+            Assert.AreEqual(225f * 1.1f, piece.Health.Maximum, 0.01f, "2등급 성벽·보루 체력 110%");
             Assert.IsTrue(piece.IsUnderConstruction);
             Assert.AreEqual(MountIssue.UnfinishedSupport, world.CheckMount(Cannon, piece, "top"), "짓는 중인 보루에는 무기를 놓지 않는다.");
             Assert.IsTrue(State.TryWait());
@@ -182,6 +187,7 @@ namespace ProjectNeo.Tests
         {
             yield return null;
             BuildPieceDefinition bastion = BastionTestSupport.Definition(SceneManager.GetActiveScene());
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             Assert.IsTrue(BastionTestSupport.TryFindSpot(world, bastion, out Vector2Int cell), "성벽 앞에 보루 자리가 있어야 한다.");
             Assert.IsTrue(world.TryPlace(bastion, cell, 0, out PlacedStructure piece));
             // 바깥 판정을 한 번 세어 둔다(보루가 선 칸은 바깥이 아니다). 결과는 위층 쌓기 판정이라 보지 않는다.
@@ -198,6 +204,7 @@ namespace ProjectNeo.Tests
         {
             yield return null;
             // 무기는 보루에만 놓는다(SIEGE-11). 다 지은 보루를 받침으로 쓴다.
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             PlacedStructure support = BastionTestSupport.PlaceBesideWalls(world,
                 BastionTestSupport.Definition(SceneManager.GetActiveScene()), 1)[0];
             yield return Navigation();

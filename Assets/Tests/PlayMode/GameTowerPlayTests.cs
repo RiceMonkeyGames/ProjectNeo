@@ -104,12 +104,14 @@ namespace ProjectNeo.Tests
             .OrderBy(piece => piece.Placement.Level).ToArray();
 
         [UnityTest]
-        public IEnumerator 망루는_성벽_줄_두_칸을_바꿔_끼우고_2층을_층마다_값을_내며_짓는다()
+        public IEnumerator 망루는_성벽_줄_두_칸을_바꿔_끼우고_등급_높이로_한_채_값을_내며_짓는다()
         {
             yield return null;
             int cost = economy.Table.CostOf(tower);
-            Assert.AreEqual(60, cost, "층마다 60골드(임시 값)");
-            Assert.AreEqual(2, tower.InitialTiers);
+            Assert.AreEqual(120, cost, "망루 한 채 120골드(SIEGE-28, 임시 값)");
+            // 1등급에서는 망루를 짓지 못한다(SIEGE-28). 2등급이면 2층 망루다.
+            Assert.AreEqual(PlacementIssue.TierLocked, world.CheckPlacement(tower, new Vector2Int(1, 1), 0));
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             Vector2Int anchor = FindSpot(out List<BuildPlacement> replaced);
             Assert.AreEqual(2, replaced.Select(piece => piece.Cell).Distinct().Count(), "성벽 두 칸을 바꿔 끼운다.");
             Assert.IsTrue(replaced.All(piece => piece.Definition.Kind == BuildPieceKind.Wall));
@@ -129,7 +131,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(400f, tiers[0].Health.Maximum, "층마다 체력 400(임시 값)");
             foreach (Vector2Int cell in wallCells)
                 Assert.AreEqual(tower, world.Layout.At(cell, 0).Definition, "바꿔 끼운 칸에는 망루가 선다.");
-            Assert.AreEqual(gold - cost * 2 + refund, State.Wallet.Gold, "층마다 값을 내고 바꾼 성벽은 해체처럼 환불한다.");
+            Assert.AreEqual(gold - cost + refund, State.Wallet.Gold, "한 채 값을 한 번 내고 바꾼 성벽은 해체처럼 환불한다.");
             Assert.IsTrue(tiers.All(piece => piece.IsUnderConstruction), "층마다 작업 주문을 건다.");
             StringAssert.Contains("작업 주문 2", Work.Summary());
             StringAssert.Contains("망루로 바꿈", economy.Message);
@@ -137,45 +139,120 @@ namespace ProjectNeo.Tests
             FinishWork(anchor);
             Assert.IsTrue(tiers.All(piece => !piece.IsUnderConstruction), "두 층 모두 완성된다.");
 
-            // 한 층 더 쌓기: 지붕을 가리키면 그 망루 위 한 층이다.
+            // 손으로 한 층 더 쌓지 않는다: 망루 높이는 등급을 따른다(SIEGE-28).
             controller.Select(tower);
             controller.UpdatePreview(world.WorldCenter(tower, anchor, 0) + Vector3.up * 10f);
-            Assert.AreEqual(anchor, controller.PreviewCell);
-            Assert.AreEqual(PlacementIssue.None, controller.Issue);
-            Assert.AreEqual(2, controller.PreviewLevel);
-            Assert.AreEqual(1, controller.PreviewCount, "망루 위에는 한 층씩 쌓는다.");
-            gold = State.Wallet.Gold;
-            Assert.IsTrue(controller.Confirm());
+            Assert.AreEqual(PlacementIssue.TierCap, controller.Issue);
             controller.Cancel();
-            Assert.AreEqual(3, Tiers(anchor).Length);
-            Assert.AreEqual(gold - cost, State.Wallet.Gold);
 
-            // 해체(사용자 결정 2026-11-27): 더 쌓은 층은 맨 위부터 한 층씩, 처음 2층만 남으면 2층을 한 번에. 어느 층을 가리켜도 맨 위부터다.
-            // 이번 준비에 지은 층은 전액 환불한다.
+            // 해체: 어느 층을 가리켜도 한 채를 통째로, 한 채 값을 돌려받는다(이번 준비에 지었으니 전액).
             gold = State.Wallet.Gold;
-            CollectionAssert.AreEqual(new[] { Tiers(anchor)[2] }, economy.DismantleGroup(Tiers(anchor)[0]), "더 쌓은 층은 맨 위 한 층");
-            Assert.IsTrue(economy.Dismantle(Tiers(anchor)[0]), "아래층을 가리켜도 맨 위층을 해체한다.");
-            Assert.AreEqual(2, Tiers(anchor).Length);
+            Assert.AreEqual(2, economy.DismantleGroup(Tiers(anchor)[0]).Count, "한 채를 함께");
+            Assert.IsTrue(economy.Dismantle(Tiers(anchor)[0]));
+            Assert.AreEqual(0, Tiers(anchor).Length, "한 번에 해체한다.");
             Assert.AreEqual(gold + cost, State.Wallet.Gold);
-            Assert.AreEqual(2, economy.DismantleGroup(Tiers(anchor)[1]).Count, "처음 2층은 함께");
-            Assert.IsTrue(economy.Dismantle(Tiers(anchor)[1]));
-            Assert.AreEqual(0, Tiers(anchor).Length, "처음 2층은 한 번에 해체한다.");
-            Assert.AreEqual(gold + cost * 3, State.Wallet.Gold);
             StringAssert.Contains("2층 해체", economy.Message);
+        }
+
+        [UnityTest]
+        public IEnumerator 등급을_올리면_망루가_공짜로_바로_자라고_지붕_대포가_새_지붕으로_옮겨진다()
+        {
+            yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
+            Vector2Int anchor = FindSpot(out _);
+            Assert.IsTrue(Place(anchor));
+            FinishWork(anchor);
+            SiegeWeaponDefinition cannon = economy.Table.Weapons.Select(entry => entry.weapon).First(weapon => weapon != null);
+            PlacedStructure roof = Tiers(anchor)[1];
+            Assert.IsTrue(world.TryMount(cannon, roof, "roof_ne", out PlacedSiegeWeapon weapon, 1));
+            int mountId = weapon.Mount.Id;
+            float roofHeight = weapon.transform.position.y;
+            int gold = State.Wallet.Gold;
+
+            // 실제 버튼 경로: 3등급(망루 2층 그대로) 뒤 4등급(망루 3층).
+            var link = Object.FindAnyObjectByType<GameBattlements>();
+            for (int i = 0; i < 2; i++)
+            {
+                State.Wallet.AddGold(State.Facility(ProjectNeo.Facilities.FacilityType.Defense).NextUpgradeCost.gold);
+                Assert.IsTrue(link.TryUpgrade(), "Defense upgrade " + i);
+                yield return null;
+            }
+            Assert.AreEqual(3, State.Facility(ProjectNeo.Facilities.FacilityType.Defense).Level);
+            PlacedStructure[] tiers = Tiers(anchor);
+            Assert.AreEqual(3, tiers.Length, "4등급 망루는 3층");
+            Assert.IsFalse(tiers[2].IsUnderConstruction, "다 지은 망루는 바로 자란다.");
+            Assert.AreEqual(gold, State.Wallet.Gold, "자라는 층은 공짜다.");
+            Assert.AreEqual(tiers[2], weapon.Support, "지붕 대포는 새 맨 위층으로 옮겨진다.");
+            Assert.AreEqual(mountId, weapon.Mount.Id, "무기 번호는 그대로다.");
+            Assert.AreEqual(1, weapon.Mount.Rotation);
+            Assert.AreEqual(roofHeight + tower.Height, weapon.transform.position.y, 0.01f);
+
+            // 해체하면 대포를 먼저, 그다음 한 채를 통째로 해체하고 한 채 값만 돌려받는다.
+            Assert.IsTrue(economy.Dismantle(tiers[0]));
+            Assert.AreEqual(3, Tiers(anchor).Length, "first the cannon");
+            gold = State.Wallet.Gold;
+            Assert.IsTrue(economy.Dismantle(tiers[0]));
+            Assert.AreEqual(0, Tiers(anchor).Length);
+            Assert.AreEqual(gold + economy.Table.CostOf(tower), State.Wallet.Gold, "자란 층은 돌려받을 값이 없다.");
+        }
+
+        [UnityTest]
+        public IEnumerator 망루_지붕_흉벽은_보이는_둘레_전부에_충돌이_있고_받침_고리만큼_바깥에_선다()
+        {
+            yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
+            Vector2Int anchor = FindSpot(out _);
+            Assert.IsTrue(world.TryPlace(tower, anchor, 0, out PlacedStructure top));
+            yield return null; yield return null;
+            var battlements = world.GetComponent<CastleBattlements>();
+            // 2등급: 성벽 1층, 망루 2층이라 지붕 둘레 8면이 모두 더 낮은 쪽이다. 마을 쪽과 성벽 줄 위 양옆도 막는다(사용자 보고 2026-11-30).
+            int faces = 0;
+            for (int x = 0; x < 2; x++)
+                for (int z = 0; z < 2; z++)
+                {
+                    int mask = battlements.FacesAt(anchor + new Vector2Int(x, z));
+                    for (int bit = 0; bit < 4; bit++) if ((mask & (1 << bit)) != 0) faces++;
+                }
+            Assert.AreEqual(8, faces, "망루 지붕 둘레 모든 면에 흉벽 충돌");
+
+            float overhang = battlements.Overhang(top.Placement);
+            Assert.Greater(overhang, 0f, "Game 성은 킷 받침 고리만큼 내민다.");
+            float size = world.Grid.CellSize;
+            float south = anchor.y * size;
+            Collider[] parts = top.GetComponentsInChildren<BoxCollider>()
+                .Where(part => part.name == "Merlon" || part.name == "Parapet").ToArray();
+            Assert.IsNotEmpty(parts);
+            float outer = parts.Select(part => Mathf.Min(world.LocalPoint(part.bounds.min).z, world.LocalPoint(part.bounds.max).z)).Min();
+            Assert.LessOrEqual(outer, south - overhang + 0.01f, "남쪽(마을 쪽) 흉벽 충돌도 받침 고리 바깥까지 나온다.");
+        }
+
+        [UnityTest]
+        public IEnumerator 등급_툴팁은_다음_등급을_설명하고_마우스를_올리기_전에는_숨는다()
+        {
+            yield return null;
+            var link = Object.FindAnyObjectByType<GameBattlements>();
+            StringAssert.Contains("성벽 1등급 → 2등급", link.TooltipText);
+            StringAssert.Contains("망루, 보루", link.TooltipText);
+            StringAssert.Contains("60골드", link.TooltipText);
+            Assert.IsFalse(link.TooltipVisible, "hidden until the button is hovered");
+            CastleTierTestSupport.Raise(5);
+            yield return null;
+            StringAssert.Contains("최고 등급", link.TooltipText);
         }
 
         [UnityTest]
         public IEnumerator 성벽_안쪽이나_성_바깥_빈_땅에는_놓지_않고_골드가_모자라면_놓지_않는다()
         {
             yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             Vector2Int anchor = FindSpot(out _);
             Vector2Int courtyard = new Vector2Int(world.Grid.Width / 2, world.Grid.Depth / 2);
             Assert.AreEqual(PlacementIssue.TowerNeedsWall, world.CheckPlacement(tower, courtyard, 0), "안뜰 한가운데");
             Assert.AreEqual(PlacementIssue.TowerNeedsWall, world.CheckPlacement(tower, new Vector2Int(1, 1), 0), "성 바깥 빈 땅");
 
             State.Wallet.TrySpend(new ProjectNeo.Economy.Cost(State.Wallet.Gold));
-            State.Wallet.AddGold(economy.Table.CostOf(tower) * 2 - 1);
-            Assert.IsFalse(Place(anchor), "2층 값이 모자라면 놓지 않는다.");
+            State.Wallet.AddGold(economy.Table.CostOf(tower) - 1);
+            Assert.IsFalse(Place(anchor), "한 채 값이 모자라면 놓지 않는다.");
             Assert.AreEqual(0, Tiers(anchor).Length);
             StringAssert.Contains("골드가 부족", economy.Message);
         }
@@ -186,6 +263,7 @@ namespace ProjectNeo.Tests
             yield return null;
             Assert.IsNotNull(world.GetComponent<TowerOccupantBuff>(), "Game 성에 망루 지붕 효과가 붙어 있다.");
             Assert.AreEqual(2, tower.OccupantModifiers.Count, "지붕 위 아군 원거리 사거리·공격력 +20%");
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             Vector2Int anchor = FindSpot(out _);
             Assert.IsTrue(Place(anchor));
             FinishWork(anchor);
@@ -199,7 +277,8 @@ namespace ProjectNeo.Tests
             List<CastlePieceRecord> records = snapshot.castle.pieces
                 .Where(piece => content.Piece(piece.id) == tower).ToList();
             Assert.AreEqual(2, records.Count, "층마다 기록한다.");
-            Assert.IsTrue(records.All(piece => piece.value.gold == 60), "층마다 값 60을 기록한다.");
+            Assert.AreEqual(new[] { 120, 0 }, records.OrderBy(piece => piece.level).Select(piece => piece.value.gold).ToArray(),
+                "한 채 값은 맨 아래 층에 기록한다(SIEGE-28).");
 
             // 되살리기: 아래층부터 다시 놓으면 망루와 이웃 성벽이 그대로 선다.
             var saved = world.Layout.Placements.OrderBy(piece => piece.Level).ThenBy(piece => piece.Id)
@@ -214,6 +293,7 @@ namespace ProjectNeo.Tests
         public IEnumerator 무너진_망루는_성벽_줄에_틈을_남기고_다시_성벽을_지으면_망루를_또_놓을_수_있다()
         {
             yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             Vector2Int anchor = FindSpot(out List<BuildPlacement> replaced);
             List<Vector2Int> line = replaced.Select(piece => piece.Cell).Distinct().ToList();
             Assert.IsTrue(world.TryPlace(tower, anchor, 0, out PlacedStructure _));

@@ -475,6 +475,7 @@ namespace ProjectNeo.Tests
         public IEnumerator 사다리는_삼층_성벽_맨_위까지_연결되어_적이_오른다()
         {
             yield return Navigation();
+            CastleTierTestSupport.Raise(CastleTierTestSupport.ThreeStoreys); // 3층 성벽은 5등급부터(SIEGE-28)
             LadderSlot slot = FlatNorthSlot();
             SiegeLadder probe = PlacedLadderClone(slot);
             var wall = world.Structures.First(piece => piece.Placement.Definition.Kind == BuildPieceKind.Wall).Placement.Definition;
@@ -582,6 +583,7 @@ namespace ProjectNeo.Tests
             var wall = world.Structures.First(piece => piece.Placement.Definition.Kind == BuildPieceKind.Wall).Placement.Definition;
             // 기본 성문은 고정 성벽 한 층을 얹은 2층 문루다(SIEGE-18). 옆 칸도 2층으로 올린다.
             PlacedStructure left = world.Structures.Single(piece => piece.Placement.Cell == gate.Placement.Cell && piece.Placement.Level == 1);
+            CastleTierTestSupport.Raise(CastleTierTestSupport.TwoStoreys); // 2층 성벽은 3등급부터(SIEGE-28)
             Assert.IsTrue(world.TryPlace(wall, gate.Placement.Cell + Vector2Int.right, 0, out PlacedStructure right));
             yield return Navigation();
             Assert.IsTrue(battle.TryStartBattle());

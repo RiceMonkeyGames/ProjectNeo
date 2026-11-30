@@ -25,6 +25,11 @@ MonoBehaviour:
     heroPool: []
     recipes: []
     battlementStyle: 1
+    castleTier:
+      wallStoreyCap: 1
+      towerStoreys: 0
+      bastionsUnlocked: 0
+      wallHealthPercent: 100
   - upgradeCost:
       gold: 60
       materials: []
@@ -35,5 +40,74 @@ MonoBehaviour:
     itemPool: []
     heroPool: []
     recipes: []
+    battlementStyle: 1
+    castleTier:
+      wallStoreyCap: 1
+      towerStoreys: 2
+      bastionsUnlocked: 1
+      wallHealthPercent: 110
+  - upgradeCost:
+      gold: 100
+      materials: []
+    qualityTier: 1
+    soldierModifiers: []
+    recruitableSoldiers: []
+    offerCount: 4
+    itemPool: []
+    heroPool: []
+    recipes: []
     battlementStyle: 2
+    castleTier:
+      wallStoreyCap: 2
+      towerStoreys: 2
+      bastionsUnlocked: 1
+      wallHealthPercent: 120
+  - upgradeCost:
+      gold: 150
+      materials: []
+    qualityTier: 1
+    soldierModifiers: []
+    recruitableSoldiers: []
+    offerCount: 4
+    itemPool: []
+    heroPool: []
+    recipes: []
+    battlementStyle: 2
+    castleTier:
+      wallStoreyCap: 2
+      towerStoreys: 3
+      bastionsUnlocked: 1
+      wallHealthPercent: 130
+  - upgradeCost:
+      gold: 200
+      materials: []
+    qualityTier: 1
+    soldierModifiers: []
+    recruitableSoldiers: []
+    offerCount: 4
+    itemPool: []
+    heroPool: []
+    recipes: []
+    battlementStyle: 2
+    castleTier:
+      wallStoreyCap: 3
+      towerStoreys: 3
+      bastionsUnlocked: 1
+      wallHealthPercent: 140
+  - upgradeCost:
+      gold: 260
+      materials: []
+    qualityTier: 1
+    soldierModifiers: []
+    recruitableSoldiers: []
+    offerCount: 4
+    itemPool: []
+    heroPool: []
+    recipes: []
+    battlementStyle: 2
+    castleTier:
+      wallStoreyCap: 3
+      towerStoreys: 4
+      bastionsUnlocked: 1
+      wallHealthPercent: 150
   displayName: "\uC218\uC131"

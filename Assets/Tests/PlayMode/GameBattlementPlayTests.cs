@@ -151,6 +151,8 @@ namespace ProjectNeo.Tests
         public IEnumerator StackingAWall_MovesTheBattlementToTheNewTop()
         {
             yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.TwoStoreys);
+            yield return null;
             PlacedStructure lower = NorthWallWithoutLadder();
             Assert.IsNotNull(Battlement(lower));
             Assert.IsTrue(world.TryPlace(lower.Placement.Definition, lower.Placement.Cell, 0, out PlacedStructure upper));
@@ -285,6 +287,7 @@ namespace ProjectNeo.Tests
         public IEnumerator BastionCannon_OpensAGunPortOnlyOnTheFaceItPointsAt()
         {
             yield return null;
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
             battlements.SetStyle(BattlementStyle.Crenellated);
             PlacedStructure wall = NorthWallWithoutLadder();
             var economy = Object.FindAnyObjectByType<GameBuildEconomy>();
@@ -343,10 +346,15 @@ namespace ProjectNeo.Tests
             if (gold >= defense.NextUpgradeCost.gold) Assert.IsTrue(state.Wallet.TrySpend(new Cost(gold)));
             Assert.IsFalse(link.TryUpgrade(), "골드가 모자라면 오르지 않는다.");
             state.Wallet.AddGold(1000);
+            // 방어 시설 레벨 = 성벽 등급(SIEGE-28): 2등급(60골드)은 아직 낮은 흉벽, 3등급(100골드)에서 성가퀴가 된다.
             Assert.IsTrue(link.TryUpgrade());
-            Assert.IsTrue(defense.IsMaxLevel, "방어 시설은 2레벨까지다.");
-            Assert.IsFalse(link.TryUpgrade(), "최대 레벨에서는 더 오르지 않는다.");
-            Assert.AreEqual(1000 - 60, state.Wallet.Gold, "업그레이드 비용 60골드를 낸다(임시 값).");
+            Assert.AreEqual(1000 - 60, state.Wallet.Gold, "2등급 비용 60골드를 낸다(임시 값).");
+            yield return null;
+            Assert.AreEqual(BattlementStyle.Parapet, battlements.Style, "2등급은 아직 낮은 흉벽이다.");
+            Assert.IsTrue(link.TryUpgrade());
+            Assert.AreEqual(1000 - 160, state.Wallet.Gold, "3등급 비용 100골드를 낸다(임시 값).");
+            Assert.AreEqual(2, defense.Level);
+            Assert.IsFalse(defense.IsMaxLevel, "방어 시설은 6등급까지다.");
             yield return null;
             Assert.AreEqual(BattlementStyle.Crenellated, battlements.Style);
             Transform root = Battlement(NorthWallWithoutLadder());

@@ -45,6 +45,8 @@ namespace ProjectNeo.Facilities
         public List<CraftingRecipe> recipes;
         /// <summary>성벽 맨 위에 자동으로 세우는 성가퀴 모양(방어 시설, SIEGE-10). 성 전체에 한 번에 적용한다.</summary>
         public BattlementStyle battlementStyle;
+        /// <summary>이 레벨의 성벽 등급 값(방어 시설, SIEGE-28). 레벨 목록이 등급 표다.</summary>
+        public CastleTier castleTier;
     }
 
     /// <summary>시설 하나의 데이터. 레벨 목록의 첫 칸이 시작 레벨이다.</summary>

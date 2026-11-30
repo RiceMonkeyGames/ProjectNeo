@@ -95,6 +95,8 @@ namespace ProjectNeo.Editor
         {
             var defense = AssetDatabase.LoadAssetAtPath<FacilityDefinition>(DefensePath)
                 ?? throw new InvalidOperationException("Run Connect Facilities To Game Scene first: " + DefensePath);
+            // 성벽 등급 표(SIEGE-28)가 이미 있으면 그대로 둔다. 등급 표가 성가퀴 모양까지 정한다(CastleTierSetup).
+            if (CastleTierRules.IsTiered(defense)) return;
             var serialized = new SerializedObject(defense);
             SerializedProperty levels = serialized.FindProperty("levels");
             if (levels.arraySize < 2) throw new InvalidOperationException("Defense facility needs at least two levels.");

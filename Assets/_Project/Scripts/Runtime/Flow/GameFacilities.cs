@@ -1005,6 +1005,8 @@ namespace ProjectNeo.Flow
         /// <summary>방어 시설: 지금 성벽 위 성가퀴와 다음 레벨에서 바뀌는 모양(SIEGE-10).</summary>
         static string DescribeDefense(FacilityState facility)
         {
+            // 레벨이 곧 성벽 등급이면(SIEGE-28) 등급 버튼 툴팁과 같은 지금 → 다음 등급 설명을 쓴다.
+            if (CastleTierRules.IsTiered(facility.Definition)) return CastleTierRules.Describe(facility.Definition, facility.Level, string.Empty);
             var text = new StringBuilder("성벽 위: " + DescribeBattlement(facility.Current.battlementStyle));
             if (!facility.IsMaxLevel)
             {

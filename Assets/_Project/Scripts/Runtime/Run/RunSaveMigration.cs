@@ -131,6 +131,7 @@ namespace ProjectNeo.Run
                 Shop(s.shop);
                 Tavern(s.tavern);
                 Castle(s.castle);
+                CastleTiers(s);
 
                 if (s.perks != null)
                     for (int i = s.perks.Count - 1; i >= 0; i--)
@@ -269,6 +270,61 @@ namespace ProjectNeo.Run
                             : $"removed siege weapon '{weapon.id}' whose castle piece no longer has mount point '{weapon.mountId}'; refunded {Describe(weapon.value)}");
                     castle.weapons.RemoveAt(i);
                 }
+            }
+
+            /// <summary>
+            /// 성벽 등급 전 저장(SIEGE-28, 사용자 결정 2026-11-30): 지은 것을 모두 허락하는 가장 낮은 등급으로 방어 시설 레벨을 정하고
+            /// 아무것도 없애지 않는다. 가장 높은 성벽·보루(성문 칸 제외: 런 시작 문루는 처음부터 2층), 망루 높이, 보루, 예전 방어 시설
+            /// 2레벨(성가퀴)을 본다. 성벽·보루 체력은 새 등급 배율만큼 올려 가득 찬 조각이 가득 찬 채로 남게 한다.
+            /// </summary>
+            void CastleTiers(RunSnapshot s)
+            {
+                if (s.castleTierVersion >= ProjectNeo.Facilities.CastleTierRules.SaveVersion) return;
+                s.castleTierVersion = ProjectNeo.Facilities.CastleTierRules.SaveVersion;
+                ProjectNeo.Facilities.FacilityDefinition defense = content.Facility(ProjectNeo.Facilities.FacilityType.Defense);
+                if (!ProjectNeo.Facilities.CastleTierRules.IsTiered(defense)) return;
+                s.facilities ??= new List<FacilityRecord>();
+                int index = s.facilities.FindIndex(f => f.type == (int)ProjectNeo.Facilities.FacilityType.Defense);
+                int oldLevel = index >= 0 ? s.facilities[index].level : 0;
+                List<CastlePieceRecord> pieces = s.castle?.pieces ?? new List<CastlePieceRecord>();
+                var gateCells = new HashSet<(int, int)>();
+                foreach (CastlePieceRecord piece in pieces)
+                    if (KindOf(piece) == ProjectNeo.Walls.BuildPieceKind.Gate) gateCells.Add((piece.cellX, piece.cellY));
+                int walls = 0, towers = 0;
+                bool bastion = false;
+                foreach (CastlePieceRecord piece in pieces)
+                {
+                    ProjectNeo.Walls.BuildPieceKind? kind = KindOf(piece);
+                    if (kind == ProjectNeo.Walls.BuildPieceKind.Tower) towers = Math.Max(towers, piece.level + 1);
+                    if (kind == ProjectNeo.Walls.BuildPieceKind.Bastion) bastion = true;
+                    if ((kind == ProjectNeo.Walls.BuildPieceKind.Wall || kind == ProjectNeo.Walls.BuildPieceKind.Bastion)
+                        && !gateCells.Contains((piece.cellX, piece.cellY)))
+                        walls = Math.Max(walls, piece.level + 1);
+                }
+                // 예전 방어 시설은 2레벨(0 낮은 흉벽, 1 성가퀴)이었다.
+                var style = oldLevel >= 1 ? ProjectNeo.Walls.BattlementStyle.Crenellated : ProjectNeo.Walls.BattlementStyle.Parapet;
+                int level = ProjectNeo.Facilities.CastleTierRules.RequiredLevel(defense, walls, towers, bastion, style);
+                int percent = defense.Levels[level].castleTier.wallHealthPercent;
+                if (percent > 0 && percent != 100)
+                    for (int i = 0; i < pieces.Count; i++)
+                    {
+                        CastlePieceRecord piece = pieces[i];
+                        ProjectNeo.Walls.BuildPieceKind? kind = KindOf(piece);
+                        if (kind != ProjectNeo.Walls.BuildPieceKind.Wall && kind != ProjectNeo.Walls.BuildPieceKind.Bastion) continue;
+                        piece.health *= percent / 100f;
+                        piece.workStartHealth *= percent / 100f;
+                        pieces[i] = piece;
+                    }
+                if (index >= 0 && oldLevel == level) return;
+                if (index >= 0) s.facilities[index] = new FacilityRecord { type = s.facilities[index].type, level = level };
+                else s.facilities.Add(new FacilityRecord { type = (int)ProjectNeo.Facilities.FacilityType.Defense, level = level });
+                Note($"castle tier set to {level + 1} to fit the saved castle (Defense level was {oldLevel})");
+            }
+
+            ProjectNeo.Walls.BuildPieceKind? KindOf(CastlePieceRecord piece)
+            {
+                ProjectNeo.Walls.BuildPieceDefinition definition = content.Piece(piece.id);
+                return definition != null ? definition.Kind : (ProjectNeo.Walls.BuildPieceKind?)null;
             }
 
             static bool HasMountPoint(ProjectNeo.Walls.BuildPieceDefinition piece, string mountId)
