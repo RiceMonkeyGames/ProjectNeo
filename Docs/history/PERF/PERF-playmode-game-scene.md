@@ -1,0 +1,14 @@
+# PERF-playmode-game-scene | 2026-11-30 | PERF - Faster PlayMode Tests on the Basin Game Scene
+
+> Purpose: Verification & completion log. | Parent: [history/README](../README.md)
+
+### 2026-11-30: PERF-playmode-game-scene - Faster PlayMode Tests on the Basin Game Scene
+
+- **Assignee**: `youngho` | **Branch**: `feature/perf-playmode-game-scene`
+- **Problem**: the full PlayMode suite (399 tests) took about 26 minutes after `SIEGE-40`. About 165 tests load `Game.unity` in their own setup, and each load took about 8 seconds.
+- **Measurements (Editor, 2026-11-30)**: the Game scene has about 13,700 objects; 10,700 are the Synty demo castle and town (`Geometry/DemoWorld`) with 10,154 mesh colliders. `ConstructionWorld.Awake` builds the NavMesh synchronously from every collider under `Geometry`, and the build covered about 2.2km × 2.2km (distant hills and mountains). NavMesh build alone: about 4.5–5.2s for the whole area, about 3.7s without the DemoWorld colliders, about 0.3s for the walkable play area (with or without decoration colliders).
+- **Decision (user, 2026-11-30)**: limit the NavMesh build to the play area first; decide on decoration collider cleanup only after measuring again. Deleting obsolete prototype-scene tests is left out of this task (candidates listed in the task report; the `SiegePrototype` tests belong to the enemy assault area).
+- **Implementation**: new editor menu `ProjectNeo/Setup/Limit Game NavMesh To Play Area (PERF-playmode-game-scene)` (`Editor/GameNavVolumeSetup`) sets the Game `NavMeshSurface` to `Volume` collection around the wall band, approach bridge, end towers, spawn points and town buildings plus a 25m margin (about 271 × 143 × 391m). `GameBasinSetup` calls it when it rebuilds the basin. Only the three surface fields changed in `Game.unity`. Rule recorded in [workflow/UnityCLI](../../workflow/UnityCLI.md).
+- **Decoration colliders measured, not changed (user, 2026-11-30)**: copying DemoWorld in an unsaved scene took about 0.32s with all 9,600 mesh colliders, about 0.21s without 3,769 small decoration colliders (props, castle interior dressing, roofs, beams, pieces under 1m) and about 0.06s with no colliders. Cleanup would save only about 0.1s per load and could change how the town feels to walk, so it was left out.
+- **Verification**: compile passed. Game scene load in the Editor log: about 8s before, about 1.5s after (integration about 7.5s to about 1.1s). `GameConstructionWorkPlayTests` (7 tests): 57.3s before, 18.2s after. Full PlayMode suite: 399/399 passed in 546s (about 9.1 minutes), before 1566s (about 26 minutes, 398/399 with the `SIEGE-25` bastion test failure). EditMode: 1073/1073 passed.
+- **Unrelated finding**: `Docs/history/BUG/BUG-town-citizens.md` links to the removed `Docs/backlog/SIEGE-43.md` (broken link left for its owner).

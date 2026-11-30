@@ -295536,9 +295536,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
   m_SerializedVersion: 0
   m_AgentTypeID: 0
-  m_CollectObjects: 2
-  m_Size: {x: 10, y: 10, z: 10}
-  m_Center: {x: 0, y: 2, z: 0}
+  m_CollectObjects: 1
+  m_Size: {x: 270.97992, y: 142.5899, z: 391.38205}
+  m_Center: {x: 105, y: 32.64836, z: -40.691017}
   m_LayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
