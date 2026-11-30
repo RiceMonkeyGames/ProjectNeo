@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Run;
 using ProjectNeo.UI;
 using TMPro;
@@ -8,10 +9,11 @@ using UnityEngine.UI;
 namespace ProjectNeo.Flow
 {
     /// <summary>
-    /// 준비 단계의 Esc 일시정지 메뉴(FLOW-04). 1인칭 탐색에서 다른 창이 열려 있지 않을 때 Esc로 열고,
+    /// 준비 단계와 전투의 Esc 일시정지 메뉴(FLOW-04, UI-11). 1인칭 탐색에서 다른 창이 열려 있지 않을 때 Esc로 열고,
     /// '계속하기'나 Esc로 닫는다. '저장 후 타이틀로'는 준비 중에 끌 때와 같은 저장(<see cref="RunSaveTrigger.QuitDuringPreparation"/>)을
     /// 한 뒤 타이틀로 돌아간다. 저장이 안 되면 메뉴를 열어 둔 채 알리고 타이틀로 가지 않는다.
-    /// 전투·보상 화면에서는 열리지 않는다. 설정 창(UI-11)은 나중에 이 메뉴에 붙인다.
+    /// 전투에서는 시간을 멈추고 '계속하기'와 '옵션'만 보인다(UI-11). 대포에 타 있으면 첫 Esc는 내리기만 한다.
+    /// 보상 화면에서는 열리지 않는다.
     /// Game.unity를 고치지 않도록 화면을 실행 중에 코드로 만든다. <see cref="GameBattleController"/>가 실행 중에 붙인다.
     /// 모양(UI-07 B안): 왼쪽에 위아래로 긴 금테 판. 판·테두리·글꼴은 <see cref="HudStyle"/>의 창 모양 값에서 가져온다.
     /// </summary>
@@ -42,7 +44,14 @@ namespace ProjectNeo.Flow
         TMP_Text statusLabel;
         TMP_Text stageLabel;
         HudStyle style;
-        bool wasExploration;
+        bool couldOpen;
+        bool battleOpen;
+        GameObject saveButton;
+        ProjectNeo.Siege.CannonOperator cannon;
+        OptionsWindow options;
+
+        /// <summary>이 메뉴에서 여는 옵션 창(UI-11).</summary>
+        public OptionsWindow Options => options;
 
         public bool IsOpen => panel != null && panel.activeSelf;
         public string StatusText => statusLabel != null ? statusLabel.text : string.Empty;
@@ -67,19 +76,71 @@ namespace ProjectNeo.Flow
         }
 
         void OnEnable() => toggle?.Enable();
-        void OnDisable() => toggle?.Disable();
+        void OnDisable()
+        {
+            toggle?.Disable();
+            ResumeBattle(false);
+        }
         void OnDestroy() => toggle?.Dispose();
 
         /// <summary>메뉴를 연다. 준비 단계 1인칭 탐색이고 다른 창이 열려 있지 않을 때만 열린다. 열었으면 true.</summary>
         public bool Open()
         {
             if (panel == null) Build();
-            if (IsOpen || flow.Phase != GamePhase.Preparation) return false;
+            if (IsOpen) return false;
+            if (flow.Phase == GamePhase.Battle) return OpenInBattle();
+            if (flow.Phase != GamePhase.Preparation) return false;
             if (phaseView == null || !phaseView.IsExplorationView || !phaseView.EnterPanel()) return false;
+            Show(true);
+            return true;
+        }
+
+        // 전투에서는 시간을 멈추고 커서를 푼다. 시간이 멈춰 있어 전투는 이 메뉴가 닫힐 때까지 그대로다.
+        bool OpenInBattle()
+        {
+            if (phaseView == null || !phaseView.IsBattleView || Manning) return false;
+            battleOpen = true;
+            GamePause.Pause();
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Show(false);
+            return true;
+        }
+
+        void ResumeBattle(bool relock)
+        {
+            if (!battleOpen) return;
+            battleOpen = false;
+            GamePause.Resume();
+            if (!relock) return;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        void Show(bool canSave)
+        {
             statusLabel.text = string.Empty;
             stageLabel.text = StageLine(flow.Run.StageNumber, flow.Run.AscensionLevel);
+            saveButton.SetActive(canSave);
             panel.SetActive(true);
-            return true;
+        }
+
+        /// <summary>옵션 창을 연다(UI-11). 닫으면 이 메뉴로 돌아온다.</summary>
+        public void OpenOptions()
+        {
+            if (!IsOpen) return;
+            if (options == null) options = OptionsWindow.Create(new GameObject("OptionsWindow"), style);
+            options.transform.SetParent(transform, false);
+            options.Open();
+        }
+
+        bool Manning
+        {
+            get
+            {
+                if (cannon == null) cannon = FindAnyObjectByType<ProjectNeo.Siege.CannonOperator>();
+                return cannon != null && cannon.Manned != null;
+            }
         }
 
         /// <summary>메뉴를 닫고 1인칭 탐색으로 돌아간다('계속하기').</summary>
@@ -87,6 +148,7 @@ namespace ProjectNeo.Flow
         {
             if (!IsOpen) return;
             panel.SetActive(false);
+            if (battleOpen) { ResumeBattle(true); return; }
             if (phaseView != null) phaseView.ExitPanel();
         }
 
@@ -113,13 +175,22 @@ namespace ProjectNeo.Flow
 
         void Update()
         {
-            if (panel == null) return;
+            if (panel == null || GamePause.OptionsOpen) return;
+            if (battleOpen)
+            {
+                if (flow.Phase != GamePhase.Battle) { panel.SetActive(false); ResumeBattle(false); }
+                else if (toggle != null && toggle.WasPressedThisFrame()) Close();
+                return;
+            }
             // Esc(PreparationInteraction이 팝업 화면을 끝낸다)나 단계 전환으로 닫혔으면 화면도 숨긴다.
             if (IsOpen && (flow.Phase != GamePhase.Preparation || phaseView == null || !phaseView.IsPanelView)) panel.SetActive(false);
-            else if (!IsOpen && wasExploration && toggle != null && toggle.WasPressedThisFrame()) Open();
+            else if (!IsOpen && couldOpen && toggle != null && toggle.WasPressedThisFrame()) Open();
         }
 
-        void LateUpdate() => wasExploration = flow.Phase == GamePhase.Preparation && phaseView != null && phaseView.IsExplorationView;
+        // 다른 창을 닫거나 대포에서 내린 Esc로 메뉴가 열리지 않게, 지난 프레임에도 열 수 있었을 때만 연다.
+        void LateUpdate() => couldOpen = phaseView != null && !battleOpen
+            && (flow.Phase == GamePhase.Preparation && phaseView.IsExplorationView
+                || flow.Phase == GamePhase.Battle && phaseView.IsBattleView && !Manning);
 
         /// <summary>제목 아래 줄. 승천은 0이어도 보인다(사용자 2026-11-23). 예: "스테이지 3 · 승천 0".</summary>
         public static string StageLine(int stage, int ascension) =>
@@ -157,7 +228,7 @@ namespace ProjectNeo.Flow
             var content = Node(column, "Content");
             Stretch(content, Vector2.zero, Vector2.zero);
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset((int)Inner, (int)Inner, 14, 20); // top was 24: the title glyph sat ~10 lower than the side margins (user 2026-11-23) layout.spacing = 4f;
+            layout.padding = new RectOffset((int)Inner, (int)Inner, 14, 20); // top was 24: the title glyph sat ~10 lower than the side margins (user 2026-11-23)
             layout.childControlWidth = true; layout.childControlHeight = true;
             layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
 
@@ -167,7 +238,8 @@ namespace ProjectNeo.Flow
             stageLabel.color = MutedColor;
             Divider(content);
             MakeButton(content, "Button_Resume", "계속하기", Close);
-            MakeButton(content, "Button_SaveAndReturn", "저장 후 타이틀로", () => SaveAndReturnToTitle());
+            MakeButton(content, "Button_Options", "옵션", OpenOptions);
+            saveButton = MakeButton(content, "Button_SaveAndReturn", "저장 후 타이틀로", () => SaveAndReturnToTitle());
             statusLabel = Label(content, "Status", string.Empty, 14f, 60f, FontStyles.Normal);
             statusLabel.color = ErrorColor;
             statusLabel.alignment = TextAlignmentOptions.TopLeft;
@@ -232,7 +304,7 @@ namespace ProjectNeo.Flow
         }
 
         // 글자 줄 버튼. 마우스를 올리면 글자색과 마름모만 바뀌고 바탕은 그대로다.
-        void MakeButton(Transform parent, string name, string text, UnityEngine.Events.UnityAction onClick)
+        GameObject MakeButton(Transform parent, string name, string text, UnityEngine.Events.UnityAction onClick)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(parent, false);
@@ -260,6 +332,7 @@ namespace ProjectNeo.Flow
             markerRect.sizeDelta = new Vector2(7f, 7f);
             markerRect.localEulerAngles = new Vector3(0f, 0f, 45f);
             go.AddComponent<MenuRowHighlight>().Configure(label, marker.gameObject, TextColor, gold);
+            return go;
         }
 
         static RectTransform Node(Transform parent, string name)

@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using ProjectNeo.Flow;
 using ProjectNeo.Siege;
 using TMPro;
@@ -212,7 +213,7 @@ namespace ProjectNeo.UI
                 }
                 foreach (var ladder in battle.Ladders)
                     if (ladder.PlayerCanPush)
-                    { battleStatus.text += $"\n{battle.Settings.Siege.PushLadder.GetBindingDisplayString()} · 사다리 밀기 {Mathf.RoundToInt(ladder.State.PushProgress * 100f)}%"; break; }
+                    { battleStatus.text += $"\n{KeyBindings.Text(KeyActionId.Interact, battle.Settings.Siege.PushLadder)} · 사다리 밀기 {Mathf.RoundToInt(ladder.State.PushProgress * 100f)}%"; break; }
                 string consumable = battle.Consumables != null ? battle.Consumables.Hint() : string.Empty;
                 if (consumable.Length > 0) battleStatus.text += "\n" + consumable;
                 string cannon = CannonHint();
@@ -243,7 +244,7 @@ namespace ProjectNeo.UI
                 : shortHints ? string.Empty
                 : interaction.Target != null
                     ? $"{interaction.InteractKey} · {interaction.TargetPrompt}"
-                    : $"WASD 이동 - {interaction.InteractKey} 상호작용 - {interaction.EquipmentKey} 장비 - {interaction.OrganizationKey} 부대 - {interaction.EnemyPreviewKey} 적 정보"
+                    : $"{KeyBindings.MoveText} 이동 - {interaction.InteractKey} 상호작용 - {interaction.EquipmentKey} 장비 - {interaction.OrganizationKey} 부대 - {interaction.EnemyPreviewKey} 적 정보"
                         + (battle != null && battle.PerkWindow != null ? $" - {battle.PerkWindow.KeyText} 특성" : string.Empty);
             if (shortHints && phaseView.IsExplorationView && interaction.Target != null)
             {
@@ -350,14 +351,14 @@ namespace ProjectNeo.UI
             if (manned != null)
             {
                 string reload = manned.Reload.IsReady ? "장전됨" : $"재장전 {Mathf.FloorToInt(manned.Reload.Progress * 100f)}%";
-                key = "LMB";
+                key = cannonOperator.FireKey;
                 action = $"발사 · {reload} · {cannonOperator.InteractKey}/Esc 내리기";
                 return;
             }
             foreach (var ladder in battle.Ladders)
                 if (ladder.PlayerCanPush)
                 {
-                    key = battle.Settings.Siege.PushLadder.GetBindingDisplayString();
+                    key = KeyBindings.Text(KeyActionId.Interact, battle.Settings.Siege.PushLadder);
                     action = $"사다리 밀기 {Mathf.RoundToInt(ladder.State.PushProgress * 100f)}%";
                     break;
                 }
@@ -455,7 +456,7 @@ namespace ProjectNeo.UI
                 string reload = manned.Reload.IsReady
                     ? "장전됨"
                     : $"재장전 {Mathf.FloorToInt(manned.Reload.Progress * 100f)}%";
-                string text = $"대포 - 클릭 발사 - {cannonOperator.InteractKey}/Esc 내리기 - {reload}";
+                string text = $"대포 - {cannonOperator.FireKey} 발사 - {cannonOperator.InteractKey}/Esc 내리기 - {reload}";
                 if (!string.IsNullOrEmpty(cannonOperator.Message)) text += "\n" + cannonOperator.Message;
                 return text;
             }

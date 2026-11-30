@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System;
 using System.Collections.Generic;
 using ProjectNeo.Characters;
@@ -73,10 +74,12 @@ namespace ProjectNeo.Flow
                 // 기존 설정 에셋에는 이 항목이 저장되어 있지 않을 수 있어, 비어 있으면 기본 키를 쓴다.
                 cast[i] = source != null && source.bindings.Count > 0 ? source.Clone()
                     : new InputAction("CastSkill" + (i + 1), InputActionType.Button, GameBattleSettings.DefaultCastSkillBindings[i]);
+                KeyBindings.Attach(cast[i], (KeyActionId)((int)KeyActionId.Skill1 + i));
             }
             InputAction sourceModifier = config != null ? config.CaptainCastModifier : null;
             modifier = sourceModifier != null && sourceModifier.bindings.Count > 0 ? sourceModifier.Clone()
                 : new InputAction("CaptainCastModifier", InputActionType.Button, GameBattleSettings.DefaultCaptainCastModifierBinding);
+            KeyBindings.Attach(modifier, KeyActionId.CaptainCast);
             if (isActiveAndEnabled)
             {
                 EnableInput(true);
@@ -186,6 +189,7 @@ namespace ProjectNeo.Flow
         // 창이 열려 커서가 풀렸거나, 사다리·대포·건설 중이거나, 죽었으면 스킬 키를 받지 않는다.
         bool InputAllowed()
         {
+            if (GamePause.IsPaused) return false;
             if (player == null || player.Health == null || player.Health.IsDead) return false;
             if (Cursor.lockState != CursorLockMode.Locked) return false;
             PlayerInputController controller = player.GetComponent<PlayerInputController>();

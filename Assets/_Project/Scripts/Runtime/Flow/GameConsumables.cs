@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System;
 using ProjectNeo.Combat;
 using ProjectNeo.Economy;
@@ -44,6 +45,7 @@ namespace ProjectNeo.Flow
             use = config != null && config.UseConsumable != null && config.UseConsumable.bindings.Count > 0
                 ? config.UseConsumable.Clone()
                 : new InputAction("UseConsumable", InputActionType.Button, GameBattleSettings.DefaultUseConsumableBinding);
+            KeyBindings.Attach(use, KeyActionId.UseConsumable);
             if (isActiveAndEnabled) use.Enable();
         }
 
@@ -66,7 +68,7 @@ namespace ProjectNeo.Flow
                 messageRemaining -= Time.deltaTime;
                 if (messageRemaining <= 0f) Message = string.Empty;
             }
-            if (use != null && use.WasPressedThisFrame()) TryUse();
+            if (!GamePause.IsPaused && use != null && use.WasPressedThisFrame()) TryUse();
         }
 
         /// <summary>소모품 하나를 쓴다. 전투 중이고, 살아 있고, 다쳤고, 대기 시간이 끝났을 때만 쓴다.</summary>

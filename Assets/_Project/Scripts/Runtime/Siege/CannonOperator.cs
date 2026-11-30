@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System;
 using ProjectNeo.Characters;
 using ProjectNeo.Combat;
@@ -35,6 +36,8 @@ namespace ProjectNeo.Siege
         public CannonAimState AimState { get; private set; } = CannonAimState.NoTarget;
         public CannonOperatorSettings Settings => settings;
         public string InteractKey => interact != null ? interact.GetBindingDisplayString() : "F";
+        /// <summary>발사 키 이름(UI-11).</summary>
+        public string FireKey => fire != null ? fire.GetBindingDisplayString() : "LMB";
         public event Action<CannonModule> MannedChanged;
 
         public void Configure(CannonOperatorSettings config, ConstructionWorld castle, FirstPersonCamera cameraView, Camera aimCamera)
@@ -53,9 +56,9 @@ namespace ProjectNeo.Siege
         void CreateActions()
         {
             if (settings == null || interact != null) return;
-            interact = settings.Interact.Clone();
+            interact = KeyBindings.Attach(settings.Interact.Clone(), KeyActionId.Interact);
             leave = settings.Leave.Clone();
-            fire = settings.Fire.Clone();
+            fire = KeyBindings.Attach(settings.Fire.Clone(), KeyActionId.FireCannon);
             look = settings.Look.Clone();
             if (isActiveAndEnabled) EnableActions(true);
         }
@@ -88,7 +91,7 @@ namespace ProjectNeo.Siege
 
         void Update()
         {
-            if (settings == null || interact == null) return;
+            if (settings == null || interact == null || GamePause.IsPaused) return;
             // 파괴된 대포는 Unity 비교에서 null처럼 보이므로 참조 자체로 탑승 여부를 본다.
             if (IsManning)
             {

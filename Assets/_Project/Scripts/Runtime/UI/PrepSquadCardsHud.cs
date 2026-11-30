@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ProjectNeo.Controls;
+using System.Collections.Generic;
 using ProjectNeo.Flow;
 using ProjectNeo.Morale;
 using ProjectNeo.Squads;
@@ -115,11 +116,11 @@ namespace ProjectNeo.UI
             if (previousPage == null && center.Settings != null)
             {
                 // 공유 에셋의 액션 상태를 바꾸지 않도록 복제해서 쓴다(SquadCommandInput과 같다).
-                previousPage = center.Settings.PreviousPage.Clone();
-                nextPage = center.Settings.NextPage.Clone();
+                previousPage = KeyBindings.Attach(center.Settings.PreviousPage.Clone(), KeyActionId.PreviousSquadPage);
+                nextPage = KeyBindings.Attach(center.Settings.NextPage.Clone(), KeyActionId.NextSquadPage);
                 previousPage.Enable(); nextPage.Enable();
             }
-            if (PageCount > 1 && previousPage != null)
+            if (PageCount > 1 && previousPage != null && !GamePause.IsPaused && !GamePause.OptionsOpen)
             {
                 if (previousPage.WasPressedThisFrame()) PreviousPage();
                 if (nextPage.WasPressedThisFrame()) NextPage();

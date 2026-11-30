@@ -112,7 +112,7 @@ namespace ProjectNeo.Tests
 
             Assert.IsTrue(op.TryMan(cannon));
             yield return null;
-            StringAssert.Contains("클릭", hud.CannonHint());
+            StringAssert.Contains(op.FireKey + " 발사", hud.CannonHint());
 
             // 조준선에 발사 가능·재장전 상태가 보인다(SIEGE-07).
             yield return null;

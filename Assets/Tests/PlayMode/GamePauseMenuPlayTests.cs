@@ -142,7 +142,7 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
-        public IEnumerator Escape_OpensAndClosesTheMenu_ButNotWhileAnotherWindowCloses_OrInBattle()
+        public IEnumerator Escape_OpensAndClosesTheMenu_ButNotWhileAnotherWindowCloses_AndPausesBattle()
         {
             using var inputScope = new FocusIndependentInputScope();
             var keyboard = InputSystem.AddDevice<Keyboard>();
@@ -177,8 +177,10 @@ namespace ProjectNeo.Tests
                 Assert.IsTrue(GameSession.Flow.StartBattle());
                 yield return null; yield return null;
                 yield return Press(keyboard, Key.Escape);
-                Assert.IsFalse(menu.IsOpen, "the menu does not open in battle");
-                Assert.IsFalse(menu.Open());
+                Assert.IsTrue(menu.IsOpen, "the menu opens in battle and stops time (UI-11)");
+                Assert.AreEqual(0f, Time.timeScale);
+                menu.Close();
+                Assert.AreEqual(1f, Time.timeScale);
             }
             finally
             {

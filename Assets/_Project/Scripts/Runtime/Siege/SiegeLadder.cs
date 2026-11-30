@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System.Collections.Generic;
 using ProjectNeo.Characters;
 using ProjectNeo.Combat;
@@ -75,7 +76,7 @@ namespace ProjectNeo.Siege
                 pushTuning: settings.CreateLadderPushTuning());
             State.Toppled += OnToppled;
             State.ClimberDislodged += OnClimberDislodged;
-            push = settings.PushLadder.Clone();
+            push = KeyBindings.Attach(settings.PushLadder.Clone(), KeyActionId.Interact);
             // 사다리 자리는 더 이상 보루·탑 자리를 막지 않는다(SIEGE-37, 사용자 2026-11-28).
         }
 

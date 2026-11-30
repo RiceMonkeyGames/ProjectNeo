@@ -1,3 +1,4 @@
+using ProjectNeo.Controls;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -198,11 +199,12 @@ namespace ProjectNeo.Walls
 
         void Update()
         {
+            if (rotateKey == null) { rotateKey = KeyBindings.Create(KeyActionId.BuildRotatePiece); rotateKey.Enable(); }
             if (Mouse.current == null) return;
             if (Mouse.current.rightButton.wasPressedThisFrame) Cancel();
             if (!HasSelection) return;
             // 조각과 수성 무기 모두 R로 90도씩 돌린다. 무기는 이 방향이 사격 기준 정면이다(Q-21).
-            if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) Rotate();
+            if (rotateKey.WasPressedThisFrame()) Rotate();
             Vector2 pointer = Mouse.current.position.ReadValue();
             var plane = new Plane(world.transform.up, world.transform.position);
             Ray ray = view.ScreenPointToRay(pointer);
@@ -225,6 +227,7 @@ namespace ProjectNeo.Walls
             if (Mouse.current.leftButton.wasPressedThisFrame) Confirm();
         }
 
-        void OnDestroy() { if (ghost != null) Destroy(ghost); }
+        InputAction rotateKey;
+        void OnDestroy() { rotateKey?.Dispose(); if (ghost != null) Destroy(ghost); }
     }
 }
