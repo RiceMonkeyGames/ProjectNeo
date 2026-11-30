@@ -20,9 +20,9 @@ namespace ProjectNeo.Editor
     public static class Grid5Migration
     {
         public const float Cell = 5f, Storey = 5f;
-        // 5m 조각 한 칸의 체력·비용(SIEGE-14 킷 결정 값). 7.5m 칸 값(150, 15골드)의 2/3.
-        public const float WallHealth = 100f;
-        public const int WallGold = 10;
+        // 5m 조각 한 칸의 체력·비용. SIEGE-25에서 1.5배로 올린 밸런스 값을 따른다.
+        public const float WallHealth = PieceBalanceSetup.WallHealth;
+        public const int WallGold = PieceBalanceSetup.WallGold;
         public const int WallMaxStorey = Grid75Migration.WallMaxStorey, GateMaxStorey = Grid75Migration.GateMaxStorey;
         public const string GatePrefabPath = "Assets/_Project/Prefabs/ConstructionPrototype/MainGate.prefab";
         const float OldCell = Grid75Migration.Cell;
