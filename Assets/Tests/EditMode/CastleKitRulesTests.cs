@@ -211,7 +211,9 @@ namespace ProjectNeo.Tests
             CastleKitPlacement stair = Of(CastleKitPiece.WallStairs).Single();
             Assert.AreEqual(new Vector2Int(5, 4), stair.Cell, "only the interior stair; walkways get none toward the tower");
             Assert.AreEqual(10f, stair.Position.y, 1e-3f, "from the room floor");
-            Assert.AreEqual(new Vector2Int(5, 4), Of(CastleKitPiece.FloorHalf).Single().Cell, "the roof opens above the stair");
+            // SIEGE-44: the stair top reaches into the door cell (4,4), so its roof opens there too.
+            CollectionAssert.AreEquivalent(new[] { new Vector2Int(5, 4), new Vector2Int(4, 4) }, Of(CastleKitPiece.FloorHalf).Select(p => p.Cell).ToArray(),
+                "the roof opens above the stair, in the stair cell and the door cell its top reaches into");
             Assert.AreEqual(4, Of(CastleKitPiece.TowerCap).Count());
             Assert.AreEqual(4, Of(CastleKitPiece.TowerCorbelCorner).Count());
             Assert.AreEqual(8, Of(CastleKitPiece.TowerCorbel).Count(), "every roof edge is above its neighbour");
@@ -229,7 +231,7 @@ namespace ProjectNeo.Tests
             CollectionAssert.AreEqual(new[] { 5f, 10f, 15f }, Of(CastleKitPiece.WallStairs).Select(p => p.Position.y).OrderBy(y => y).ToArray(),
                 "rooms at 5, 10 and 15m each get a stair, none below the walkway");
             Assert.AreEqual(1, Of(CastleKitPiece.TowerDoor).Count(), "a door only where the walkway meets a storey floor");
-            Assert.AreEqual(3, Of(CastleKitPiece.FloorHalf).Count(), "each room ceiling opens above its stair");
+            Assert.AreEqual(6, Of(CastleKitPiece.FloorHalf).Count(), "each room ceiling opens above its stair, in the stair cell and the door cell (SIEGE-44)");
             Assert.IsTrue(Of(CastleKitPiece.WallStairs).All(p => p.Cell == new Vector2Int(5, 4)), "the stairs stack in one cell");
             Assert.AreEqual(5, Of(CastleKitPiece.RoomLink).Count(), "NavMesh links: a top link per room storey, a foot link above the first");
         }

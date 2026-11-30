@@ -129,6 +129,10 @@ namespace ProjectNeo.Walls
             if (IsNewTower(definition, cell, rotation))
             {
                 level = 0; elevation = 0f;
+                // 성벽 뒤 고정 계단이 붙은 칸은 바꿔 끼우지 않는다(SIEGE-44).
+                var kit = GetComponent<CastleKitDresser>();
+                if (kit != null && WallAccessStairRules.Covers(kit.AccessStairs, cell, BuildLayout.RotatedSize(definition.Footprint, rotation)))
+                    return PlacementIssue.AccessStairs;
                 RefreshOutside();
                 return TowerRules.CheckInLine(Layout, grid, outsideCells, definition, cell, rotation);
             }

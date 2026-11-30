@@ -131166,6 +131166,7 @@ MonoBehaviour:
   battlementColliders: 0
   staticBatching: 1
   closedSideCells: 1
+  accessStairs: {fileID: 11400000, guid: 4cdd39de82a226b4b8ddc9ae9605bcc9, type: 2}
 --- !u!114 &340332247
 MonoBehaviour:
   m_ObjectHideFlags: 0

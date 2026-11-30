@@ -236,6 +236,8 @@ namespace ProjectNeo.Editor
             GameBattleSetup.ConfigureScene(game);
             // 길찾기 메시는 걸을 수 있는 곳에만 만든다(PERF-playmode-game-scene).
             log.Add(GameNavVolumeSetup.Apply(game));
+            // 성 안쪽에서 성벽으로 오르는 고정 계단(SIEGE-44).
+            log.Add(GameAccessStairSetup.Apply(game));
 
             EditorSceneManager.MarkSceneDirty(game);
             EditorSceneManager.SaveScene(game);

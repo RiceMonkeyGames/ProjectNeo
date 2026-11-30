@@ -1,0 +1,18 @@
+# SIEGE-44 | 2026-11-30 | SIEGE - Courtyard Route Up Onto The North Wall
+
+> Purpose: Verification & completion log. | Parent: [history/README](../README.md)
+
+### 2026-11-30: SIEGE-44 - Courtyard Route Up Onto The North Wall
+
+- **Assignee**: `youngho` | **Branch**: `feature/siege-44` | **Claim commit**: `4c8fd07`
+- **Problem**: on the basin `Game` map no path led from the town to the north wall walkway; the build grid lies only north of the wall, so player-built stairs could only stand on the enemy side.
+- **Decisions (user, 2026-11-30)**: fixed stairs behind the wall instead of player-built stairs, about every 40m (columns 5, 13, 21, 30, 38), fitted to the uneven ground, collapsing with their wall cell and coming back when it is rebuilt, built from the wooden switchback of the wall stair rooms; towers cannot be placed over a stair's wall cell; allies stranded on a walkway walk to a remaining stair or the gatehouse first and jump down to the town side only when no path exists (usual fall damage), enemies keep their behaviour until coordinated with the enemy assault owner; the player keeps walking off walls without damage. Recorded in [design/WallsAndSiege](../../design/WallsAndSiege.md).
+- **Review rounds (user, in Play Mode)**: full decks between switchbacks left about 1.6m headroom, so decks now cover only the strip along the wall; floors are tiled at the walkway plank width instead of stretched; posts reach the lowest ground and slopes get corner stilts; the turning landing is 1.5m deep with wooden railings (posts, top bar, collider) on landings, deck ends and open gaps; corner posts run in one piece from the ground to the top rail and rails share them; the top deck's inner rail closes the side above the last flight.
+- **Tower rooms (`SIEGE-29`) adjusted in the same review**: the interior stair stands about 0.35m off the walkway-side wall and is shifted 1.4m into the door cell (top post just before the door frame, about 1.1m of floor before its foot); the door cell's upper floor opens above the stair head.
+- **Implementation**:
+  - Rules: `WallAccessStairSettings`, `WallAccessStairRules` (`TryWalkway`, `Turns`, `MaxTurnRise`, `Covers`, `Add`), `WallDropRules`; `CastleKitRules` part helpers made `internal` and reused; tower placement over stair cells returns `PlacementIssue.AccessStairs` (17) with a build-screen message.
+  - Runtime: `CastleKitDresser.AddAccessStairs` measures the ground once per stair and adds the stair to its wall cell's kit (kit pieces may now use `Tilt`); `WallDropTraveller` hooked in `UnitCombatAI.Update` after `LadderTraveller` (one line in the shared combat file); `UnitFallController.World`.
+  - Data and scene: `Data/GameFlow/Build/WallAccessStairs.asset`, menu `ProjectNeo/Setup/Apply Wall Access Stairs To Game Scene (SIEGE-44)` (`Editor/GameAccessStairSetup`, also run by `GameBasinSetup`); `Game.unity` only gains the dresser's settings reference.
+- **Tests**: `WallAccessStairRulesTests` (EditMode 9), `GameWallAccessStairPlayTests` (PlayMode 6: path up at every stair, stair removed with its collapsed wall, stranded ally jumps, ally with a stair walks down, towers refused over stair cells, raised wall keeps a path up); `CastleKitRulesTests` tower ceiling expectations updated for the door-cell opening.
+- **Verification**: full suite 2026-11-30: EditMode 1082/1082, PlayMode 405/405 (about 9.4 minutes). Visual checks by Editor renders and the user's Play Mode reviews above.
+- **Not covered**: sloped railings along the flights' outer sides; headroom under the lowest landing stays low on very tall stairs (units path around it); a storey under construction hides its stair until finished; enemies do not jump down yet.
