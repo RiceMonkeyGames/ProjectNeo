@@ -90,7 +90,11 @@ namespace ProjectNeo.Editor
             (CastleKitPiece.CornerTurret, "SM_Bld_Castle_Wall_Tower_M_01", Body.None),
             // 땅까지 빈 성벽 칸의 돌바닥(SIEGE-45): 외형 전용(성벽 줄 바닥 판이 길찾기·발판을 맡는다).
             (CastleKitPiece.RuinFloor, "SM_Bld_Castle_Floor_Stone_01", Body.None),
+            // 바깥 깃발(ART-08, 사용자 결정 2026-11-30): 3층 성벽 장식 벽판은 Flag_04, 망루 면은 긴 Flag_08. 외형 전용.
+            (CastleKitPiece.WallBanner, Banners + "SM_Prop_Flag_04", Body.None),
+            (CastleKitPiece.TowerBanner, Banners + "SM_Prop_Flag_08", Body.None),
         };
+        const string Banners = "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Props/Banners/";
         const string KeysHint = "시험 키  P: 쇠창살 올림/내림 · O: 성문 열기/닫기 · B: 성문 부수기/고치기 · K: 조준한 성벽·계단·망루 무너뜨리기";
         // 7.5m 칸 계단 방(SIEGE-35, 모듈 기준 m): 층참을 넓히고(꺾는 곳 1m → 2m) 계단 한 줄을 모델 폭 그대로 둔다(가운데 통로 약 2.6m).
         const float Grid75LandingDepth = 2f;
@@ -328,8 +332,9 @@ namespace ProjectNeo.Editor
         // 원본 프리팹과 연결하지 않은 복사본(재질은 프로젝트 URP 복사본). Solid만 충돌체를 남기고, 없으면 메쉬 충돌체를 단다.
         static GameObject KitCopy(string model, string name, Body body, Dictionary<Material, Material> converted)
         {
-            // 모델 이름에 폴더가 있으면(House/...) 팩 Prefabs 폴더 기준, 없으면 Castle 폴더.
-            string path = model.Contains("/") ? Castle.Substring(0, Castle.Length - "Castle/".Length) + model : Castle + model;
+            // Assets/로 시작하면 그 경로 그대로, 모델 이름에 폴더가 있으면(House/...) 팩 Prefabs 폴더 기준, 없으면 Castle 폴더.
+            string path = model.StartsWith("Assets/") ? model
+                : model.Contains("/") ? Castle.Substring(0, Castle.Length - "Castle/".Length) + model : Castle + model;
             var source = Required<GameObject>(path + ".prefab");
             GameObject instance = Object.Instantiate(source);
             instance.name = name;

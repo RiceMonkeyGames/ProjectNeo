@@ -241,6 +241,9 @@ namespace ProjectNeo.Walls
                 FaceEnds(cell, face, size, out Vector3 start, out Vector3 end);
                 Claim(pillars, start, end, placement.Level, cell, y);
                 FacePieces(piece, half, cell, face, size, y, result, door, pillars, placement.Level);
+                if (piece == CastleKitPiece.PanelAccent && placement.Definition.Kind == BuildPieceKind.Wall
+                    && placement.Level >= settings.WallBannerMinLevel && layout.Top(cell) == placement)
+                    AddWallBanner(settings, cell, face, size, y + placement.Definition.Height, result);
                 // 성 안쪽 면 맨 윗층에는 데모처럼 돋을새김 띠(Wall_Panel_Stone_02)를 덧댄다. 문 위에는 두지 않는다.
                 if (!outer && !door && layout.Top(cell) == placement)
                 {
@@ -248,6 +251,22 @@ namespace ProjectNeo.Walls
                     FacePieces(CastleKitPiece.InnerRelief, null, cell, face, size, top - settings.InnerReliefDrop, result);
                 }
             }
+        }
+
+        /// <summary>
+        /// 3층 성벽 바깥 장식 벽판 가운데에 거는 깃발(ART-08, 사용자 결정 2026-11-30: 장식 벽판 칸만, 맨 윗층, 버팀벽 사이 홈에 맞게 고르게 줄여 벽면에 붙인다).
+        /// 장식 벽판은 늘림이면 면 전체, 짜맞춤이면 면의 작은 좌표 끝부터 한 모듈을 덮으므로(<see cref="FacePieces"/>) 그 가운데에 맞춘다.
+        /// </summary>
+        static void AddWallBanner(CastleKitSettings settings, Vector2Int cell, int face, float size, float top,
+            List<CastleKitPlacement> result)
+        {
+            FaceEnds(cell, face, size, out Vector3 start, out Vector3 end);
+            float middle = !Wide(size) || look == CastleKitLook.Stretch ? size * 0.5f : module * 0.5f;
+            Vector2Int d = BattlementRules.Directions[face];
+            Vector3 point = start + (end - start) / size * middle + new Vector3(d.x, 0f, d.y) * settings.WallBannerOutset;
+            point.y = top - settings.WallBannerDrop;
+            float scale = settings.WallBannerScale;
+            result.Add(new CastleKitPlacement(CastleKitPiece.WallBanner, cell, point, FaceYaw(face), scaleY: scale, stretchX: scale, stretchZ: scale));
         }
 
         /// <summary>
@@ -852,6 +871,7 @@ namespace ProjectNeo.Walls
                         FacePieces(TopPiece(cell, face, false), TopPiece(cell, face, true), cell, face, size, top, result, offset: outward);
                     }
                 }
+            for (int face = 0; face < 4; face++) AddTowerBanner(layout, settings, placement, face, size, top, result);
             // 네 모서리: 면 f와 시계 방향 다음 면 사이 모서리의 받침은 FaceYaw(f)로 돌리면 바깥을 본다.
             float x0 = placement.Cell.x * size, z0 = placement.Cell.y * size;
             float x1 = x0 + placement.Size.x * size, z1 = z0 + placement.Size.y * size;
@@ -866,6 +886,41 @@ namespace ProjectNeo.Walls
                 Vector3 diagonal = new Vector3(a.x + b.x, 0f, a.y + b.y) * settings.TowerCapOffset;
                 result.Add(new CastleKitPlacement(CastleKitPiece.TowerCap, owner, point + diagonal, 0f));
             }
+        }
+
+        /// <summary>
+        /// 망루 면 하나의 가운데(두 칸 사이 이음새)에 지붕 받침 아래로 거는 긴 깃발(ART-08, 사용자 결정 2026-11-30: 모든 망루, 면마다 하나).
+        /// 칸 가운데의 화살 구멍을 가리지 않는다. 그 면 앞 칸(지은 중이어도) 중 하나라도 깃발 아래 끝보다 높거나, 깃발이 땅에 닿거나,
+        /// 막힌 격자 끝을 향하면 걸지 않는다(맞붙은 성벽 속으로 파묻히지 않게).
+        /// </summary>
+        static void AddTowerBanner(BuildLayout layout, CastleKitSettings settings, BuildPlacement placement, int face, float size, float top,
+            List<CastleKitPlacement> result)
+        {
+            float hang = top - settings.TowerBannerDrop;
+            float bottom = hang - settings.TowerBannerLength;
+            if (bottom < -HeightTolerance) return;
+            Vector2Int d = BattlementRules.Directions[face];
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            Vector2Int owner = default;
+            for (int x = 0; x < placement.Size.x; x++)
+                for (int z = 0; z < placement.Size.y; z++)
+                {
+                    Vector2Int cell = placement.Cell + new Vector2Int(x, z);
+                    Vector2Int next = cell + d;
+                    if (Inside(placement, next)) continue;
+                    if (ClosedSide(next)) return;
+                    BuildPlacement other = layout.Top(next);
+                    if (other != null && other.Elevation + other.Definition.Height > bottom + HeightTolerance) return;
+                    FaceEnds(cell, face, size, out Vector3 start, out Vector3 end);
+                    sum += start + end;
+                    if (count == 0 || Before(cell, owner)) owner = cell;
+                    count += 2;
+                }
+            if (count == 0) return;
+            Vector3 point = sum / count + new Vector3(d.x, 0f, d.y) * settings.TowerBannerOutset;
+            point.y = hang;
+            result.Add(new CastleKitPlacement(CastleKitPiece.TowerBanner, owner, point, FaceYaw(face)));
         }
 
         // 계단 칸 천장: 통로 쪽 벽에서 구멍 깊이만큼 띠 모양으로 뚫고(계단 발치 ~ 꼭대기 뒤 여유), 띠의 앞뒤 토막과 나머지 칸은 바닥.

@@ -77,8 +77,8 @@ namespace ProjectNeo.Editor
                 missing |= prefab == null;
                 kit.SetPrefab(piece, prefab);
             }
-            // 새 조각(예: 모서리 망루)이 아직 없으면 킷 프리팹을 같은 경로에 다시 만든다(GUID 유지).
-            if (missing) SyntyGridSpikeSetup.SaveKitPrefabs(kit);
+            // 새 조각(예: 모서리 망루, 깃발)이 아직 없으면 그 프리팹만 만든다(이미 있는 프리팹은 그대로 둔다).
+            if (missing) SyntyGridSpikeSetup.SaveMissingKitPrefabs(kit);
             var serialized = new SerializedObject(kit);
             serialized.FindProperty("roomLandingDepth").floatValue = LandingDepth;
             serialized.FindProperty("roomFlightWidth").floatValue = FlightWidth;

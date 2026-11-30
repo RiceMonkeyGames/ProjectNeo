@@ -46,6 +46,19 @@ namespace ProjectNeo.Tests
 
         IEnumerable<CastleKitPlacement> Of(CastleKitPiece piece) => parts.Where(p => p.Piece == piece);
 
+        // ART-08: on composed 7.5m cells the accent panel covers one module from the face's low end, so the banner centres on it.
+        [Test]
+        public void Compose_ThreeStoreyWallBanner_CentresOnTheAccentModule()
+        {
+            for (int i = 0; i < 3; i++) Place(wall, 2, 2);
+            Collect(CastleKitLook.Compose);
+            Assert.AreEqual(4, Of(CastleKitPiece.WallBanner).Count(), "a lone cell at (2,2) has accent panels on all four faces");
+            CastleKitPlacement north = Of(CastleKitPiece.WallBanner).Single(p => Mathf.Abs(Mathf.DeltaAngle(p.Yaw, CastleKitRules.FaceYaw(0))) < 1f);
+            Assert.AreEqual(2 * Cell + settings.ModuleSize * 0.5f, north.Position.x, 1e-3f);
+            Assert.AreEqual(3 * Cell + settings.WallBannerOutset, north.Position.z, 1e-3f);
+            Assert.AreEqual(3 * Storey - settings.WallBannerDrop, north.Position.y, 1e-3f);
+        }
+
         [Test]
         public void BattlementPieces_FollowTheCrenellatedFaces()
         {

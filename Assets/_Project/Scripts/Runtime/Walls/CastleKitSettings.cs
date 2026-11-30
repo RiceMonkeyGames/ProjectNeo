@@ -9,7 +9,7 @@ namespace ProjectNeo.Walls
     [CreateAssetMenu(menuName = "ProjectNeo/Construction/Castle Kit Settings")]
     public sealed class CastleKitSettings : ScriptableObject
     {
-        const int PieceCount = 37;
+        const int PieceCount = 39;
 
         [SerializeField] GameObject[] prefabs = new GameObject[PieceCount];
         // 킷 한 칸(벽판 폭·층 높이). 조각 높이·두께와 모듈 기준 m 값은 늘 이 크기 그대로다(층 높이 = 모듈).
@@ -105,6 +105,30 @@ namespace ProjectNeo.Walls
         [SerializeField, Min(0.1f)] float stumpColliderHeight = 1f;
         public float StumpHeight => stumpHeight;
         public float StumpColliderHeight => stumpColliderHeight;
+
+        // 바깥 깃발(ART-08, 사용자 결정 2026-11-30). 깃발 모델 기준점은 걸이 막대 가운데이고 두께는 ±0.17m다(모듈 기준 m).
+        // 성벽: 맨 윗층 층 번호(0부터)가 이 값 이상인 칸(3층 성벽)의 바깥 장식 벽판 가운데에 단다.
+        [SerializeField, Min(0)] int wallBannerMinLevel = 2;
+        // 성벽 꼭대기에서 걸이 막대까지 내린 거리. 성가퀴(Battlements_03) 받침돌 아래(꼭대기 −0.57m)다.
+        [SerializeField, Min(0f)] float wallBannerDrop = 0.8f;
+        // 장식 벽판(Wall_04)은 양옆 버팀벽(위 0.53m, 아래 0.87m 돌출) 사이에 폭 약 2m의 홈(면 0.25m)이 있다. 깃발(폭 2.65m)을 고르게
+        // 줄여(약 2.0m × 4.2m) 그 홈 안 벽면에 붙여 건다(사용자 결정 2026-11-30: 떨어져 떠 보이지 않게).
+        [SerializeField, Range(0.3f, 1f)] float wallBannerScale = 0.75f;
+        // 면에서 깃발 기준점까지 바깥으로 띄운 거리: 홈 벽면(0.25m) + 줄인 깃발 두께 절반(0.17 × 0.75) + 0.01m.
+        [SerializeField, Min(0f)] float wallBannerOutset = 0.39f;
+        // 망루: 지붕 꼭대기에서 걸이 막대까지 내린 거리. 지붕 둘레 받침(Wall_Corbels_01)이 1.97m 아래로 내려온다.
+        [SerializeField, Min(0f)] float towerBannerDrop = 2.1f;
+        // 망루 면(벽판 바깥 면 0.25m)에서 깃발 기준점까지 띄운 거리.
+        [SerializeField, Min(0f)] float towerBannerOutset = 0.45f;
+        // 망루 깃발(SM_Prop_Flag_08)이 기준점 아래로 늘어지는 길이. 이웃이 이보다 높으면 그 면에는 걸지 않는다.
+        [SerializeField, Min(0.1f)] float towerBannerLength = 6.9f;
+        public int WallBannerMinLevel => wallBannerMinLevel;
+        public float WallBannerDrop => wallBannerDrop;
+        public float WallBannerOutset => wallBannerOutset;
+        public float WallBannerScale => wallBannerScale;
+        public float TowerBannerDrop => towerBannerDrop;
+        public float TowerBannerOutset => towerBannerOutset;
+        public float TowerBannerLength => towerBannerLength;
 
         public GameObject Prefab(CastleKitPiece piece)
         {
