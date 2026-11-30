@@ -26,7 +26,8 @@ First-time players must intuitively grasp the game flow via in-game guidance, pl
 ## Scope & Horizon Granularity
 
 - **Core Release Scope**: Siege combat, preparation facilities, run iteration, meta progression, UI, skill integration, save systems, audio-visual feedback, verification.
-- **Candidate Follow-ups**: Jump/guard/directional melee attacks (evaluated post-playtest); exterior foraging expeditions, hero loyalty, difficulty modes (post-core).
+- **M4 player combat (Q-80, 2026-11-30)**: shield guard and parry, directional melee, player bow with weapon swap, staged with a playtest after each step ([Combat](../design/Combat.md)).
+- **Candidate Follow-ups**: exterior foraging expeditions, hero loyalty, difficulty modes (post-core).
 - **Granularity**: M1 detailed to tasks/assignments; M2/M3 planned as feature bundles/gates; M4+ kept as milestones until reached.
 
 ## Established Design & Implementation Decisions

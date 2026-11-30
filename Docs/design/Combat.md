@@ -7,7 +7,7 @@ Last Updated: 2026-11-21 20:58:37 (KST)
 ## Perspective & Squad Commanding
 
 - Default perspective is **3D first-person** (confirmed 2026-11-11): direct player control combined with squad commanding.
-- Prototype combat uses WASD movement, mouse look, and left-click frontal melee attack (jump, guard, directional attacks are follow-ups).
+- Prototype combat uses WASD movement, mouse look, and left-click frontal melee attack (jump added in COMBAT-05; guard, directional attacks and the bow are planned below, Q-80).
 - Player forms squads and assigns heroes as captains. No separate commands are given directly to individual heroes. Squads without captains obey identical orders.
 - **Controls** (defaults confirmed in Q-11, 2026-11-23; user-rebindable in UI-11): `F1`–`F10` select squads, backtick (`` ` ``) selects all, `[` / `]` flip squad pages, `1` Move, `2` Attack, `3` Hold, right-click drag sets formation placement, `G` cycles formations, `Z` / `X` / `C` cast player skills (`Alt` + slot key for manual hero cast), `Q` uses a combat consumable, `F` interacts/mounts cannons/boards or topples ladders, `K` opens perks. Pressing the select key of the only selected squad again clears the selection, and pressing backtick while every squad is selected clears it too (UI-12, user 2026-11-22; first-person command in preparation and battle, and the prep placement screen).
 - **Command Behaviors**:
@@ -157,3 +157,17 @@ Combat continues if main gate falls as long as surviving allies remain.
   - **Ladder pushing**: Interruptible (`Poise` <= ranged `StaggerPower`), so both melee and ranged hits interrupt pushing. When interrupted before passing the ladder's balance point, the ladder settles back onto the wall (Bannerlord style) just like releasing the push.
   - **Ladder raising**: Uninterruptible (`IsInterruptible = false`), so hits do not cancel raising.
 - **Re-interaction Cooldown & Feedback**: Interrupted units wait `0.3s` (`SiegeSettings.LadderPushInterruptCooldown` / configurable) before re-engaging the push/interaction. For testing, only player action interruptions display a temporary HUD notice.
+
+## Player Direct Combat Expansion (Q-80, decided by the user 2026-11-30; not implemented)
+
+Team review pending (`youngho`, `신용준`). Tasks COMBAT-19 to COMBAT-25, all M4, with a playtest after each step before the next one is confirmed.
+
+- **Weapon-driven attacks**: The equipped weapon decides the attack kind (melee or bow) instead of the fixed `CombatProfile` (COMBAT-19). Today equipment only changes stats.
+- **Two weapons and swapping**: The player carries a melee weapon and a bow and swaps in battle (default `R`, rebindable). A bow slot and its save data are added (COMBAT-20).
+- **Bow**: Hold left click to draw, release to shoot at the crosshair; a longer draw is faster and more accurate. Arrows per battle are limited (temporary 30; the refill rule is open). Arcing flight follows COMBAT-09. No guard while the bow is in hand. Holding the bow lets the player use gate machicolations (SIEGE-12). AI arrows stay unlimited.
+- **Guard**: Needs a shield in `Offhand`. While held, it reduces damage from the front. No stamina and no guard gauge: a blocked hit whose `StaggerPower` reaches the guard `Poise` breaks the guard for a moment (COMBAT-04 comparison).
+- **Parry**: A melee hit within 0.2s (temporary) of raising the guard is parried and briefly staggers the attacker. Bosses are not staggered; the hit is only blocked. Attackers need a new stagger state, because COMBAT-04 currently interrupts ladder pushing only.
+- **Guard input**: Right click, shared with formation drag. With any squad selected, right click always draws the formation; with none selected, it guards. Giving a squad order clears the selection so the player can guard at once. This changes the current flow, where the selection stays after an order.
+- **Directional melee**: The mouse movement just before left click picks up, left, right or thrust (down). Used by the player, melee bosses and new elite enemies. Ordinary units of both teams keep the current attack, and their hits are blocked without a direction.
+- **Directional guard**: Against a boss or elite the guard direction must match the attack. A wrong direction takes full damage and cannot parry.
+- **Elites**: Elite enemies do not exist yet. They are added in M4 with directional combat; roster, stats and count follow Q-82 and Q-61.
