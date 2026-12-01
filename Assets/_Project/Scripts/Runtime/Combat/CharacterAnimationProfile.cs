@@ -41,6 +41,15 @@ namespace ProjectNeo.Combat
         [Tooltip("넣기 클립에서 손이 칼을 놓는 순간(초). 설정 메뉴가 잰다.")]
         [SerializeField, Min(0f)] float sheatheReleaseSeconds;
         [SerializeField, Min(0f)] float sheatheSeconds;
+        [Header("방패 막기 (COMBAT-21)")]
+        [Tooltip("막은 공격에 밀리는 클립 길이(초). 0이면 막기 자세가 없는 묶음이다.")]
+        [SerializeField, Min(0f)] float blockHitSeconds;
+
+        public bool HasBlockMotion => blockHitSeconds > 0f;
+        public float BlockHitSeconds => blockHitSeconds;
+
+        /// <summary>막기 클립 길이를 넣는다. 0이면 막기 자세가 없다.</summary>
+        public void SetBlockMotion(float hitLength) => blockHitSeconds = Mathf.Max(0f, hitLength);
 
         public float DrawDistance => drawDistance;
         public float SheatheDelay => sheatheDelay;
