@@ -1,0 +1,19 @@
+# BUG-north-plain-ground | 2026-12-01 | BUG - North Battle Plain Feels Wrong Underfoot
+
+> Purpose: Verification & completion log. | Parent: [history/README](../README.md)
+
+### 2026-12-01: BUG-north-plain-ground - Visible Grass Flattened to the Build Slab
+
+- **Assignee**: `youngho` | **Branch**: `fix/bug-north-plain-ground` (shared with [SIEGE-42](../SIEGE/SIEGE-42.md)) | **Claim commit**: `24daecd`
+- **Cause**: on the basin `Game` map the player, squads and NavMesh walk on the hidden flat slab `ConstructionWorld/Geometry/Ground` over the north build band, but the visible field is the bumpy FK `SM_Generic_Ground_*` tiles (`Geometry/ApproachGround`, colliders off). The grass sat up to 1.4m above the slab (east of the gate road: units sank to the knees or shoulders) and up to 1m below it (west near the wall: units floated). Two old `DemoWorld/Other/SM_Generic_Ground_07 (8)/(9)` pieces still had enabled colliders that poked up to 1.2m through the slab.
+- **Decision (user, 2026-12-01)**: flatten the visible grass to the slab; the gameplay plane stays flat (recorded in [WallsAndSiege](../../design/WallsAndSiege.md), *Flat build band ground*).
+- **Fix** (`Editor/GameApproachGroundFlattener`, menu `ProjectNeo/Setup/Flatten Build Band Ground In Game Scene (BUG-north-plain-ground)`, also run by `GameBasinSetup.Build`; rerun gives identical files):
+  - 61 ground pieces that reach the band get flattened mesh copies in `Assets/_Project/Data/GameFlow/FlatGround/`. Each vertex height relative to the slab is squashed with `Squash` (tanh, order-keeping) into a 0 to 0.14m layer under the slab top, so whichever piece (grass, dirt, mud) showed on top still shows on top and nothing z-fights.
+  - `KeepWeight` brings the original heights back from 5m outside the band over 10m (the margin keeps large low-poly triangles from lifting the last row). On the town side the blend is hidden in the inner half of the wall row, so the town ground is unchanged.
+  - The 12 enabled colliders on these pieces (including the two stray `SM_Generic_Ground_07`) use the flat mesh, removing the bumps on the slab. Disabled colliders keep the original mesh, so `ApproachBridge` still measures the original field.
+  - `GameBasinSetup.BuildApproachBridge` now blends with the same `KeepWeight` (it stays at slab height up to 5m past the band edge), so the walk surface and the visible field stay together north of the band. `ApproachBridge.asset` regenerated.
+- **Verification**:
+  - New PlayMode `GameBuildBandGroundPlayTests.BuildBand_VisibleGroundMatchesWalkSurface`: 220 cell-centre samples (10m × 5m, wall row and end tower cells skipped). Visible ground is within 0.15m of the walk surface and never above the grid lines (0.02m). Passes; before the fix the analysis found 162 of 239 samples off by more than 0.25m.
+  - Captures (not committed): a capsule on the former east sink area and west float area stands on the grass; the first-person eye height is clearly above the grass; the north edge rises smoothly into the hills; no z-fighting between grass, dirt and mud.
+  - Full suite before commit (`unity-verify.ps1 -Mode all`): compile passed, EditMode 1119/1119, PlayMode 428/428 (the wrapper's 180s poll timed out; the same run was followed to completion with `unity command test status`). `code-rules-check.ps1`: 0 violations.
+- **Manual check**: open `Assets/_Project/Scenes/Game.unity`, Play, walk out of the gate onto the plain north of the wall in first person (V) and third person, especially east of the gate road and west near the wall. Feet should touch the grass everywhere, with no knee-deep sinking or floating shadow. Units ordered onto the band should also stand on the grass. To redo the flattening after a basin rebuild, run the menu above (it is also part of `Apply Basin To Game Scene (SIEGE-40)`).
