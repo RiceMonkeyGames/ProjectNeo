@@ -1,9 +1,9 @@
 ---
 id: BUG-north-plain-ground
 title: North Battle Plain Feels Wrong Underfoot
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: fix/bug-north-plain-ground
 area: BUG
 depends_on: []
 created: 2026-11-30
@@ -30,6 +30,9 @@ Method: the player was teleported onto the build band (grid-local z 5-60 m, nort
 
 Screenshots (from the analysis session, not committed): `east_3rd_person` (player buried to the shoulders), `west_3rd_person` (player floating with a detached shadow), `east_fp_north` (first-person eye at grass level), `overview`.
 
-The fix approach is not decided yet; decide it with the user when the task is claimed. Related: [SIEGE-42](SIEGE-42.md) (grid lines buried under the same bumpy field).
+### Decision (user, 2026-12-01)
+
+- Flatten the visible grass to the slab: generate flattened copies of the `ApproachGround` grass tile meshes. On the band, vertex height = slab top; north of the band, blend back to the original bumps over the same 10 m as `ApproachBridge`. Collision, NavMesh and placement stay on the slab.
+- Handled together with [SIEGE-42](SIEGE-42.md) on one branch (`fix/bug-north-plain-ground`). Related: [SIEGE-42](SIEGE-42.md) (grid lines buried under the same bumpy field).
 
 Done when the visible ground and the walk surface agree on the whole band (sample gap within about +-0.15 m), the player and squads neither sink nor float in Play Mode, and a regression test samples the band (visible surface vs physics hit).

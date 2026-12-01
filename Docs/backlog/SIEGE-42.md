@@ -1,9 +1,9 @@
 ---
 id: SIEGE-42
 title: Build Grid Visible Over Uneven Ground
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: fix/bug-north-plain-ground
 area: SIEGE
 depends_on: [SIEGE-40]
 created: 2026-11-28
@@ -20,3 +20,6 @@ Registered 2026-11-28 by the user: in the basin Game (`SIEGE-40`) the constructi
 - Check from the construction camera's default and max zoom, and at the end towers and gate.
 
 Done when every cell of the band is clearly visible in construction mode on the basin Game scene, verified in play by the user.
+### Decision (user, 2026-12-01)
+
+- Fixed together with [BUG-north-plain-ground](BUG-north-plain-ground.md) on its branch (`fix/bug-north-plain-ground`): the visible grass over the band is flattened to the slab, so the grid lines sit on the visible ground. Only a small lift (or none) is added to the lines if z-fighting remains.
