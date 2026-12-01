@@ -32,3 +32,4 @@ MonoBehaviour:
   perkTrees: {fileID: 11400000, guid: faed0efabeb1a394e81af3425fc8a8d9, type: 2}
   heroPromotion: {fileID: 11400000, guid: 836f24d78a004054a8f84cd1d5d89e0d, type: 2}
   playerBow: {fileID: 11400000, guid: 0740cf48b11d66c429dc30e70ce36b4b, type: 2}
+  playerGuard: {fileID: 11400000, guid: 348cefe442820374c8b32ad19b462414, type: 2}

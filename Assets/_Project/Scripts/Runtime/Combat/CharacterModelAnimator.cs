@@ -29,6 +29,8 @@ namespace ProjectNeo.Combat
         public const string BowReleaseState = "BowRelease";
         public const string UnsheatheState = "Unsheathe";
         public const string SheatheState = "Sheathe";
+        public const string BlockState = "Block";
+        public const string BlockHitState = "BlockHit";
         public static string AttackState(int index) => "Attack" + index;
         public static string DeathState(int index) => "Death" + index;
 
@@ -40,6 +42,7 @@ namespace ProjectNeo.Combat
         static readonly int MoveZ = Animator.StringToHash(MoveZParameter);
         static readonly int AimPitch = Animator.StringToHash(AimPitchParameter);
         static readonly int ActionSpeed = Animator.StringToHash(ActionSpeedParameter);
+        const float BlockBlendSeconds = 0.12f;
         const float SpeedDamping = 0.1f;
         const float AimDamping = 0.15f;
         // 쓰러지는 동작 도중 몸이 바닥 가까이 왔을 때 무기를 놓는다(사망 클립 1.1~1.5초).
@@ -83,6 +86,7 @@ namespace ProjectNeo.Combat
         float aimOffset = float.NaN;
         bool sampleAimNextFrame;
         int baseState;
+        bool blockHitPlaying;
         bool dead;
         int detailPhase;
         static int nextDetailPhase;
@@ -96,6 +100,9 @@ namespace ProjectNeo.Combat
         public bool PlaysDeath => profile != null && profile.DeathCount > 0;
         public BowDrawPhase BowPhase => bow != null ? bow.Phase : BowDrawPhase.Lowered;
         public CharacterAnimationProfile Profile => profile;
+        /// <summary>방패를 든 자세인지(COMBAT-21).</summary>
+        public bool Blocking { get; private set; }
+        bool WantsBlock => actor.Guard != null && actor.Guard.IsGuarding && profile.HasBlockMotion;
 
         public Transform Weapon => weapon;
         public Transform Sheath => sheath;
@@ -135,6 +142,26 @@ namespace ProjectNeo.Combat
                 sheathRule = new WeaponSheathRule(profile.SheatheDelay);
                 MoveWeapon(toHand: false);
             }
+        }
+
+        GameObject shield;
+        /// <summary>왼손에 방패가 보이는지(COMBAT-21).</summary>
+        public bool ShowsShield => shield != null && shield.activeSelf;
+        public Transform Shield => shield != null ? shield.transform : null;
+
+        /// <summary>왼손에 방패를 들거나 숨긴다(COMBAT-21). 손뼈가 축소된 모델에서도 모델 비율의 크기로 붙인다.</summary>
+        public void ShowShield(bool show, GameObject model, Vector3 position, Vector3 euler)
+        {
+            if (shield == null)
+            {
+                if (!show || model == null || bowHand == null) return;
+                float scale = animator.transform.lossyScale.y / bowHand.lossyScale.y;
+                shield = Instantiate(model, bowHand);
+                shield.transform.SetLocalPositionAndRotation(position * scale, Quaternion.Euler(euler));
+                shield.transform.localScale = Vector3.one * scale;
+                foreach (Collider body in shield.GetComponentsInChildren<Collider>(true)) Destroy(body);
+            }
+            if (shield.activeSelf != show) shield.SetActive(show);
         }
 
         RuntimeAnimatorController meleeController;
@@ -209,6 +236,7 @@ namespace ProjectNeo.Combat
             aimOffset = float.NaN;
             sampleAimNextFrame = false;
             weaponSwapAt = actionEndsAt = float.NegativeInfinity;
+            Blocking = blockHitPlaying = false;
             weaponSwapAt = float.PositiveInfinity;
             lastAttack = -1;
         }
@@ -253,7 +281,7 @@ namespace ProjectNeo.Combat
             if (profile == null) return;
 
             bool holdsDrawnBow = cues != null && cues.HoldsDrawnBow;
-            bool engaged = CharacterAnimationRules.IsEngaged(Time.time - lastAttackTime, profile.EngagedSeconds, holdsDrawnBow);
+            bool engaged = CharacterAnimationRules.IsEngaged(Time.time - lastAttackTime, profile.EngagedSeconds, holdsDrawnBow) || WantsBlock;
             UpdateBase(engaged);
             int stride = ai != null ? AILodRules.AnimatorDetailStride(ai.LodTier, ai.InViewCone) : 1;
             bool stepDetail = stride <= 1 || ((Time.frameCount + detailPhase) % stride == 0);
@@ -270,14 +298,53 @@ namespace ProjectNeo.Combat
                 animator.SetFloat(ActionSpeed, bow.PhaseSpeed);
                 if (stepDetail) UpdateBowStance(target, velocity.magnitude, deltaTime * stride);
             }
+            UpdateBlock();
             if (sheathRule != null && !HoldsBow && (stepDetail || Time.time >= weaponSwapAt))
                 UpdateSheath(target, engaged, stepDetail ? deltaTime * stride : 0f);
             if (actionEndsAt > float.NegativeInfinity && Time.time >= actionEndsAt)
             {
                 actionEndsAt = float.NegativeInfinity;
-                // 활 동작이 이미 이어받았으면 그대로 둔다.
-                if (bow == null || bow.Phase == BowDrawPhase.Lowered) CrossFade(EmptyState, ActionLayer, 0.2f);
+                blockHitPlaying = false;
+                // 막는 중이면 막기 자세로 돌아간다. 활 동작이 이미 이어받았으면 그대로 둔다.
+                if (Blocking) CrossFade(BlockState, ActionLayer, BlockBlendSeconds);
+                else if (bow == null || bow.Phase == BowDrawPhase.Lowered) CrossFade(EmptyState, ActionLayer, 0.2f);
             }
+        }
+
+        // 막기 시작: 남은 공격·넣기 동작을 끊고 바로 방패를 든다. 막기 끝: 이어받은 동작(공격·피격)이 없으면 자세를 푼다.
+        void UpdateBlock()
+        {
+            bool wants = WantsBlock;
+            if (wants == Blocking) return;
+            Blocking = wants;
+            if (wants)
+            {
+                DrawWeaponNow();
+                actionEndsAt = float.NegativeInfinity;
+                CrossFade(BlockState, ActionLayer, BlockBlendSeconds);
+                return;
+            }
+            if (blockHitPlaying) actionEndsAt = float.NegativeInfinity;
+            blockHitPlaying = false;
+            if (actionEndsAt == float.NegativeInfinity) CrossFade(EmptyState, ActionLayer, BlockBlendSeconds);
+        }
+
+        /// <summary>막은 공격에 방패가 밀리는 동작(COMBAT-21). 막기 자세일 때만 재생한다.</summary>
+        public void PlayBlockHit()
+        {
+            if (dead || profile == null || !Blocking) return;
+            animator.CrossFadeInFixedTime(BlockHitState, 0.05f, ActionLayer, 0f);
+            blockHitPlaying = true;
+            actionEndsAt = Time.time + profile.BlockHitSeconds * 0.8f;
+        }
+
+        // 무기를 허리에 찬 채면 뽑기 동작 없이 곧바로 손에 쥔다.
+        void DrawWeaponNow()
+        {
+            if (sheathRule == null) return;
+            sheathRule.ForceArmed();
+            weaponSwapAt = float.PositiveInfinity;
+            if (!WeaponInHand) MoveWeapon(toHand: true);
         }
 
         void UpdateBase(bool engaged)
@@ -401,12 +468,8 @@ namespace ProjectNeo.Combat
                 return;
             }
             // 무기를 허리에 찬 채 공격이 먼저 시작되면 뽑기 동작 없이 곧바로 손에 쥔다.
-            if (sheathRule != null && !WeaponInHand)
-            {
-                sheathRule.ForceArmed();
-                weaponSwapAt = float.PositiveInfinity;
-                MoveWeapon(toHand: true);
-            }
+            if (!WeaponInHand) DrawWeaponNow();
+            blockHitPlaying = false;
             int count = profile.MeleeCount;
             if (count == 0) return;
             // 공격 동작은 무작위로 고르되 바로 전 동작은 되풀이하지 않는다.
@@ -422,7 +485,9 @@ namespace ProjectNeo.Combat
         {
             if (profile == null || dead) return;
             // 공격·활 동작 중에는 끊지 않는다(번쩍임은 PlaceholderCombatView가 따로 보여 준다).
-            if (Time.time < actionEndsAt || (bow != null && bow.Phase != BowDrawPhase.Lowered)) return;
+            // 방패가 깨진 타격이면 막기 동작을 이어 가지 않고 맞는 동작을 보인다.
+            if ((Time.time < actionEndsAt && (!blockHitPlaying || WantsBlock)) || (bow != null && bow.Phase != BowDrawPhase.Lowered)) return;
+            blockHitPlaying = false;
             animator.CrossFadeInFixedTime(HitState, 0.05f, ActionLayer, 0f);
             actionEndsAt = Time.time + profile.HitSeconds * 0.8f;
         }

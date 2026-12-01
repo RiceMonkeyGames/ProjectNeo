@@ -32,7 +32,9 @@ MonoBehaviour:
   bowLoadSeconds: 0.83
   bowReleaseSeconds: 0.8
   engagedSeconds: 2.5
-  aimPitchRange: 40
+  bowPitchDown: -48.5
+  bowPitchMiddle: -3.8
+  bowPitchUp: 41.5
   crossFadeSeconds: 0.25
   bowLowerSpeed: 1.5
   drawDistance: 8
@@ -41,3 +43,4 @@ MonoBehaviour:
   unsheatheSeconds: 0.73333335
   sheatheReleaseSeconds: 0.6566667
   sheatheSeconds: 0.73333335
+  blockHitSeconds: 0.86666673

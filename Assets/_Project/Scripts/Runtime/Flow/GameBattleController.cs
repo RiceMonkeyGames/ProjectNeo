@@ -232,6 +232,15 @@ namespace ProjectNeo.Flow
                 ArrowHud = gameObject.AddComponent<ProjectNeo.UI.PlayerArrowHud>();
                 ArrowHud.Configure(Bow);
             }
+            // 플레이어 방패 방어(COMBAT-21). 활과 같이 실행 중에 붙이고 수치는 새 런 설정(RunStart)에 있다.
+            PlayerGuardSettings guardSettings = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PlayerGuard : null;
+            if (player != null && guardSettings != null)
+            {
+                Guard = gameObject.AddComponent<PlayerGuard>();
+                Guard.Configure(flow, guardSettings, player, FindAnyObjectByType<SquadCommandInput>(FindObjectsInactive.Include));
+                GuardHud = gameObject.AddComponent<ProjectNeo.UI.PlayerGuardHud>();
+                GuardHud.Configure(Guard);
+            }
             // 액티브 스킬 입력·HUD(COMBAT-06). Game.unity를 고치지 않고 실행 중에 붙인다.
             if (player != null)
             {
@@ -246,6 +255,10 @@ namespace ProjectNeo.Flow
         }
         /// <summary>플레이어 활(COMBAT-20). 활 수치가 없으면 null.</summary>
         public PlayerBow Bow { get; private set; }
+        /// <summary>플레이어 방패 방어(COMBAT-21). 방어 수치가 없으면 null.</summary>
+        public PlayerGuard Guard { get; private set; }
+        /// <summary>방패 방어 호(COMBAT-21).</summary>
+        public ProjectNeo.UI.PlayerGuardHud GuardHud { get; private set; }
         /// <summary>화살 수 HUD(COMBAT-20).</summary>
         public ProjectNeo.UI.PlayerArrowHud ArrowHud { get; private set; }
         /// <summary>액티브 스킬 입력과 칸 구성(COMBAT-06). 플레이어가 없으면 null.</summary>

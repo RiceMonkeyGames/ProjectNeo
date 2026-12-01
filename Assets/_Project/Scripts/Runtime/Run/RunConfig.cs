@@ -37,6 +37,11 @@ namespace ProjectNeo.Run
         [SerializeField] ProjectNeo.Combat.PlayerBowSettings playerBow;
 
         public ProjectNeo.Combat.PlayerBowSettings PlayerBow => playerBow;
+
+        [Tooltip("플레이어 방패 방어 수치(COMBAT-21). 비어 있으면 방어를 쓰지 않는다.")]
+        [SerializeField] ProjectNeo.Combat.PlayerGuardSettings playerGuard;
+
+        public ProjectNeo.Combat.PlayerGuardSettings PlayerGuard => playerGuard;
         public SquadConfig SquadConfig => squadConfig;
         public UnlockCatalog UnlockCatalog => unlockCatalog;
         public AscensionTable Ascension => ascension;

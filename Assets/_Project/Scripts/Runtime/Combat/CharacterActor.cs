@@ -86,6 +86,10 @@ namespace ProjectNeo.Combat
         public ITargetThreatSource ThreatSource { get; set; }
         /// <summary>보스인지(COMBAT-17). 원거리 유닛은 보스에게 화력을 나누지 않고 계속 집중해서 쏜다. <c>BossUnit</c>이 켠다.</summary>
         public bool IsBoss { get; set; }
+        /// <summary>프로필 대신 쓰는 공격 경직(COMBAT-21, 보스). 0이면 프로필 값을 쓴다.</summary>
+        public float StaggerPowerOverride { get; set; }
+        /// <summary>이 유닛의 공격 경직.</summary>
+        public float StaggerPower => StaggerPowerOverride > 0f ? StaggerPowerOverride : Profile != null ? Profile.StaggerPower : 0f;
         /// <summary>원거리 유닛이 대상을 고를 때 보는 위협 종류(COMBAT-14).</summary>
         public TargetThreat Threat => RangedTargetPriorityRules.Classify(IsOnLadder,
             ThreatSource != null ? ThreatSource.Threat : TargetThreat.None,
@@ -333,13 +337,17 @@ namespace ProjectNeo.Combat
             attackTarget = null;
         }
 
+        /// <summary>받는 피해를 먼저 거르는 방어(COMBAT-21, 플레이어 방패). 없으면 null.</summary>
+        public IDamageGuard Guard { get; set; }
+
         public void ReceiveDamage(float damage, CharacterActor attacker = null)
         {
+            if (Guard != null) damage = Guard.FilterDamage(damage, attacker);
             if (Health != null && Health.TakeDamage(damage) > 0f)
             {
                 HitReceived?.Invoke();
                 HitReceivedFrom?.Invoke(attacker);
-                EvaluateInterrupts(attacker != null && attacker.Profile != null ? attacker.Profile.StaggerPower : 0f);
+                EvaluateInterrupts(attacker != null ? attacker.StaggerPower : 0f);
             }
         }
 

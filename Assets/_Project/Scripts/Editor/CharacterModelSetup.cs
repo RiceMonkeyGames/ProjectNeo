@@ -265,6 +265,7 @@ namespace ProjectNeo.Editor
                     controller.AddLayer(legs);
                 }
             }
+            float blockHit = ground && style == Style.Melee ? AddBlockStates(controller, sex, tag) : 0f;
             EditorUtility.SetDirty(controller);
 
             string profilePath = AnimationFolder + "/CAP_Unit_" + name + ".asset";
@@ -274,10 +275,40 @@ namespace ProjectNeo.Editor
             profile.Set(ground, ground, ground, contacts.ToArray(), lengths.ToArray(), ground ? DeathCount : 0,
                 hit.length, load, release, engagedSeconds: 2.5f, crossFadeSeconds: 0.25f);
             profile.SetSheathMotion(sheathMotion.grab, sheathMotion.unsheatheLength, sheathMotion.release, sheathMotion.sheatheLength);
+            profile.SetBlockMotion(blockHit);
             if (bowPitch.HasValue) profile.SetBowPitch(bowPitch.Value.down, bowPitch.Value.middle, bowPitch.Value.up);
             if (created) AssetDatabase.CreateAsset(profile, profilePath);
             else EditorUtility.SetDirty(profile);
             return (controller, profile);
+        }
+
+        // 방패 막기·막고 밀리기 상태(COMBAT-21). 이미 있으면 클립만 맞춘다. 밀리는 클립 길이를 돌려준다.
+        static float AddBlockStates(AnimatorController controller, string sex, string tag)
+        {
+            AnimatorStateMachine action = controller.layers[CharacterModelAnimator.ActionLayer].stateMachine;
+            AnimationClip block(string part) => Clip(Human + sex + "/Combat/Shield/" + tag + "BlockShield01 - " + part + ".fbx");
+            AnimationClip hit = block("Hit");
+            foreach (var (name, clip) in new[] { (CharacterModelAnimator.BlockState, block("Loop")), (CharacterModelAnimator.BlockHitState, hit) })
+            {
+                AnimatorState state = Array.Find(action.states, child => child.state.name == name).state;
+                if (state == null) state = action.AddState(name);
+                state.motion = clip;
+            }
+            return hit.length;
+        }
+
+        /// <summary>있는 남성 근접 컨트롤러에 막기 상태만 더한다(COMBAT-21). 다시 만들지 않아 프리팹 연결이 그대로다.</summary>
+        public static void AddPlayerBlockStates()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(AnimationFolder + "/AC_Unit_Ground_Masc_Melee.controller")
+                ?? throw new InvalidOperationException("Run Apply Character Models first (missing AC_Unit_Ground_Masc_Melee).");
+            var profile = AssetDatabase.LoadAssetAtPath<CharacterAnimationProfile>(AnimationFolder + "/CAP_Unit_Ground_Masc_Melee.asset")
+                ?? throw new InvalidOperationException("Run Apply Character Models first (missing CAP_Unit_Ground_Masc_Melee).");
+            profile.SetBlockMotion(AddBlockStates(controller, "Male", "HumanM@"));
+            EditorUtility.SetDirty(controller);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssetIfDirty(controller);
+            AssetDatabase.SaveAssetIfDirty(profile);
         }
 
         static AnimatorState AddBlend(AnimatorController controller, AnimatorStateMachine machine, string name, string parameter,
@@ -561,6 +592,25 @@ namespace ProjectNeo.Editor
         }
 
         /// <summary>무기 프리팹을 손 뼈 아래에 붙인다. 활은 왼손, 근접 무기는 오른손. 충돌체는 지운다(판정은 유닛 몸통이 맡는다).</summary>
+        // 손뼈가 축소된 모델(기사, 0.01)에서도 손에 든 물건이 모델 비율의 크기가 되게 한다. 뼈 배율이 1인 병사는 그대로 1이다.
+        static Vector3 HeldScale(Animator animator, Transform bone) =>
+            Vector3.one * (animator.transform.lossyScale.y / bone.lossyScale.y);
+
+        /// <summary>플레이어 칼 크기만 고친다(COMBAT-21, SIEGE-36부터 1/100로 작던 문제). 모델·칼집·연결은 그대로 둔다.</summary>
+        [MenuItem("ProjectNeo/Setup/Fix Player Weapon Scale (COMBAT-21)")]
+        public static void FixPlayerWeaponScale()
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(PlayerPrefab);
+            try
+            {
+                var model = root.GetComponentInChildren<CharacterModelAnimator>(true);
+                var animator = model.GetComponentInChildren<Animator>(true);
+                model.Weapon.localScale = HeldScale(animator, animator.GetBoneTransform(HumanBodyBones.RightHand));
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+        }
+
         static Transform AttachWeapon(Animator animator, Weapon weapon, Style style, Dictionary<Material, Material> converted)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(weapon.Path);
@@ -571,7 +621,7 @@ namespace ProjectNeo.Editor
             instance.name = WeaponName;
             instance.transform.localPosition = weapon.Position;
             instance.transform.localRotation = Quaternion.Euler(weapon.Euler);
-            instance.transform.localScale = Vector3.one;
+            instance.transform.localScale = HeldScale(animator, hand);
             foreach (var collider in instance.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(collider);
             ConvertMaterials(instance, converted);
             return instance.transform;

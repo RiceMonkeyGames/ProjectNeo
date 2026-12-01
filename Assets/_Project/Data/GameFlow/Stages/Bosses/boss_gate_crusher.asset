@@ -23,6 +23,7 @@ MonoBehaviour:
   attackRange: 0
   aimSpread: 0
   moveSpeedMultiplier: 1
+  staggerPower: 30
   structureDamageMultiplier: 2
   heroPreference: 3
   auraRadius: 0

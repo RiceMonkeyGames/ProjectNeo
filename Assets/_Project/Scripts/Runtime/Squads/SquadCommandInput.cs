@@ -27,6 +27,11 @@ namespace ProjectNeo.Squads
         /// </summary>
         public System.Func<Vector3, string> DestinationCheck;
 
+        /// <summary>고른 부대가 없을 때 우클릭을 다른 부품(방패 방어, COMBAT-21)이 맡는지. 맡으면 안내 문구를 띄우지 않는다.</summary>
+        public System.Func<bool> DragHandled { get; set; }
+        /// <summary>지시가 받아들여지면 선택을 푸는지(COMBAT-21, 전투에서만). 비어 있으면 선택이 남는다.</summary>
+        public System.Func<bool> ClearsSelectionAfterOrder { get; set; }
+
         public void Configure(SquadCommandCenter commandCenter, Camera cameraView) { center = commandCenter; view = cameraView; }
 
         void Awake()
@@ -108,7 +113,11 @@ namespace ProjectNeo.Squads
         public bool BeginDrag()
         {
             CancelDrag();
-            if (center.Commander.SelectedCount == 0) { Message = "먼저 부대를 선택하세요."; return false; }
+            if (center.Commander.SelectedCount == 0)
+            {
+                if (DragHandled == null || !DragHandled()) Message = "먼저 부대를 선택하세요.";
+                return false;
+            }
             if (!TryGetAimPoint(out Vector3 point)) { Message = "그곳으로 이동할 수 없습니다."; return false; }
             dragging = true; hasDragEnd = false; dragStart = point;
             Message = "";
@@ -136,7 +145,16 @@ namespace ProjectNeo.Squads
             int issued = center.IssueLine(dragStart, dragEnd, view.transform.forward, SquadOrderKind.Move, DestinationCheck,
                 out string rejected);
             Message = !string.IsNullOrEmpty(rejected) ? rejected : "";
+            FinishOrder(issued);
             return issued > 0;
+        }
+
+        // 받아들인 부대가 있을 때만 푼다. 끌던 전열은 더 받을 부대가 없으므로 함께 취소한다.
+        void FinishOrder(int issued)
+        {
+            if (issued <= 0 || ClearsSelectionAfterOrder == null || !ClearsSelectionAfterOrder()) return;
+            CancelDrag();
+            center.Commander.ClearSelection();
         }
 
         public void CancelDrag()
@@ -156,7 +174,7 @@ namespace ProjectNeo.Squads
         {
             string rejected = DestinationCheck?.Invoke(point);
             if (!string.IsNullOrEmpty(rejected)) { Message = rejected; return false; }
-            center.Commander.Issue(new SquadOrder(SquadOrderKind.Move, point, view.transform.eulerAngles.y));
+            FinishOrder(center.Commander.Issue(new SquadOrder(SquadOrderKind.Move, point, view.transform.eulerAngles.y)));
             Message = "";
             return true;
         }
@@ -205,11 +223,11 @@ namespace ProjectNeo.Squads
             {
                 string rejected = DestinationCheck?.Invoke(point);
                 if (!string.IsNullOrEmpty(rejected)) { Message = rejected; return false; }
-                center.Commander.Issue(new SquadOrder(kind, point, view.transform.eulerAngles.y));
+                FinishOrder(center.Commander.Issue(new SquadOrder(kind, point, view.transform.eulerAngles.y)));
             }
             else
             {
-                center.Commander.Issue(new SquadOrder(kind));
+                FinishOrder(center.Commander.Issue(new SquadOrder(kind)));
                 if (kind == SquadOrderKind.Attack) Message = "목표 지점이 없어 제자리에서 교전합니다.";
             }
             return true;

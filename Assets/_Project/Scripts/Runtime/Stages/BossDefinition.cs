@@ -29,6 +29,9 @@ namespace ProjectNeo.Stages
         [Tooltip("이동 속도 배율. 1이면 그대로.")]
         [SerializeField, Min(0.1f)] float moveSpeedMultiplier = 1f;
 
+        [Tooltip("공격 경직(COMBAT-21). 방패 방어의 강인도 이상이면 방어를 깬다. 0이면 바탕 값을 그대로 둔다.")]
+        [SerializeField, Min(0f)] float staggerPower;
+
         [Header("역할")]
         [Tooltip("성문·성벽·공성 무기에 주는 피해 배율(공성형).")]
         [SerializeField, Min(0f)] float structureDamageMultiplier = 1f;
@@ -59,6 +62,7 @@ namespace ProjectNeo.Stages
         public float Defense => defense;
         public float AttackRange => attackRange;
         public float AimSpread => aimSpread;
+        public float StaggerPower => staggerPower;
         public float MoveSpeedMultiplier => moveSpeedMultiplier;
         public float StructureDamageMultiplier => structureDamageMultiplier;
         public float HeroPreference => heroPreference;
@@ -103,6 +107,13 @@ namespace ProjectNeo.Stages
         public BossDefinition WithAimSpread(float degrees)
         {
             aimSpread = Mathf.Max(0f, degrees);
+            return this;
+        }
+
+        /// <summary>공격 경직을 정한다(테스트·설정 도구용, COMBAT-21). 0이면 바탕 값 유지.</summary>
+        public BossDefinition WithStaggerPower(float power)
+        {
+            staggerPower = Mathf.Max(0f, power);
             return this;
         }
 
