@@ -30,6 +30,14 @@ namespace ProjectNeo.Combat
         [SerializeField] GameObject bowModel;
         [SerializeField] Vector3 bowModelEuler = new Vector3(0f, 270f, 270f);
 
+        [Tooltip("활을 당긴 자세의 화살 선이 모델 정면에서 돌아간 각도(도). 첫 당기기에 쓰고 그 뒤로는 실제 자세에서 잰다.")]
+        [SerializeField, Range(-180f, 180f)] float bowAimOffset = -57f;
+
+        [Tooltip("활 자세가 바라보는 최소 거리(m). 화살이 날아가는 곳은 바꾸지 않는다.")]
+        [SerializeField, Min(1f)] float poseDistance = 20f;
+
+        public float PoseDistance => poseDistance;
+        public float BowAimOffset => bowAimOffset;
         public ItemDefinition StartingBow => startingBow;
         public int MaxArrows => maxArrows;
         public float FullDrawSeconds => fullDrawSeconds;

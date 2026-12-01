@@ -129,6 +129,32 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
+        public IEnumerator Model_KeepsAimThroughRelease_AndDoesNotRedrawByItself()
+        {
+            yield return StartBattle();
+            var model = player.GetComponentInChildren<CharacterModelAnimator>(true);
+            Assert.IsTrue(bow.TrySwap());
+            Cursor.lockState = CursorLockMode.Locked;
+            Assert.IsTrue(bow.BeginDraw());
+            for (int i = 0; i < 90 && model.BowPhase != BowDrawPhase.Holding; i++) yield return null;
+            Assert.AreEqual(BowDrawPhase.Holding, model.BowPhase);
+            Vector3 aim = player.AimPoint + player.transform.forward * 20f;
+            model.AimPointOverride = aim;
+            Assert.IsTrue(bow.Release(aim));
+            yield return null; yield return null;
+            Assert.AreEqual(BowDrawPhase.Releasing, model.BowPhase);
+            Assert.IsTrue(model.AimPointOverride.HasValue, "쏘는 동작 동안 쏜 방향을 본다.");
+
+            for (int i = 0; i < 120; i++)
+            {
+                Assert.AreNotEqual(BowDrawPhase.Drawing, model.BowPhase, "입력 없이 다시 당기지 않는다.");
+                yield return null;
+            }
+            Assert.AreEqual(BowDrawPhase.Lowered, model.BowPhase);
+            Assert.IsFalse(model.AimPointOverride.HasValue, "활을 내리면 조준을 지운다.");
+        }
+
+        [UnityTest]
         public IEnumerator Model_HoldsBowWhileSwapped_AndMeleeAfter()
         {
             yield return StartBattle();

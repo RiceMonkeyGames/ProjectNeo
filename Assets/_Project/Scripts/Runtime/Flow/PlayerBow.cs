@@ -93,12 +93,11 @@ namespace ProjectNeo.Flow
             if (input != null) input.AttackHandled = null;
         }
 
-        // 놓거나 취소하면 모델이 예전 조준 지점을 계속 겨누지 않게 한다.
+        // 모델의 조준 지점은 활을 내릴 때 모델이 지운다(쏘는 동작 도중 몸이 돌아가지 않도록).
         void EndDraw()
         {
             IsDrawing = false;
             drawSeconds = 0f;
-            if (model != null) model.AimPointOverride = null;
         }
 
         void OnHit() => resupply?.Cancel();
@@ -135,7 +134,7 @@ namespace ProjectNeo.Flow
             if (!IsDrawing) return;
             TickDraw(Time.deltaTime);
             Camera view = aimCamera != null ? aimCamera() : null;
-            if (model != null && view != null) model.AimPointOverride = AimPoint(view);
+            if (model != null && view != null) model.AimPointOverride = PosePoint(view);
             if (attack.WasReleasedThisFrame() && view != null) Release(AimPoint(view));
         }
 
@@ -169,7 +168,7 @@ namespace ProjectNeo.Flow
             if (player == null || player.Character == null || !player.Character.SetBowInHand(value)) return false;
             if (model != null)
             {
-                if (value) model.HoldBow(settings.BowController, settings.BowAnimation, settings.BowModel, settings.BowModelEuler, this);
+                if (value) model.HoldBow(settings.BowController, settings.BowAnimation, settings.BowModel, settings.BowModelEuler, this, settings.BowAimOffset);
                 else model.HoldMelee();
             }
             return true;
@@ -202,6 +201,10 @@ namespace ProjectNeo.Flow
                     BowDrawRules.Spread(ratio, settings.LooseSpread, settings.FullSpread))) return false;
             return Quiver.TrySpend();
         }
+
+        /// <summary>자세만을 위한 조준점. 가까운 땅을 봐도 어깨 카메라 차이 때문에 몸이 옆으로 꺾이지 않게 멀리 잡는다.</summary>
+        Vector3 PosePoint(Camera view) =>
+            PlayerAimRay.From(view).GetPoint(Mathf.Max(settings.PoseDistance, Vector3.Distance(AimPoint(view), PlayerAimRay.From(view).origin)));
 
         /// <summary>
         /// 화면 가운데가 가리키는 곳. 화살이 지나가는 것(자신·아군·자기 편 성가퀴·마치콜레이션 통로의 성문 조각)은 지나쳐 본다.

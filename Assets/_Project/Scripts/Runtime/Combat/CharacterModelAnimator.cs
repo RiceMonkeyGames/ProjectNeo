@@ -150,7 +150,7 @@ namespace ProjectNeo.Combat
 
         /// <summary>근접 모델이 활을 든다(COMBAT-20): 동작 묶음을 활로 바꾸고 활을 왼손에 쥐며 근접 무기는 허리에 찬다(칼집이 없으면 숨긴다).</summary>
         public void HoldBow(RuntimeAnimatorController controller, CharacterAnimationProfile bowProfile, GameObject bowModel,
-            Vector3 bowEuler, IAnimationCueSource source)
+            Vector3 bowEuler, IAnimationCueSource source, float startAimOffset = float.NaN)
         {
             if (dead || HoldsBow || profile == null || controller == null || bowProfile == null) return;
             meleeController = animator.runtimeAnimatorController;
@@ -176,6 +176,8 @@ namespace ProjectNeo.Combat
             cues = source;
             bow = new BowDrawCycle(bowProfile.BowLoadSeconds, bowProfile.BowReleaseSeconds);
             UseMotion(controller, bowProfile);
+            // 첫 당기기부터 화살 선을 조준점에 맞춘다. 당긴 뒤에는 실제 자세로 다시 잰다.
+            aimOffset = startAimOffset;
         }
 
         /// <summary>활을 내려놓고 근접 무기로 돌아온다(COMBAT-20).</summary>
@@ -259,8 +261,12 @@ namespace ProjectNeo.Combat
             if (stepDetail) UpdateAim(target, deltaTime * stride);
             if (bow != null)
             {
-                bool keepDrawn = CharacterAnimationRules.KeepsBowDrawn(engaged, velocity.magnitude, profile.BowLowerSpeed, holdsDrawnBow);
+                // 플레이어는 당기는 동안만 활을 당긴다. AI 궁수처럼 쏜 뒤 저절로 다시 당기지 않는다(COMBAT-20).
+                bool keepDrawn = HoldsBow ? holdsDrawnBow
+                    : CharacterAnimationRules.KeepsBowDrawn(engaged, velocity.magnitude, profile.BowLowerSpeed, holdsDrawnBow);
                 if (bow.Tick(deltaTime, keepDrawn)) PlayBowPhase();
+                // 발사 동작이 끝나 활을 내릴 때까지는 쏜 방향을 본다.
+                if (bow.Phase == BowDrawPhase.Lowered && !holdsDrawnBow) AimPointOverride = null;
                 animator.SetFloat(ActionSpeed, bow.PhaseSpeed);
                 if (stepDetail) UpdateBowStance(target, velocity.magnitude, deltaTime * stride);
             }
