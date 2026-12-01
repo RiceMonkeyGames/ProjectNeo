@@ -11,6 +11,8 @@ namespace ProjectNeo.Economy
         Armor = 2,
         Accessory = 3,
         Helmet = 4,
+        /// <summary>플레이어만 갖는 활 칸(COMBAT-20).</summary>
+        Bow = 5,
     }
 
     /// <summary>장비 칸 순서와 이름.</summary>
@@ -23,6 +25,10 @@ namespace ProjectNeo.Economy
         public static readonly EquipmentSlot[] All =
             { EquipmentSlot.Helmet, EquipmentSlot.Armor, EquipmentSlot.Accessory, EquipmentSlot.Offhand, EquipmentSlot.Weapon };
 
+        /// <summary>플레이어가 갖는 칸: 공통 칸에 활 칸을 더한다(COMBAT-20).</summary>
+        public static readonly EquipmentSlot[] PlayerAll =
+            { EquipmentSlot.Helmet, EquipmentSlot.Armor, EquipmentSlot.Accessory, EquipmentSlot.Offhand, EquipmentSlot.Weapon, EquipmentSlot.Bow };
+
         public static int Count => All.Length;
 
         public static string DisplayName(EquipmentSlot slot) => slot switch
@@ -32,6 +38,7 @@ namespace ProjectNeo.Economy
             EquipmentSlot.Armor => "방어구",
             EquipmentSlot.Accessory => "장신구",
             EquipmentSlot.Helmet => "투구",
+            EquipmentSlot.Bow => "활",
             _ => slot.ToString(),
         };
     }

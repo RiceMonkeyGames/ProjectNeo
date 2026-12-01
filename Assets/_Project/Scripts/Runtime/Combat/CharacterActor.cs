@@ -255,6 +255,28 @@ namespace ProjectNeo.Combat
             return true;
         }
 
+        /// <summary>
+        /// 조준 지점으로 바로 쏜다(COMBAT-20, 플레이어 활). 대상을 고르지 않고 <paramref name="aim"/> 둘레
+        /// <paramref name="spread"/>도 안으로, 무기 화살 속도에 <paramref name="speedRatio"/>를 곱해 날린다.
+        /// 공격 간격은 다른 공격과 같고, 투사체 무기를 들었을 때만 쏜다.
+        /// </summary>
+        public bool TryShootAt(Vector3 aim, float speedRatio, float spread)
+        {
+            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f) return false;
+            CombatProfile shot = Profile;
+            if (shot.AttackKind != AttackKind.Projectile || shot.ProjectilePrefab == null) return false;
+            float attackSpeed = Stats.GetValue(StatType.AttackSpeed);
+            if (attackSpeed <= 0f) return false;
+            cooldown = 1f / attackSpeed;
+            AttackStarted?.Invoke();
+            Vector3 landing = AimSpreadRules.Apply(AimPoint, aim, spread, ShotRandom);
+            Vector3 launch = ArrowBallistics.LaunchVelocity(AimPoint, landing, shot.ProjectileSpeed * Mathf.Clamp01(speedRatio), shot.ProjectileGravity);
+            GameObject arrow = Instantiate(shot.ProjectilePrefab, AimPoint, Quaternion.LookRotation(launch));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(arrow, gameObject.scene);
+            arrow.GetComponent<CombatProjectile>().Launch(this, Stats.GetValue(StatType.Attack), launch);
+            return true;
+        }
+
         void ClearPointAttack()
         {
             pointAttack = false;

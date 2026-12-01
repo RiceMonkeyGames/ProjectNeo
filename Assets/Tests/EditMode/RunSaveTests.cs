@@ -216,6 +216,14 @@ namespace ProjectNeo.Tests
             RunState fromOld = RunState.Restore(old, content, options, out error);
             Assert.IsNotNull(fromOld, error);
             Assert.IsTrue(((RunHero)fromOld.Find(hired.Id)).SkillAuto, "필드가 없는 예전 저장은 자동 켜짐");
+            // 기본 활(COMBAT-20): 받은 기록이 없는 예전 저장은 한 번 받고, 다시 저장해 되살리면 받지 않는다.
+            ItemDefinition bow = Track(ItemDefinition.CreateEquipment("bow", EquipmentSlot.Bow, new Cost(0)));
+            Assert.IsTrue(fromOld.GrantStartingBow(bow));
+            fromOld.Player.Character.TryUnequip(fromOld.Player.Character.EquippedIn(EquipmentSlot.Bow), fromOld.Inventory);
+            fromOld.Inventory.Remove(fromOld.Inventory.Items.First(item => item.Definition == bow));
+            RunState again = RunState.Restore(fromOld.Capture(1, content), content, options, out error);
+            Assert.IsNotNull(again, error);
+            Assert.IsFalse(again.GrantStartingBow(bow));
         }
 
         [Test]

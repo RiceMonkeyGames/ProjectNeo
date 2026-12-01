@@ -977,6 +977,7 @@ namespace ProjectNeo.Flow
             EquipmentSlot.Armor => "갑옷",
             EquipmentSlot.Accessory => "장신구",
             EquipmentSlot.Helmet => "투구",
+            EquipmentSlot.Bow => "활",
             _ => slot.ToString(),
         };
 

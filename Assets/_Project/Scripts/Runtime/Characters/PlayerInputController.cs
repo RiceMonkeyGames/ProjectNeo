@@ -49,6 +49,8 @@ namespace ProjectNeo.Characters
         /// </summary>
         public static System.Collections.Generic.IReadOnlyList<PlayerInputController> Active => active;
         public CharacterActor Actor => actor;
+        /// <summary>공격 키를 다른 부품(활, COMBAT-20)이 맡고 있으면 true를 돌려준다. 비어 있으면 늘 근접 공격이다.</summary>
+        public System.Func<bool> AttackHandled { get; set; }
         /// <summary>사다리·대포·건설·낙하 등으로 이동이 멈춘 상태(COMBAT-06: 이때는 스킬도 쓰지 않는다).</summary>
         public bool IsMovementSuspended => movementSuspended;
 
@@ -153,7 +155,7 @@ namespace ProjectNeo.Characters
             SetLocomotion(captured && crouch.IsPressed(), captured && sprint.IsPressed());
             if (captured && jump.WasPressedThisFrame()) TryJump();
             Move(captured ? move.ReadValue<Vector2>() : Vector2.zero, view.Yaw, Time.deltaTime);
-            if (captured && attack.WasPressedThisFrame()) actor.TryAttack();
+            if (captured && attack.WasPressedThisFrame() && (AttackHandled == null || !AttackHandled())) actor.TryAttack();
         }
 
         // 입력과 실제 이동을 나눠 PlayMode에서 같은 이동 경로를 검증한다.

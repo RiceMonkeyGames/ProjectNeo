@@ -45,6 +45,8 @@ namespace ProjectNeo.Run
         /// 읽히고, 그러면 되살리기 전에 지은 것에 맞춰 방어 시설 레벨(성벽 등급)을 다시 정한다.
         /// </summary>
         public int castleTierVersion;
+        /// <summary>기본 활을 이미 받았는지(COMBAT-20). 예전 저장은 false라 되살릴 때 받는다.</summary>
+        public bool startingBowGranted;
     }
 
     /// <summary>런 점수에 쓰는 누적 수(META-04). 예전 저장에는 없어서 0으로 읽힌다.</summary>

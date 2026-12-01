@@ -87,6 +87,9 @@ namespace ProjectNeo.Characters
         void LateUpdate()
         {
             if (!firstPerson || copy == null) return;
+            // 활을 겨눌 때처럼 모델 전체가 돌면 복사본도 같이 돈다. 아니면 팔과 손에 든 무기가 어긋난다(COMBAT-20).
+            copy.transform.localPosition = transform.localPosition;
+            copy.transform.localRotation = transform.localRotation;
             foreach ((Transform source, Transform target) in bones)
             {
                 if (source == null || target == null) continue;

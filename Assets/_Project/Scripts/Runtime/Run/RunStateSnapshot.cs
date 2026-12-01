@@ -104,6 +104,7 @@ namespace ProjectNeo.Run
 
             // 성벽 등급(SIEGE-28): 등급 버전을 적고, 망루는 맨 아래 층만 값을 지닌다(등급 높이의 위층은 공짜로 자란다).
             snapshot.castleTierVersion = CastleTierRules.SaveVersion;
+            snapshot.startingBowGranted = startingBowGranted;
             bool tiered = CastleTierRules.IsTiered(Facility(FacilityType.Defense)?.Definition);
             foreach (CastlePieceState piece in Castle.Pieces)
                 snapshot.castle.pieces.Add(new CastlePieceRecord
@@ -251,6 +252,7 @@ namespace ProjectNeo.Run
             if (!TryValidate(snapshot, content, options.SquadConfig, out error)) return null;
 
             var state = new RunState(options.SquadConfig, snapshot.seed);
+            state.startingBowGranted = snapshot.startingBowGranted;
             state.SetupEquipmentUpgrades(options.EquipmentUpgrades);
             state.SetupPrepTime(options.PrepTime);
             state.RestorePrepClock(snapshot.prepTime);
@@ -273,6 +275,7 @@ namespace ProjectNeo.Run
                     error = "character does not match hero: " + record.id;
                     return null;
                 }
+                character.HasBowSlot = record.isPlayer;
                 state.Equip(character, record, content, options);
                 var hero = new RunHero(record.unitId, character, record.isPlayer) { SkillAuto = !record.skillManual };
                 state.units.Add(hero.Id, hero);

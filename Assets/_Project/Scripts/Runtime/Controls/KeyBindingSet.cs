@@ -80,6 +80,7 @@ namespace ProjectNeo.Controls
                 custom[id] = entry.path;
             }
             AvoidOldCustomKeys(KeyActionId.ToggleView);
+            AvoidOldCustomKeys(KeyActionId.SwapWeapon);
             if (IsConsistent()) return true;
             custom.Clear();
             return false;

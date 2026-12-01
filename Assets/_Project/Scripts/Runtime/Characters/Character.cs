@@ -31,6 +31,35 @@ namespace ProjectNeo.Characters
         /// </summary>
         public bool CanEquip => Definition.EquipmentSlots > 0;
 
+        /// <summary>활 칸이 있는지(COMBAT-20). 플레이어만 켠다.</summary>
+        public bool HasBowSlot { get; set; }
+
+        /// <summary>이 캐릭터가 갖는 장비 칸. 장비를 못 끼면 비어 있다.</summary>
+        public IReadOnlyList<EquipmentSlot> Slots =>
+            !CanEquip ? Array.Empty<EquipmentSlot>() : HasBowSlot ? EquipmentSlots.PlayerAll : EquipmentSlots.All;
+
+        /// <summary>활을 손에 들었는지(COMBAT-20). 무기와 활의 능력치는 손에 든 쪽만 붙는다.</summary>
+        public bool BowInHand { get; private set; }
+
+        /// <summary>활과 근접 무기를 바꿔 든다. 활이 없으면 활을 들 수 없다. 바뀌었으면 true.</summary>
+        public bool SetBowInHand(bool value)
+        {
+            if (value == BowInHand || (value && EquippedIn(EquipmentSlot.Bow) == null)) return false;
+            BowInHand = value;
+            foreach (EquipmentSlot slot in new[] { EquipmentSlot.Weapon, EquipmentSlot.Bow })
+            {
+                ItemInstance item = EquippedIn(slot);
+                if (item == null) continue;
+                Stats.RemoveModifiersFrom(item);
+                if (IsInHand(slot)) Stats.AddModifiers(item.EquipModifiers, item);
+            }
+            return true;
+        }
+
+        /// <summary>그 칸의 능력치가 지금 붙는지. 무기와 활은 손에 든 쪽만, 나머지 칸은 늘 붙는다.</summary>
+        public bool IsInHand(EquipmentSlot slot) =>
+            slot == EquipmentSlot.Bow ? BowInHand : slot != EquipmentSlot.Weapon || !BowInHand;
+
         /// <summary>그 칸에 낀 장비. 비어 있으면 null.</summary>
         public ItemInstance EquippedIn(EquipmentSlot slot)
         {
@@ -49,6 +78,7 @@ namespace ProjectNeo.Characters
             replaced = null;
             if (inventory == null) throw new ArgumentNullException(nameof(inventory));
             if (item == null || item.Definition.Kind != ItemKind.Equipment || !CanEquip) return false;
+            if (item.Definition.Slot == EquipmentSlot.Bow && !HasBowSlot) return false;
             int place = inventory.IndexOf(item);
             if (!inventory.Remove(item)) return false;
             replaced = EquippedIn(item.Definition.Slot);
@@ -59,7 +89,7 @@ namespace ProjectNeo.Characters
                 inventory.Insert(place, replaced);
             }
             equipment.Add(item);
-            Stats.AddModifiers(item.EquipModifiers, item);
+            if (IsInHand(item.Definition.Slot)) Stats.AddModifiers(item.EquipModifiers, item);
             return true;
         }
 
@@ -69,7 +99,9 @@ namespace ProjectNeo.Characters
         public bool TryUnequip(ItemInstance item, Inventory inventory)
         {
             if (inventory == null) throw new ArgumentNullException(nameof(inventory));
-            if (!equipment.Remove(item)) return false;
+            if (!equipment.Contains(item)) return false;
+            if (item.Definition.Slot == EquipmentSlot.Bow) SetBowInHand(false);
+            equipment.Remove(item);
             Stats.RemoveModifiersFrom(item);
             inventory.Add(item);
             return true;

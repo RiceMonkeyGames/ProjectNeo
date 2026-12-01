@@ -176,7 +176,8 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(gold, State.Wallet.Gold);
             CollectionAssert.AreEqual(sizes, SquadSizes(), "전투 직전의 편성으로 돌아온다(전투 중 사망은 없던 일이 된다).");
             AssertSceneMatchesRun();
-            Assert.AreEqual(1, State.Player.Character.Equipment.Count);
+            Assert.AreEqual(2, State.Player.Character.Equipment.Count, "기본 활(COMBAT-20)과 끼운 장비. 활은 이어 할 때 다시 받지 않는다.");
+            Assert.AreEqual(0, State.Inventory.Items.Count(item => item.Definition.Slot == EquipmentSlot.Bow), "보관함에 활이 복제되지 않는다.");
             Assert.AreSame(player.Character, State.Player.Character, "씬 플레이어와 런 영웅이 같은 캐릭터를 쓴다.");
             Assert.AreEqual(attack, player.Stats.GetValue(StatType.Attack), 0.0001f);
             Assert.AreEqual(1, State.Facility(FacilityType.Shop).Level);

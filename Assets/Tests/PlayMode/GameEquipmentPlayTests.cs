@@ -32,6 +32,10 @@ namespace ProjectNeo.Tests
             equipment = Object.FindAnyObjectByType<GameEquipment>();
             view = Object.FindAnyObjectByType<GamePhaseView>();
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
+            // 기본 활(COMBAT-20)은 GamePlayerBowPlayTests가 본다. 여기서는 빈 장비에서 시작한다.
+            Inventory stash = GameSession.Flow.Run.State.Inventory;
+            ItemInstance bow = player.Character.EquippedIn(EquipmentSlot.Bow);
+            if (bow != null && player.Character.TryUnequip(bow, stash)) stash.Remove(bow);
         }
 
         [UnityTearDown]
@@ -76,9 +80,9 @@ namespace ProjectNeo.Tests
                 Assert.IsFalse(Object.FindAnyObjectByType<PlayerInputController>().enabled);
                 Assert.IsTrue(equipment.PaperDoll, "UI-07 B안 화면이 연결돼 있다.");
                 CollectionAssert.AreEqual(new[] { sword.DisplayName }, equipment.StorageSlotNames, "보관함 격자에 장비 1개");
-                Assert.AreEqual(5, equipment.WornSlotCount, "UI-07: 투구·방어구·장신구·보조무기·무기 칸(빈 칸 포함)");
+                Assert.AreEqual(6, equipment.WornSlotCount, "UI-07: 투구·방어구·장신구·보조무기·무기 칸과 플레이어 활 칸(COMBAT-20, 빈 칸 포함)");
                 CollectionAssert.IsEmpty(equipment.WornSlotNames);
-                StringAssert.Contains("장비 칸 0 / 5", equipment.StatusText);
+                StringAssert.Contains("장비 칸 0 / 6", equipment.StatusText);
 
                 // UI-07: 보관함 장비를 미리 보면 왼쪽 스탯에 오를 공격력이 나오고, 상세 칸에 이름이 나온다.
                 equipment.PreviewItem(false, 0);
@@ -99,7 +103,7 @@ namespace ProjectNeo.Tests
                 StringAssert.Contains($"<color=#E57A6A>{attack:0.##}</color>", equipment.StatsText, "착용 장비를 미리 보면 벗은 뒤의 값이 빨갛게 나온다.");
                 Assert.AreEqual(1, player.Character.Equipment.Count);
                 Assert.AreEqual(0, state.Inventory.CountOf(sword));
-                StringAssert.Contains("장비 칸 1 / 5", equipment.StatusText);
+                StringAssert.Contains("장비 칸 1 / 6", equipment.StatusText);
                 StringAssert.Contains("장착", equipment.BodyText);
 
                 Assert.IsTrue(equipment.TryUnequip(0));

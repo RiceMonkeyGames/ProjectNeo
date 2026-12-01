@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14908c00a070324083d591abd96c539, type: 3}
+  m_Name: PlayerBow
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Combat.PlayerBowSettings
+  startingBow: {fileID: 11400000, guid: bc1ffe89e63791f449440d791386e57a, type: 2}
+  maxArrows: 30
+  fullDrawSeconds: 1
+  minimumDrawSeconds: 0.15
+  looseSpeedRatio: 0.5
+  looseSpread: 5
+  fullSpread: 0.4
+  aimDistance: 100
+  supplyPosition: {x: 24.499994, y: -17.37654, z: 96.000015}
+  supplyRadius: 2
+  supplyHoldSeconds: 2
+  supplyVisual: {fileID: 4332486286774673723, guid: 7b11a17642df1aa43b1cf59bfa2ad764, type: 3}
+  bowController: {fileID: 9100000, guid: 5ddd5e16535de994f8a45d79bdb3caad, type: 2}
+  bowAnimation: {fileID: 11400000, guid: 06e46626012706f49af50e062edcd84f, type: 2}
+  bowModel: {fileID: 5469332474639663642, guid: 7a90f046fe97d9f41bb8d10da32924ca, type: 3}
+  bowModelEuler: {x: 0, y: 270, z: 270}
