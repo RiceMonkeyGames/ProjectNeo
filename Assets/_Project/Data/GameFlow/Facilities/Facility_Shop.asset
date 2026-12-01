@@ -39,6 +39,11 @@ MonoBehaviour:
     heroPool: []
     recipes: []
     battlementStyle: 0
+    castleTier:
+      wallStoreyCap: 0
+      towerStoreys: 0
+      bastionsUnlocked: 0
+      wallHealthPercent: 0
   - upgradeCost:
       gold: 60
       materials: []
@@ -71,9 +76,16 @@ MonoBehaviour:
       weight: 0.5
     - item: {fileID: 11400000, guid: 5edde29677c9e19449caa3cc625a6470, type: 2}
       weight: 0.5
+    - item: {fileID: 11400000, guid: 5022b16bc034ad1488053d6273619b00, type: 2}
+      weight: 1
     heroPool: []
     recipes: []
     battlementStyle: 0
+    castleTier:
+      wallStoreyCap: 0
+      towerStoreys: 0
+      bastionsUnlocked: 0
+      wallHealthPercent: 0
   - upgradeCost:
       gold: 120
       materials: []
@@ -106,7 +118,14 @@ MonoBehaviour:
       weight: 1
     - item: {fileID: 11400000, guid: 5edde29677c9e19449caa3cc625a6470, type: 2}
       weight: 1
+    - item: {fileID: 11400000, guid: 5022b16bc034ad1488053d6273619b00, type: 2}
+      weight: 1
     heroPool: []
     recipes: []
     battlementStyle: 0
+    castleTier:
+      wallStoreyCap: 0
+      towerStoreys: 0
+      bastionsUnlocked: 0
+      wallHealthPercent: 0
   displayName: "\uC0C1\uC810"

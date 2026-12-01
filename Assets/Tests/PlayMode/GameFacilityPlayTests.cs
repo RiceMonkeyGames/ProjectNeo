@@ -322,7 +322,7 @@ namespace ProjectNeo.Tests
             Assert.That(state.Player.Character.Stats.GetValue(modifier.stat),
                 Is.EqualTo(before + modifier.value * 1.1f).Within(0.001f));
             Assert.IsFalse(state.TryUpgradeEquipment(item), "착용 중에는 강화 대상에서 제외한다.");
-            Assert.IsTrue(equipment.TryUnequip(0));
+            Assert.IsTrue(equipment.TryUnequip(1), "착용 0번은 기본 활(COMBAT-20)이다.");
             Assert.That(state.Player.Character.Stats.GetValue(modifier.stat), Is.EqualTo(before).Within(0.001f));
             equipment.Close();
             yield return null;

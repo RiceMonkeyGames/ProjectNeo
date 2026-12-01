@@ -510,6 +510,7 @@ namespace ProjectNeo.Run
             var hero = new RunHero(nextUnitId++, character, isPlayer);
             units.Add(hero.Id, hero);
             heroes.Add(hero);
+            character.HasBowSlot = isPlayer;
             if (isPlayer) Player = hero;
             // 새로 들어온 영웅은 고용 등급에서 시작한다(PREP-10, Q-73).
             InitGrade(hero, StartingGrade(character.Definition), 0);

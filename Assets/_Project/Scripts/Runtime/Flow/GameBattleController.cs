@@ -223,6 +223,15 @@ namespace ProjectNeo.Flow
             // 전투 상황판(UI-13 전투 HUD A안): 준비 사이드바 자리의 웨이브 머리 판과 아군·성문 칩. 실행 중에 붙인다.
             StatusHud = gameObject.AddComponent<ProjectNeo.UI.BattleStatusHud>();
             StatusHud.Configure(this, squadCards != null ? squadCards.Style : null);
+            // 플레이어 활(COMBAT-20). Game.unity를 고치지 않고 실행 중에 붙인다. 수치는 새 런 설정(RunStart)에 있다.
+            PlayerBowSettings bowSettings = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PlayerBow : null;
+            if (player != null && bowSettings != null)
+            {
+                Bow = gameObject.AddComponent<PlayerBow>();
+                Bow.Configure(flow, bowSettings, player, SkillCamera);
+                ArrowHud = gameObject.AddComponent<ProjectNeo.UI.PlayerArrowHud>();
+                ArrowHud.Configure(Bow);
+            }
             // 액티브 스킬 입력·HUD(COMBAT-06). Game.unity를 고치지 않고 실행 중에 붙인다.
             if (player != null)
             {
@@ -235,6 +244,10 @@ namespace ProjectNeo.Flow
                 SkillHud.Configure(Skills);
             }
         }
+        /// <summary>플레이어 활(COMBAT-20). 활 수치가 없으면 null.</summary>
+        public PlayerBow Bow { get; private set; }
+        /// <summary>화살 수 HUD(COMBAT-20).</summary>
+        public ProjectNeo.UI.PlayerArrowHud ArrowHud { get; private set; }
         /// <summary>액티브 스킬 입력과 칸 구성(COMBAT-06). 플레이어가 없으면 null.</summary>
         public GameSkills Skills { get; private set; }
         /// <summary>플레이어 스킬 칸 HUD(COMBAT-06).</summary>
@@ -283,6 +296,9 @@ namespace ProjectNeo.Flow
                 // 열린 해금 트랙의 시작 보너스도 첫 저장 전에 준다. 되살린 런에는 다시 주지 않는다(META-07).
                 var facilities = GetComponent<GameFacilities>();
                 if (facilities != null && RunLink.State != null) facilities.OnRunReady(RunLink.WasRestored);
+                // 기본 활(COMBAT-20). 되살린 예전 저장도 처음 한 번 받고, 이미 받았으면 다시 주지 않는다.
+                if (RunLink.State != null && facilities != null && facilities.StartConfig != null && facilities.StartConfig.PlayerBow != null)
+                    RunLink.State.GrantStartingBow(facilities.StartConfig.PlayerBow.StartingBow);
                 // 퍽 특수 효과(전투 시작·부대원 사망)는 이 런의 퍽을 쓴다(META-02).
                 var squadMorale = GetComponent<ProjectNeo.Morale.GameSquadMorale>();
                 if (squadMorale != null && RunLink.State != null) squadMorale.UsePerks(RunLink.State.Perks);

@@ -12,6 +12,7 @@ namespace ProjectNeo.Controls
         Sprint = 6,
         Attack = 7,
         ToggleView = 8,
+        SwapWeapon = 9,
         Interact = 20,
         Equipment = 21,
         Organization = 22,

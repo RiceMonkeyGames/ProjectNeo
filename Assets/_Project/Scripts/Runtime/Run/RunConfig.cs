@@ -33,6 +33,10 @@ namespace ProjectNeo.Run
         [Tooltip("영웅 등급·승급 수치(PREP-10). 비우면 승급을 쓰지 않는다.")]
         [SerializeField] HeroPromotionSettings heroPromotion;
 
+        [Tooltip("플레이어 활 수치(COMBAT-20). 비어 있으면 기본 활을 주지 않고 활 조작도 쓰지 않는다.")]
+        [SerializeField] ProjectNeo.Combat.PlayerBowSettings playerBow;
+
+        public ProjectNeo.Combat.PlayerBowSettings PlayerBow => playerBow;
         public SquadConfig SquadConfig => squadConfig;
         public UnlockCatalog UnlockCatalog => unlockCatalog;
         public AscensionTable Ascension => ascension;
@@ -73,6 +77,13 @@ namespace ProjectNeo.Run
         public RunConfig WithEconomy(EconomyConfig config)
         {
             economy = config;
+            return this;
+        }
+
+        /// <summary>플레이어 활 수치를 정한다(테스트용). 같은 설정을 돌려준다.</summary>
+        public RunConfig WithPlayerBow(ProjectNeo.Combat.PlayerBowSettings settings)
+        {
+            playerBow = settings;
             return this;
         }
 

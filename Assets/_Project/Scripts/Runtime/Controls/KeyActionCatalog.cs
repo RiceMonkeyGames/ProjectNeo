@@ -54,6 +54,7 @@ namespace ProjectNeo.Controls
             Add(KeyActionId.BuildViewReset, "시점 초기화", KeyTab.Construction, TopDown, "<Keyboard>/home");
 
             Add(KeyActionId.Attack, "공격", KeyTab.Battle, Walk, "<Mouse>/leftButton", "<Keyboard>/enter");
+            Add(KeyActionId.SwapWeapon, "무기 교체", KeyTab.Battle, KeyContext.Battle, "<Keyboard>/r");
             Add(KeyActionId.FireCannon, "대포 발사", KeyTab.Battle, KeyContext.Cannon, "<Mouse>/leftButton");
             Add(KeyActionId.Skill1, "스킬 1", KeyTab.Battle, KeyContext.Battle, "<Keyboard>/z");
             Add(KeyActionId.Skill2, "스킬 2", KeyTab.Battle, KeyContext.Battle, "<Keyboard>/x");

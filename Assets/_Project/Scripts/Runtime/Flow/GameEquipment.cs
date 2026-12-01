@@ -280,7 +280,8 @@ namespace ProjectNeo.Flow
             ItemInstance item = gear[index];
             ItemInstance replaced = SelectedHero.Character.EquippedIn(item.Definition.Slot);
             bool equipped = battle.RunLink.TryEquip(SelectedHero, item);
-            Message = !equipped ? "이 영웅은 장비를 낄 수 없습니다."
+            Message = !equipped && item.Definition.Slot == EquipmentSlot.Bow && SelectedHero.Character.CanEquip ? "활은 플레이어만 낄 수 있습니다."
+                : !equipped ? "이 영웅은 장비를 낄 수 없습니다."
                 : replaced != null ? $"{item.Definition.DisplayName} 장착 ({replaced.Definition.DisplayName} 해제)"
                 : $"{item.Definition.DisplayName} 장착";
             Rebuild();
@@ -309,7 +310,7 @@ namespace ProjectNeo.Flow
         }
 
         static string SlotCountText(Characters.Character character) =>
-            $"장비 칸 {character.Equipment.Count} / {(character.CanEquip ? EquipmentSlots.Count : 0)}";
+            $"장비 칸 {character.Equipment.Count} / {character.Slots.Count}";
 
         Sprite Placeholder(EquipmentSlot kind)
         {
@@ -486,7 +487,7 @@ namespace ProjectNeo.Flow
             wornViews.Clear();
             // 무기·보조무기·방어구·장신구 칸(UI-07). 빈 칸에는 그 종류 그림을 흐리게 띄운다.
             if (character.CanEquip)
-                foreach (EquipmentSlot kind in EquipmentSlots.All)
+                foreach (EquipmentSlot kind in character.Slots)
                 {
                     EquipmentSlotView slot = AddWornSlot(kind);
                     ItemInstance item = character.EquippedIn(kind);
@@ -558,7 +559,8 @@ namespace ProjectNeo.Flow
                     text.Append(StatName(stat)).Append(" <pos=58%>");
                     // 미리 보기는 바뀐 뒤의 최종 값을 그 자리에 색으로 보인다(사용자 2026-11-23: "+12.35"처럼 차이를 덧붙이면
                     // 상자 밖으로 삐져나간다). 오르면 초록, 내리면 빨강.
-                    float after = item == null ? now
+                    // 손에 들지 않은 활·무기의 능력치는 지금 붙지 않으므로 미리 보기에도 넣지 않는다(COMBAT-20).
+                    float after = item == null || !hero.Character.IsInHand(item.Definition.Slot) ? now
                         : hoveredWorn ? sheet.GetValueWith(stat, null, item) : sheet.GetValueWith(stat, item.EquipModifiers, occupant);
                     float delta = after - now;
                     if (Mathf.Abs(delta) > 0.001f) text.Append($"<color={(delta > 0f ? Up : Down)}>{after:0.##}</color>");

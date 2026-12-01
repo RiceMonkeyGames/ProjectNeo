@@ -137,6 +137,80 @@ namespace ProjectNeo.Combat
             }
         }
 
+        RuntimeAnimatorController meleeController;
+        CharacterAnimationProfile meleeProfile;
+        Transform meleeWeapon;
+        GameObject bowInstance;
+        IAnimationCueSource meleeCues;
+
+        /// <summary>겨누는 유닛 대신 쓰는 조준 지점(COMBAT-20 플레이어). 없으면 null.</summary>
+        public Vector3? AimPointOverride { get; set; }
+        /// <summary>근접 모델이 활을 들고 있는지(COMBAT-20).</summary>
+        public bool HoldsBow => meleeProfile != null;
+
+        /// <summary>근접 모델이 활을 든다(COMBAT-20): 동작 묶음을 활로 바꾸고 활을 왼손에 쥐며 근접 무기는 허리에 찬다(칼집이 없으면 숨긴다).</summary>
+        public void HoldBow(RuntimeAnimatorController controller, CharacterAnimationProfile bowProfile, GameObject bowModel,
+            Vector3 bowEuler, IAnimationCueSource source)
+        {
+            if (dead || HoldsBow || profile == null || controller == null || bowProfile == null) return;
+            meleeController = animator.runtimeAnimatorController;
+            meleeProfile = profile;
+            meleeWeapon = weapon;
+            meleeCues = cues;
+            if (weapon != null)
+            {
+                if (sheathRule != null) MoveWeapon(toHand: false);
+                else weapon.gameObject.SetActive(false);
+            }
+            if (bowModel != null && bowHand != null)
+            {
+                bowInstance = Instantiate(bowModel, bowHand);
+                bowInstance.transform.localPosition = Vector3.zero;
+                bowInstance.transform.localRotation = Quaternion.Euler(bowEuler);
+                // 손 뼈가 축소돼 있으므로(0.01) 실제 크기로 되돌린다.
+                Vector3 hand = bowHand.lossyScale;
+                bowInstance.transform.localScale = new Vector3(1f / hand.x, 1f / hand.y, 1f / hand.z);
+                foreach (Collider body in bowInstance.GetComponentsInChildren<Collider>(true)) Destroy(body);
+                weapon = bowInstance.transform;
+            }
+            cues = source;
+            bow = new BowDrawCycle(bowProfile.BowLoadSeconds, bowProfile.BowReleaseSeconds);
+            UseMotion(controller, bowProfile);
+        }
+
+        /// <summary>활을 내려놓고 근접 무기로 돌아온다(COMBAT-20).</summary>
+        public void HoldMelee()
+        {
+            if (dead || !HoldsBow) return;
+            if (bowInstance != null) Destroy(bowInstance);
+            bowInstance = null;
+            weapon = meleeWeapon;
+            if (weapon != null) weapon.gameObject.SetActive(true);
+            if (sheathRule != null) sheathRule = new WeaponSheathRule(meleeProfile.SheatheDelay);
+            cues = meleeCues;
+            bow = null;
+            AimPointOverride = null;
+            modelYaw = 0f;
+            animator.transform.localRotation = Quaternion.identity;
+            CharacterAnimationProfile restored = meleeProfile;
+            meleeProfile = null;
+            UseMotion(meleeController, restored);
+        }
+
+        void UseMotion(RuntimeAnimatorController controller, CharacterAnimationProfile motion)
+        {
+            profile = motion;
+            animator.runtimeAnimatorController = controller;
+            baseState = 0;
+            bowLegsWeight = 0f;
+            bowTarget = null;
+            aimOffset = float.NaN;
+            sampleAimNextFrame = false;
+            weaponSwapAt = actionEndsAt = float.NegativeInfinity;
+            weaponSwapAt = float.PositiveInfinity;
+            lastAttack = -1;
+        }
+
         bool UsesBow => actor.Profile != null && actor.Profile.AttackKind == AttackKind.Projectile;
 
         void OnEnable()
@@ -190,7 +264,7 @@ namespace ProjectNeo.Combat
                 animator.SetFloat(ActionSpeed, bow.PhaseSpeed);
                 if (stepDetail) UpdateBowStance(target, velocity.magnitude, deltaTime * stride);
             }
-            if (sheathRule != null && (stepDetail || Time.time >= weaponSwapAt))
+            if (sheathRule != null && !HoldsBow && (stepDetail || Time.time >= weaponSwapAt))
                 UpdateSheath(target, engaged, stepDetail ? deltaTime * stride : 0f);
             if (actionEndsAt > float.NegativeInfinity && Time.time >= actionEndsAt)
             {
@@ -283,7 +357,9 @@ namespace ProjectNeo.Combat
                 aimOffset = float.IsNaN(aimOffset) ? measured : Mathf.LerpAngle(aimOffset, measured, 0.5f);
             }
             float goal = 0f;
-            if (bowTarget != null && bowTarget.isActiveAndEnabled && !float.IsNaN(aimOffset))
+            if (AimPointOverride.HasValue && bow.Phase != BowDrawPhase.Lowered && !float.IsNaN(aimOffset))
+                goal = CharacterAnimationRules.BowModelYaw(actor.transform.forward, AimPointOverride.Value - actor.transform.position, aimOffset);
+            else if (bowTarget != null && bowTarget.isActiveAndEnabled && !float.IsNaN(aimOffset))
                 goal = CharacterAnimationRules.BowModelYaw(actor.transform.forward, bowTarget.transform.position - actor.transform.position, aimOffset);
             modelYaw = Mathf.MoveTowardsAngle(modelYaw, goal, ModelTurnSpeed * Time.deltaTime);
             animator.transform.localRotation = Quaternion.Euler(0f, modelYaw, 0f);
@@ -294,10 +370,10 @@ namespace ProjectNeo.Combat
         void UpdateAim(CharacterActor target, float deltaTime)
         {
             float pitch = 0f;
-            if (bow != null && target != null)
+            if (bow != null && (target != null || AimPointOverride.HasValue))
             {
                 CombatProfile combat = actor.Profile;
-                Vector3 launch = ArrowBallistics.LaunchVelocity(actor.AimPoint, target.AimPoint,
+                Vector3 launch = ArrowBallistics.LaunchVelocity(actor.AimPoint, AimPointOverride ?? target.AimPoint,
                     combat.ProjectileSpeed, combat.ProjectileGravity);
                 pitch = CharacterAnimationRules.BowPitchBlend(CharacterAnimationRules.PitchDegrees(launch),
                     profile.BowPitchDown, profile.BowPitchMiddle, profile.BowPitchUp);

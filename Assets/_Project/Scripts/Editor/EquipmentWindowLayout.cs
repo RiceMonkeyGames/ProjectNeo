@@ -39,7 +39,8 @@ namespace ProjectNeo.Editor
         // The equipment slots are exactly storage cells (user 2026-11-23): the paper doll is three storage columns wide
         // and stands on the left three columns, the stats box on the right three, with the storage gap between them.
         const float Gap = CellGap, Square = 3f * Cell + 2f * CellGap, BoxPad = 12f;
-        const float DollGap = CellGap, DollCell = Cell;
+        // COMBAT-20 (user pick A, 2026-12-01): a fourth row holds the bow under the weapon, so the doll cells shrink to fit the square.
+        const float DollGap = CellGap, DollCell = (Square - 3f * DollGap) / 4f;
         const float StorageTop = BoxTop + Square + 10f, GridTop = StorageTop + HeaderHeight;
         const float GridHeight = Rows * Cell + (Rows - 1) * CellGap, CloseHeight = 36f, CloseWidth = 160f, CloseBottom = Pad;
         const float PanelWidth = 800f, PanelHeight = 560f, ColumnGap = 24f;
@@ -157,8 +158,8 @@ namespace ProjectNeo.Editor
 
             var worn = FW.Node(dollBox, "WornSlots");
             FW.Stretch(worn, Vector2.zero, Vector2.zero);
-            // Cell (column, row) of each slot kind, in EquipmentSlot value order: weapon, offhand, armor, accessory, helmet.
-            var cells = new[] { new Vector2Int(0, 2), new Vector2Int(1, 2), new Vector2Int(2, 1), new Vector2Int(2, 2), new Vector2Int(2, 0) };
+            // Cell (column, row) of each slot kind, in EquipmentSlot value order: weapon, offhand, armor, accessory, helmet, bow.
+            var cells = new[] { new Vector2Int(0, 2), new Vector2Int(1, 2), new Vector2Int(2, 1), new Vector2Int(2, 2), new Vector2Int(2, 0), new Vector2Int(0, 3) };
             var anchors = new RectTransform[cells.Length];
             for (int i = 0; i < cells.Length; i++)
                 anchors[i] = DollCellNode(worn, "Slot_" + (EquipmentSlot)i, cells[i]);
@@ -442,6 +443,7 @@ namespace ProjectNeo.Editor
             FW.Sprite("ICON_FantasyWarrior_Inventory_Armor01_Clean"),
             FW.Sprite("ICON_FantasyWarrior_Inventory_Rings01_Clean"),
             FW.Sprite("ICON_FantasyWarrior_Inventory_Helmets01_Clean"),
+            FW.Sprite("ICON_FantasyWarrior_Inventory_Arrows01_Clean"),
         };
 
         // Prototype gear slots (user 2026-11-23: weapon, offhand, armor, accessory; the wooden shield is an offhand).
