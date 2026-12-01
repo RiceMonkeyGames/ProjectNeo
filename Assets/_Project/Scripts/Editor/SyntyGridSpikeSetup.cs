@@ -80,6 +80,8 @@ namespace ProjectNeo.Editor
             (CastleKitPiece.TowerCap, "SM_Bld_Castle_Battlements_Pillar_01", Body.Exact),
             // 3층 성벽 계단 방(SIEGE-27): 반 층 계단 외형만. 밑으로 걸어 지나가도록 충돌은 킷의 경사 판(RoomCollider)이 맡는다.
             (CastleKitPiece.RoomStairs, "SM_Bld_Stairs_Wood_Straight_01", Body.None),
+            (CastleKitPiece.AccessStairsShallow, "SM_Bld_Stairs_Wood_Straight_02", Body.None),
+            (CastleKitPiece.AccessStairsShallowWide, "SM_Bld_Stairs_Wood_Wide_02", Body.None),
             // 둘째 계단 기둥을 바닥까지 잇는 나무 기둥(2.5m, 외형 전용).
             (CastleKitPiece.RoomPost, "House/SM_Bld_House_WoodBeam_01", Body.None),
             // 계단 방 문으로만 들어오는 모서리의 꺾임 계단: 외형만, 옆으로 올라타도록 충돌은 경사 판이 맡는다.

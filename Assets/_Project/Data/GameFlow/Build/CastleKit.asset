@@ -52,6 +52,8 @@ MonoBehaviour:
   - {fileID: 2316746082327443574, guid: e9b0dc04d82e8fb41b8746116d71bcfd, type: 3}
   - {fileID: 3206578183033346989, guid: 88986ad3a54c6ae43a41bc6bf764d7af, type: 3}
   - {fileID: 903116113476448967, guid: 2f7e62b3c58b6154e9ba4c2da88aaae2, type: 3}
+  - {fileID: 4054690826251763766, guid: 677e5c822af803a42a5cd2afcc3c8f45, type: 3}
+  - {fileID: 8758107401035258023, guid: 520dd1ebc1bf9714690763659b513479, type: 3}
   moduleSize: 5
   accentSpacingCells: 2
   stairWidth: 2.16
@@ -72,6 +74,8 @@ MonoBehaviour:
   roomFlightWidth: 1.46
   stairPostNear: {x: 0.05, y: 0.06}
   stairPostFar: {x: 0.07, y: -1.97}
+  wideStairPostFar: {x: 0.07, y: -4.97}
+  shortStairSlopeFraction: 0.5
   roomPostHeight: 2.5
   roomPostThickness: 0.95
   stumpHeight: 1.6

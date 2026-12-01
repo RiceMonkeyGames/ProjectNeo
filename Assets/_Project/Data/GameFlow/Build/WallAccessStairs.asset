@@ -15,10 +15,16 @@ MonoBehaviour:
   columns: 050000000d000000150000001e00000026000000i
   wallRow: 0
   inwardFace: 2
-  maxRisePerTurn: 7.5
+  minFlightScale: 0.85
+  landingModules: 1
+  depthModules: 2
+  approachModules: 2
   minRise: 1
-  edgeInset: 0.1
-  landingDepth: 1.5
   railHeight: 1.05
+  railPostCap: 0.08
+  railSpan: 2.4
+  railColliderThickness: 0.08
+  railBarScale: 0.4
+  sharedPostDistance: 0.3
   groundProbeHeight: 20
   groundProbeDepth: 60
