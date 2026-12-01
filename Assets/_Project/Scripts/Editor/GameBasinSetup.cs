@@ -159,6 +159,8 @@ namespace ProjectNeo.Editor
             }
             log.Add("nav-excluded unreadable colliders x" + ExcludeUnreadableNavSources(geometry));
             log.Add(BuildApproachBridge(world.transform, geometry));
+            // 다리가 원래 땅 높이를 잰 다음에 건설 줄의 보이는 풀을 판에 맞춰 누른다(BUG-north-plain-ground).
+            log.Add(GameApproachGroundFlattener.Apply(world.transform, geometry));
             log.Add(SealBasinEast(world.transform, geometry));
             // 데모 씬의 해는 끈다(Game의 Sun 하나만 둔다).
             foreach (Light light in geometry.GetComponentsInChildren<Light>(true))
@@ -311,7 +313,8 @@ namespace ProjectNeo.Editor
         /// BUG-approach-navmesh-gap: 숨은 평평한 건설 판(Ground)은 건설 줄(12칸)까지만 깔리고, 그 북쪽 들판 조각(ApproachGround)은
         /// 가까운 것일수록 충돌체가 꺼져 있어 적 출현 들판과 건설 줄 사이에 충돌면이 없다(길찾기 메시가 둘로 갈린다).
         /// 건설 줄 북쪽 끝에서 <see cref="BridgeLength"/>m 북쪽까지, 보이는 들판 높이를 따라가는 숨은 충돌 전용 메시를 깐다.
-        /// 건설 줄 끝에서는 건설 판 높이에서 시작해 <see cref="BridgeBlend"/>m 동안 보이는 땅 높이로 부드럽게 이어진다.
+        /// 건설 줄 끝에서는 건설 판 높이에서 시작해 보이는 땅 높이로 부드럽게 이어진다(<see cref="GameApproachGroundFlattener.KeepWeight"/>,
+        /// 눌린 풀과 같은 무게).
         /// 건설 줄과 들판 조각의 충돌체 설정은 바꾸지 않는다. 다시 실행해도 같은 결과다(메시 에셋 GUID 유지).
         /// </summary>
         public static string BuildApproachBridge(Transform worldRoot, Transform geometry)
@@ -355,7 +358,8 @@ namespace ProjectNeo.Editor
                         float visible = 0f;
                         if (float.IsNegativeInfinity(best)) misses++;
                         else visible = worldRoot.InverseTransformPoint(new Vector3(top.x, best, top.z)).y;
-                        float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(row * BridgeStep / BridgeBlend));
+                        // 보이는 풀을 누른 것과 같은 무게로 판 높이에서 보이는 땅 높이로 이어진다(BUG-north-plain-ground).
+                        float blend = GameApproachGroundFlattener.KeepWeight(x, z, Width * Cell, Depth * Cell, Cell);
                         Vector3 local = new Vector3(x, Mathf.Lerp(0f, visible, blend), z);
                         vertices[row * columns + column] = bridge.transform.InverseTransformPoint(worldRoot.TransformPoint(local));
                     }
@@ -431,7 +435,7 @@ namespace ProjectNeo.Editor
         const string BridgeMeshPath = Data + "/ApproachBridge.asset";
         // 건설 줄 북쪽 끝부터 이 길이만큼 덮는다(적 출현 칸은 90m 북쪽, 들판 충돌체는 그 너머까지 이어진다).
         // BridgeMaxAboveCollision: 길찾기 에이전트 키(2m)보다 작아야 다리 밑 빈 층이 메시에서 빠진다.
-        const float BridgeLength = 70f, BridgeStep = 2.5f, BridgeBlend = 10f, BridgeMaxAboveCollision = 1.5f;
+        const float BridgeLength = 70f, BridgeStep = 2.5f, BridgeMaxAboveCollision = 1.5f;
 
         static void PlaceFacilitiesAtHouses(Scene game, Transform geometry, Transform layout, Transform worldRoot, Vector3 gateInside, List<string> log)
         {
