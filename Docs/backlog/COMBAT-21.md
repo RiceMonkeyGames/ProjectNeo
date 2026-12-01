@@ -1,9 +1,9 @@
 ---
 id: COMBAT-21
 title: Player Shield Guard
-status: Waiting for Prerequisite
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-21
 area: COMBAT
 depends_on: [COMBAT-20]
 created: 2026-11-30
