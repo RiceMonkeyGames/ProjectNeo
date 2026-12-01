@@ -4,6 +4,10 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Rules for courtyard facilities, unit deployment, currencies, rewards, and meta progression. | Parent: [design/README](README.md) | Related: [WallsAndSiege](WallsAndSiege.md), [OpenQuestions](OpenQuestions.md)
 
+## Minimap HUD (UI-14)
+
+User-approved layout: a square minimap with a muted steel frame, matching the resource panel width (208 UI units at 720p; 312px at 1080p) sits in the upper-right corner during preparation exploration and battle. North stays up; a live orthographic render texture follows the player with three zoom levels. Preparation shows the player, own squads, facilities, north wall and gate; battle additionally shows released living enemies and active ladders. Keep the existing `P` placement map separate and hide the minimap during placement, construction, popups and results. Enemy intel follows below the left squad panel; gold/resources and the battle allies/gate chip sit below the map. Out-of-range markers are hidden. Zoom uses rebindable `-` / `=` keys.
+
 ## Preparation Phase & Facilities
 
 - **Default Perspective** (2026-11-11): 1st-person courtyard navigation. Facing a building and pressing `F` opens its modal pop-up (`Esc` or Close exits; movement/look frozen; disabled during combat). Construction station switches to orthographic build mode on `F`, `Esc` returns to 1st-person at matching pose.

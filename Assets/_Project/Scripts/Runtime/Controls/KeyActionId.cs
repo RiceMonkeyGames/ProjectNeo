@@ -50,5 +50,7 @@ namespace ProjectNeo.Controls
         SelectSquad8 = 107,
         SelectSquad9 = 108,
         SelectSquad10 = 109,
+        MinimapZoomIn = 110,
+        MinimapZoomOut = 111,
     }
 }

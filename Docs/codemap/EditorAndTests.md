@@ -4,6 +4,8 @@ Last Updated: 2026-11-21 16:13:08 (KST)
 
 > Purpose: Map of Editor setup menus, build scripts, and EditMode/PlayMode test suites. | Parent: [codemap/README](README.md) | Related: [UnityCLI](../workflow/UnityCLI.md), [Status](../plan/Status.md)
 
+UI-14: `MinimapHudSetup.cs`, menu `ProjectNeo/Setup/Minimap HUD (UI-14)`, authors `MinimapHUD` in `Game.unity` and `Data/UI/MinimapSettings.asset`, adapting the Synty `Minimap_Box01` frame/mask and map-icon sprites. Removes sample map/markers and uses the tintable Medium01 frame over a charcoal steel backing. Positions enemy intel below the squad panel and resources below the map; the battle allies/gate chip follows that same resource position. First-application scene backup: `Temp/restore/UI-14/`. EditMode `MinimapRulesTests`: north-up projection, square boundaries, invalid inputs, phase/overlay visibility and zoom bounds. PlayMode `MinimapHudPlayTests`: Game wiring, player tracking, zoom, panel/placement/pause visibility and texture teardown.
+
 ## Editor Scripts (`Assets/_Project/Scripts/Editor/`)
 
 - `BattleHudSetup.cs` (`UI-08`): Menu `ProjectNeo/Setup/Battle HUD - Outlined Dot (UI-08)`. Applies the shared small outlined dot to `Game.unity` through Editor APIs, creates the isolated `Art/Fonts/LiberationSans SDF - Crosshair.mat` preset, hides the legacy squad dot, and enables `GameFlowHud.ConfigureUnifiedReticle`. Size and outline width come from `HudStyle`. Re-runnable; also applied by `PrepHudSidebarLayout` so rebuilding the preparation HUD retains the chosen crosshair. Existing cannon colors, pulse and reload panel remain connected. Regression: `GameBattlePlayTests` (battle visibility, no legacy duplicate, hidden in rewards), existing `GameCannonPlayTests` (aim-state colors and reload).

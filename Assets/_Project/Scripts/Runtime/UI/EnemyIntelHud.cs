@@ -30,6 +30,10 @@ namespace ProjectNeo.UI
         [SerializeField] Vector2 previewOffset;
         [SerializeField] Vector2 battleCorner = new Vector2(0f, 1f);
         [SerializeField] Vector2 battleOffset;
+        [Tooltip("UI-14: optional squad panel to follow below in preparation and battle.")]
+        [SerializeField] RectTransform belowPanel;
+        [SerializeField] float belowPanelGap = 10f;
+        readonly Vector3[] panelCorners = new Vector3[4];
 
         [Header("Portrait rows (UI-12)")]
         [Tooltip("초상화 + 이름 + \"× 수\" 한 줄 견본. 숨겨 두고 줄마다 복제한다. 비어 있으면 여러 줄 글(body)만 쓴다.")]
@@ -44,6 +48,7 @@ namespace ProjectNeo.UI
         /// <summary>준비 단계에서 창을 열어 두었는가. 전투가 끝나도 기억한다.</summary>
         public bool PreviewOpen { get; private set; }
         public bool IsShowing => content != null && content.activeSelf;
+        public RectTransform Area => content != null ? content.transform as RectTransform : null;
         public string Title => title != null ? title.text : string.Empty;
         public string Body => body != null ? body.text : string.Empty;
         /// <summary>지금 보이는 초상화 줄 수(UI-12). 줄 견본이 없으면 0.</summary>
@@ -86,6 +91,9 @@ namespace ProjectNeo.UI
         /// <summary>준비 미리보기 창 크기 배율(UI-12 준비 HUD 0.8배). 전투 상황판(UI-13)이 있으면 전투 중에도 이 배율, 없으면 1배다.</summary>
         public void ConfigurePreviewScale(float scale) => previewScale = scale > 0f ? scale : 1f;
 
+        public void ConfigureBelow(RectTransform panel, float gap)
+        { belowPanel = panel; belowPanelGap = Mathf.Max(0f, gap); }
+
         void Place(GamePhase phase)
         {
             if (!placeByPhase) return;
@@ -96,6 +104,13 @@ namespace ProjectNeo.UI
             Vector2 corner = fighting ? battleCorner : previewCorner;
             rect.anchorMin = rect.anchorMax = rect.pivot = corner;
             rect.anchoredPosition = fighting ? battleOffset : previewOffset;
+            if (belowPanel != null)
+            {
+                belowPanel.GetWorldCorners(panelCorners);
+                Canvas canvas = rect.GetComponentInParent<Canvas>();
+                float scale = canvas != null ? canvas.scaleFactor : 1f;
+                rect.position = panelCorners[0] + Vector3.down * (belowPanelGap * scale);
+            }
         }
 
         /// <summary>준비 단계 창을 열거나 닫는다. V 키와 같다.</summary>

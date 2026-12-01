@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61cbb90b89590ad4288cac5b83841cb8, type: 3}
+  m_Name: MinimapSettings
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.UI.MinimapSettings
+  diameter: 208
+  cornerOffset: {x: 9.6, y: 24}
+  panelGap: 10
+  frameColor: {r: 0.5254902, g: 0.6, b: 0.62352943, a: 1}
+  worldRadii:
+  - 60
+  - 120
+  - 240
+  textureSize: 512
+  cameraHeight: 350
+  refreshSeconds: 0.1
+  markerSize: 28
+  enemySize: 14

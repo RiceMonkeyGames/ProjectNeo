@@ -4,6 +4,10 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Reference archive of already-resolved `Q-*` decisions and detailed implementation records. | Parent: [INDEX](../INDEX.md) | Related: [Decisions-Pending](Decisions-Pending.md), [design/README](../design/README.md)
 
+## UI-14: Square minimap and sidebar arrangement
+
+The user selected an upper-right square minimap with a muted steel frame, matching the resource panel width (208 UI units at 720p; 312px at 1080p), north-up and player-centered, live orthographic map, three zoom levels. Enemy intel sits below the left squad panel, and resources sit below the minimap. Preparation markers cover own squads and facilities; battle adds enemies and ladders. The north wall and gate remain visible. Keep `PlacementMapHud` for the separate `P` deployment screen; hide the minimap there. See [preparation design](../design/PrepEconomyMeta.md#minimap-hud-ui-14).
+
 ## Resolved `Q-*` Table
 
 Unified crosshair (UI-08, 2026-12-01, user accepted recommended option A): use a small white circular dot with a black outline for exploration and battle, replacing the exploration `+` and battle square dot. Preserve cannon aim-state colors, ready pulse and reload feedback, and the approved unframed context text with black keycaps. Options B (open cross) and C (thin gold ring with a center dot) were not selected. Keep the existing UI-13 battle HUD layout.

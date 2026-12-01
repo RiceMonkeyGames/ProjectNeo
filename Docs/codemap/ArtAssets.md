@@ -147,6 +147,8 @@ No preview images (clips, not prefabs).
 
 ### UI (`FantasyHudStyle`, `HudStyleLook`; UI-05, UI-06, UI-10)
 
+UI-14 (`MinimapHudSetup`): mask/layout from `Synty/InterfaceFantasyWarriorHUD/Prefabs/Minimap/HUD_FantasyWarrior_Minimap_Box01`; icon sprites extracted via Editor APIs from `Synty/InterfaceFantasyWarriorHUD/Prefabs/Map_Compass_Icons/` prefabs `Map_FantasyWarrior_Icon_Player01`, `Map_FantasyWarrior_Icon_Ally01`, `Map_FantasyWarrior_Icon_Enemy01`, `Map_FantasyWarrior_Icon_Flag01` (ladders), `Map_FantasyWarrior_Icon_Key01` (gate), `Map_FantasyWarrior_Icon_Tavern01`, `Map_FantasyWarrior_Icon_Treasure01` (shop), `Map_FantasyWarrior_Icon_Target01` (training), `Map_FantasyWarrior_Icon_ShopWeapons01` (smithy), `Map_FantasyWarrior_Icon_Home01` (construction) and `Map_FantasyWarrior_Icon_Star01` (hero hall). All icon names share the full directory prefix above. The border uses `Synty/InterfaceFantasyWarriorHUD/Sprites/HUD/SPR_HUD_FantasyWarrior_Frame_Box_Medium01.png`, tinted steel gray over a charcoal backing. Applied in `Game.unity`; a live camera replaces the sample map. Licensed source assets remain unchanged.
+
 No preview images; see the pack demo scenes and [prep HUD mockups](../mockups/prep-hud-mockups.html).
 
 | Use | Source |

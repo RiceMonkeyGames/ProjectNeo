@@ -45,6 +45,8 @@ namespace ProjectNeo.Controls
             Add(KeyActionId.EnemyPreview, "적 정보", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/v");
             Add(KeyActionId.Perks, "특성", KeyTab.Preparation, KeyContext.Exploration | KeyContext.Reward, "<Keyboard>/k");
             Add(KeyActionId.KeyList, "키 가이드", KeyTab.Preparation, Command, "<Keyboard>/h");
+            Add(KeyActionId.MinimapZoomIn, "미니맵 확대", KeyTab.Preparation, Command, "<Keyboard>/equals");
+            Add(KeyActionId.MinimapZoomOut, "미니맵 축소", KeyTab.Preparation, Command, "<Keyboard>/minus");
             Add(KeyActionId.StartBattle, "전투 시작 (길게)", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/b");
             Add(KeyActionId.Wait, "기다리기 (길게)", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/t");
 
