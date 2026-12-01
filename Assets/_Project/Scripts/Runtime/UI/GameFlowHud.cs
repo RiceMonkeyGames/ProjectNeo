@@ -26,6 +26,7 @@ namespace ProjectNeo.UI
         [SerializeField] PreparationInteraction interaction;
         [SerializeField] TMP_Text interactionHint;
         [SerializeField] GameObject explorationReticle;
+        [SerializeField] bool unifiedReticle;
         [SerializeField] GameBattleController battle;
         [SerializeField] TMP_Text battleStatus;
         [SerializeField] CannonOperator cannonOperator;
@@ -75,6 +76,8 @@ namespace ProjectNeo.UI
         public string ContextPrompt => contextPrompt != null && contextPrompt.transform.parent.gameObject.activeSelf ? contextPrompt.text : string.Empty;
         public void ConfigureContextPrompt(TMP_Text prompt) => contextPrompt = prompt;
         public void ConfigureContextKey(TMP_Text key) => contextKey = key;
+        /// <summary>UI-08: 탐색과 전투에서 같은 조준점을 사용한다. 별도의 부대 조준점은 설정 메뉴에서 숨긴다.</summary>
+        public void ConfigureUnifiedReticle() => unifiedReticle = true;
         /// <summary>대포 조작 중 조준선 표시(SIEGE-07). 한 번도 타지 않았으면 null.</summary>
         public CannonReticleView CannonReticle => cannonReticle;
         GameFlow flow;
@@ -168,7 +171,7 @@ namespace ProjectNeo.UI
                 explorationReticle.SetActive(false);
                 return;
             }
-            explorationReticle.SetActive(preparation && phaseView.IsExplorationView);
+            explorationReticle.SetActive(preparation && phaseView.IsExplorationView || fighting && unifiedReticle);
 
             // 대포에 탄 동안에만 조준선에 발사 가능·재장전 상태를 보여준다.
             if (fighting && cannonOperator != null && cannonOperator.Manned != null)
@@ -218,7 +221,7 @@ namespace ProjectNeo.UI
                 if (consumable.Length > 0) battleStatus.text += "\n" + consumable;
                 string cannon = CannonHint();
                 if (cannon.Length > 0) battleStatus.text += "\n" + cannon;
-                explorationReticle.SetActive(cannonOperator != null && cannonOperator.Manned != null);
+                explorationReticle.SetActive(unifiedReticle || cannonOperator != null && cannonOperator.Manned != null);
                 return;
             }
             if (!preparation) return;
