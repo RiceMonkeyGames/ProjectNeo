@@ -1,9 +1,9 @@
 ---
 id: SIEGE-41
 title: Castle Kit Module Audit
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: 신용준
+branch: feature/siege-41
 area: SIEGE
 depends_on: [SIEGE-38]
 created: 2026-11-28
