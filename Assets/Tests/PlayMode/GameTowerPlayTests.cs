@@ -103,6 +103,46 @@ namespace ProjectNeo.Tests
             .Where(piece => piece.Placement.Definition == tower && piece.Placement.Cell == anchor)
             .OrderBy(piece => piece.Placement.Level).ToArray();
 
+        Vector3 CellCenter(Vector2Int cell) => world.transform.TransformPoint(
+            new Vector3((cell.x + 0.5f) * world.Grid.CellSize, 0f, (cell.y + 0.5f) * world.Grid.CellSize));
+
+        // BUG-tower-deploy-outside(사용자 결정 2026-12-01): 망루·보루가 차지한 칸은 성벽 바깥면 너머여도 준비 중 배치를 받는다.
+        // 그 칸 앞의 땅과 맨 성벽 앞 땅은 그대로 성 밖이다.
+        [UnityTest]
+        public IEnumerator 준비_중에는_성벽_밖으로_나온_망루와_보루_칸에도_부대를_보낼_수_있다()
+        {
+            yield return null;
+            Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
+            GamePrepPlacement prep = Object.FindAnyObjectByType<GamePrepPlacement>(FindObjectsInactive.Include);
+            Assert.IsNotNull(prep);
+            CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions);
+            Vector2Int anchor = FindSpot(out _);
+            Assert.IsTrue(Place(anchor));
+            FinishWork(anchor);
+
+            // 바꿔 끼운 성벽 줄 바로 바깥 줄이 망루의 바깥 절반이다.
+            int outerRow = anchor.y + 1;
+            Vector2Int besideTower = new Vector2Int(anchor.x - 1, outerRow);
+            Assert.IsNull(world.Layout.At(besideTower), "the ground beside the tower front is empty");
+            Assert.AreEqual(GamePrepPlacement.OutsideMessage, prep.CheckDestination(CellCenter(besideTower)),
+                "the same row in front of a plain wall stays outside");
+            for (int x = 0; x < 2; x++)
+            {
+                Vector2Int cell = new Vector2Int(anchor.x + x, outerRow);
+                Assert.AreEqual(BuildPieceKind.Tower, world.Layout.At(cell).Definition.Kind);
+                Assert.IsNull(prep.CheckDestination(CellCenter(cell)), "the tower's outer half accepts preparation orders");
+            }
+            Assert.AreEqual(GamePrepPlacement.OutsideMessage, prep.CheckDestination(CellCenter(new Vector2Int(anchor.x, outerRow + 1))),
+                "the ground in front of the tower stays outside");
+
+            BuildPieceDefinition bastion = BastionTestSupport.Definition(SceneManager.GetActiveScene());
+            PlacedStructure placed = BastionTestSupport.PlaceInFrontOfOutermostWall(world, bastion, Vector2Int.up);
+            Vector2Int bastionCell = placed.Placement.Cell;
+            Assert.IsNull(prep.CheckDestination(CellCenter(bastionCell)), "a bastion cell accepts preparation orders");
+            Assert.AreEqual(GamePrepPlacement.OutsideMessage, prep.CheckDestination(CellCenter(bastionCell + Vector2Int.up)),
+                "the ground in front of the bastion stays outside");
+        }
+
         [UnityTest]
         public IEnumerator 망루는_성벽_줄_두_칸을_바꿔_끼우고_등급_높이로_한_채_값을_내며_짓는다()
         {

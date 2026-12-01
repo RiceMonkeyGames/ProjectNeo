@@ -13,8 +13,8 @@ namespace ProjectNeo.Flow
 {
     /// <summary>
     /// 준비 단계 부대 배치(PREP-05). 1인칭 탐색에서는 전투와 같은 지휘 키를 쓰고, 따로 여는 부대 배치 화면(위에서 보는 시점)
-    /// 에서는 부대 선택 키(F1~F10)·`나 유닛 클릭으로 부대를 고른 뒤 좌클릭한 곳으로 걸어가게 한다. 준비 중 지시는 성벽·성문이 둘러싼 범위 안만
-    /// 받고, 부대마다 마지막 배치 자리를 기억했다가 다음 준비 단계가 시작되면 그 자리로 걸어서 돌아가게 한다.
+    /// 에서는 부대 선택 키(F1~F10)·`나 유닛 클릭으로 부대를 고른 뒤 좌클릭한 곳으로 걸어가게 한다. 준비 중 지시는 성벽·성문이 둘러싼 범위 안(망루·보루
+    /// 칸 포함)만 받고, 부대마다 마지막 배치 자리를 기억했다가 다음 준비 단계가 시작되면 그 자리로 걸어서 돌아가게 한다.
     /// 전투 중 지시는 제한하지 않고 기억하지도 않는다.
     /// </summary>
     public sealed class GamePrepPlacement : MonoBehaviour
@@ -119,12 +119,15 @@ namespace ProjectNeo.Flow
             return IsInsideCastle(point) ? null : OutsideMessage;
         }
 
-        /// <summary>성벽·성문 조각이 차지하는 범위 안인지. 조각이 없으면 막지 않는다.</summary>
+        /// <summary>
+        /// 성벽·성문 조각이 차지하는 범위 안이거나 망루·보루가 차지한 칸 위인지. 조각이 없으면 막지 않는다.
+        /// </summary>
         public bool IsInsideCastle(Vector3 point)
         {
             if (world == null) return true;
             if (!TryInteriorRect(out Rect rect)) return true;
             Vector3 local = world.LocalPoint(point);
+            if (OnTowerOrBastion(local)) return true;
             // 북쪽 성벽 한 줄의 분지(SIEGE-40): 성벽 바깥면보다 남쪽이면 성벽 위를 포함해 모두 성 안(사용자 결정 2026-11-28).
             if (world.Grid != null && world.Grid.CastleBehindSouthEdge) return local.z <= rect.yMax;
             return CastleInteriorRules.Contains(rect, new Vector2(local.x, local.z));
@@ -152,6 +155,17 @@ namespace ProjectNeo.Flow
         {
             start = dragStart; end = dragEnd;
             return dragging && IsLine();
+        }
+
+        // 망루·보루가 차지한 칸은 성벽 바깥면 너머로 튀어나와도 성 안이다(지붕·방 바닥 모두). 칸 밖의 앞 땅은 그대로 성 밖이다
+        // (BUG-tower-deploy-outside, 사용자 결정 2026-12-01).
+        bool OnTowerOrBastion(Vector3 local)
+        {
+            if (world.Layout == null) return false;
+            BuildPlacement ground = world.Layout.At(world.Layout.WorldToCell(local));
+            if (ground == null) return false;
+            BuildPieceKind kind = ground.Definition.Kind;
+            return kind == BuildPieceKind.Tower || kind == BuildPieceKind.Bastion;
         }
 
         bool TryInteriorRect(out Rect rect)
