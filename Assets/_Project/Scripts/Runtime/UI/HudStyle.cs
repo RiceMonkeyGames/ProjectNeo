@@ -57,6 +57,9 @@ namespace ProjectNeo.UI
         [SerializeField] Sprite windowButtonPlateSprite;
         [Tooltip("판 단추의 옅은 청동 테두리(Frame_Box12). 비어 있으면 창 테두리 그림을 쓴다.")]
         [SerializeField] Sprite windowButtonFrameSprite;
+        [Header("Crosshair (UI-08)")]
+        [SerializeField, Min(1f)] float crosshairFontSize = 16f;
+        [SerializeField, Range(0f, 1f)] float crosshairOutlineWidth = 0.25f;
 
         public Color Panel => panel;
         public Color PanelSelected => panelSelected;
@@ -96,6 +99,8 @@ namespace ProjectNeo.UI
         public TMP_FontAsset WindowFont => windowFont;
         public Sprite WindowButtonPlateSprite => windowButtonPlateSprite;
         public Sprite WindowButtonFrameSprite => windowButtonFrameSprite;
+        public float CrosshairFontSize => crosshairFontSize;
+        public float CrosshairOutlineWidth => crosshairOutlineWidth;
 
         public static HudStyle Create() => CreateInstance<HudStyle>();
     }

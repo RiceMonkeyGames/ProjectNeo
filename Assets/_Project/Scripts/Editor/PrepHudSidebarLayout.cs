@@ -63,6 +63,7 @@ namespace ProjectNeo.Editor
             HoldRing(hud, noto);
             ContextPrompt(hud, noto);
             Shrink(hud);
+            BattleHudSetup.Apply(hud);
             // The top bar stays the last sibling so it draws over the facility windows (PREP-06 rule, GamePrepTimePlayTests).
             hud.transform.Find(PrepHudSetup.BarName).SetAsLastSibling();
             var intel = hud.GetComponent<EnemyIntelHud>();

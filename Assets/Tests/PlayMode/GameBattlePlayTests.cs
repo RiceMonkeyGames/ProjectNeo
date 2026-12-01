@@ -67,6 +67,10 @@ namespace ProjectNeo.Tests
             Canvas.ForceUpdateCanvases();
             var hud = Object.FindAnyObjectByType<GameFlowHud>();
             var command = Object.FindAnyObjectByType<SquadCommandHud>();
+            // UI-08: 탐색 때와 같은 조준점을 하나만 표시한다. 대포를 타지 않은 일반 전투에서도 보여야 한다.
+            var reticle = hud.transform.Find("ExplorationReticle");
+            Assert.IsTrue(reticle.gameObject.activeInHierarchy, "일반 전투에서도 공통 조준점이 보인다.");
+            Assert.IsFalse(command.transform.Find("Crosshair").gameObject.activeSelf, "예전 부대 조준점을 겹쳐 그리지 않는다.");
             Assert.IsFalse(hud.transform.Find("InteractionPrompt").gameObject.activeSelf);
             // UI-13 전투 HUD A안: 전투 상황판(머리판·칩)이 예전 오른쪽 위 BattleStatus 상자를 대신하고,
             // 분대 카드와 키 가이드가 준비 때 자리에 그대로 보인다.
@@ -82,6 +86,8 @@ namespace ProjectNeo.Tests
                 for (int b = a + 1; b < panels.Length; b++)
                     Assert.IsFalse(Bounds(panels[a]).Overlaps(Bounds(panels[b])), panels[a].name + " / " + panels[b].name);
             GameSession.Flow.FinishBattle(BattleOutcome.Victory);
+            yield return null;
+            Assert.IsFalse(reticle.gameObject.activeInHierarchy, "보상 화면에서는 조준점을 숨긴다.");
             GameSession.Flow.ContinueToNextStage();
             yield return null;
             Assert.IsTrue(Object.FindAnyObjectByType<GamePhaseView>().EnterConstruction());

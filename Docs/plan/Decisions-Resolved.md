@@ -6,6 +6,8 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 ## Resolved `Q-*` Table
 
+Unified crosshair (UI-08, 2026-12-01, user accepted recommended option A): use a small white circular dot with a black outline for exploration and battle, replacing the exploration `+` and battle square dot. Preserve cannon aim-state colors, ready pulse and reload feedback, and the approved unframed context text with black keycaps. Options B (open cross) and C (thin gold ring with a center dot) were not selected. Keep the existing UI-13 battle HUD layout.
+
 Tower and bastion cells count as inside (BUG-tower-deploy-outside, 2026-12-01, user accepted the recommended options): (1) both towers and bastions count as inside the castle for preparation squad orders, revising the 2026-11-22 bastion rule; (2) the whole ground-level footprint cells of those pieces count (roof and room floors), while ground outside the footprints stays outside. Rules: [WallsAndSiege](../design/WallsAndSiege.md).
 
 Piece balance on the 5m north wall grid (SIEGE-25, 2026-11-30, user): the task was written for 7.5m cells, but `SIEGE-38` moved the grid to 5m cells, so the balance uses 5m cells. (1) Walls become sturdier: HP 150 and 15 gold per cell (1.5× the 5m values); (2) stairs HP 50 and 10 gold, so a stair blocking a breach breaks easily; (3) bastion HP 225 and 40 gold; (4) gate (300) and tower (400, 60 gold per tier) stay unchanged; (5) repair 0.05 gold per missing HP, much cheaper than rebuilding; (6) cannon blast radius stays 3m. All values are temporary. Rules: [WallsAndSiege](../design/WallsAndSiege.md).
