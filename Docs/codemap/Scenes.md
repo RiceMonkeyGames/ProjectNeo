@@ -1,5 +1,7 @@
 # Playable Scenes & Manual Controls
 
+Wall access stairs (`SIEGE-41`): open `Assets/_Project/Scenes/Game.unity` and Play. On the town side of the north wall, inspect the fixed stairs at wall columns 5, 13, 21, 30 and 38; the gatehouse is at 29, so 30 is immediately east of it. Walk with WASD and mouse look from the town-side approach steps onto the broad wooden entry landing, along the first flight, across the turning landing and back along the wall-side flight onto the wall. Check that no jump is needed at the approach, turns or wall seam, and that plank/wood-grain proportions remain natural. Test both the lower ground west of the gate and the lower-rise eastern stairs. Stop Play and start it again to reset. Automated scope: `Tools/Agent/unity-verify.ps1 -Mode all -Filter WallAccessStair` (source ratios, local navigation, AI descent, collapse and raised-wall connection); this is a scoped check, not the full project suite or a standalone build.
+
 Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Executable scene table and `Title`/`Game` scene verification controls. | Parent: [codemap/README](README.md) | Related: [PrototypeScenes](PrototypeScenes.md), [Status](../plan/Status.md)

@@ -101,5 +101,9 @@ namespace ProjectNeo.Walls
         /// 망루 바깥 면 가운데(두 칸 사이)에 거는 긴 깃발(SM_Prop_Flag_08, 외형 전용, ART-08). 기준점은 걸이 막대 가운데이고 아래로 약 6.8m 늘어진다.
         /// </summary>
         TowerBanner = 38,
+        /// <summary>낮은 성벽 진입용 원본 계단(Stairs_Wood_Straight_02, 길이 5m·높이 2.5m, 외형 전용).</summary>
+        AccessStairsShallow = 39,
+        /// <summary>아주 낮은 진입 계단도 좁아지지 않게 쓰는 원본 넓은 완만 계단(Wood_Wide_02).</summary>
+        AccessStairsShallowWide = 40,
     }
 }

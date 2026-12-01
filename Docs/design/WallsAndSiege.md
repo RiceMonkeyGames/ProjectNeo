@@ -6,6 +6,10 @@ Last Updated: 2026-11-21 16:53:10 (KST)
 
 ## Castle Walls & Construction
 
+### Wall access stair revision (`SIEGE-41`)
+
+The user requires a roomy entrance away from the wall, wider passages and turning landings between flights, and natural proportions. Preserve the source asset proportions and texture appearance as much as possible, even when this requires a larger footprint. Do not squeeze flights into one grid cell or stretch/squash individual axes of textured stairs, decking, railings, or supports to make them fit; prefer repeated source modules and uniform scaling where needed. The user approved the wall-parallel U-shaped preview: the first flight starts on the town side, the return flight rises beside the wall, and the top landing joins its owning wall cell. Landings use whole 5m floor modules with a 10m total depth. Fit uneven ground with uniform flight scaling and source variants (ordinary, short with a top landing, or wide short with a top landing), not by changing individual axes. Repeated beams support the decks and railings without stretching their wood grain. This supersedes the compact footprint and wall-facing foot strip of the `SIEGE-44` access-stair implementation below; tower-room stairs keep their existing rules.
+
 - **Basin map, north wall grid and free inner castle (user, 2026-11-27, team agreed; supersedes the ring-castle parts of *Map scale standard* below, implementation `SIEGE-40`, `SIEGE-38`, `SIEGE-39`)**:
   - *Map*: the castle sits in a basin closed by impassable mountains on the west, east and south. Only the north side is open, and it is closed by the defended castle wall. Enemies come only from the north (for now; flying or mountain-crossing enemies are not planned).
   - *Wall grid*: the build grid covers only the north wall band (the wall line and the ground just in front of and behind it). The whole-map grid and the 26-cell wall ring are retired. Wall construction, stacking, stairs, towers, gate, breaches and repairs keep their rules but only inside this band.

@@ -9,7 +9,7 @@ namespace ProjectNeo.Walls
     [CreateAssetMenu(menuName = "ProjectNeo/Construction/Castle Kit Settings")]
     public sealed class CastleKitSettings : ScriptableObject
     {
-        const int PieceCount = 39;
+        const int PieceCount = 41;
 
         [SerializeField] GameObject[] prefabs = new GameObject[PieceCount];
         // 킷 한 칸(벽판 폭·층 높이). 조각 높이·두께와 모듈 기준 m 값은 늘 이 크기 그대로다(층 높이 = 모듈).
@@ -86,6 +86,11 @@ namespace ProjectNeo.Walls
         // 계단 모델(Stairs_Wood_Straight_01) 기둥 두 개의 자리(모델 로컬 x, z). 둘째 계단 아래 나무 기둥을 여기에 맞춘다.
         [SerializeField] Vector2 stairPostNear = new Vector2(0.05f, 0.06f);
         [SerializeField] Vector2 stairPostFar = new Vector2(0.07f, -1.97f);
+        [SerializeField] Vector2 wideStairPostFar = new Vector2(0.07f, -4.97f);
+        public Vector2 WideStairPostFar => wideStairPostFar;
+        // Straight_02/Wide_02는 완만한 경사가 아니다. 원본 x 0~2.5m는 위층 마루, x 2.5~5m만 2.5m 내려오는 계단이다.
+        [SerializeField, Range(0.1f, 1f)] float shortStairSlopeFraction = 0.5f;
+        public float ShortStairSlopeFraction => shortStairSlopeFraction;
         // 나무 기둥 모델(SM_Bld_House_WoodBeam_01) 높이(모듈 기준 m).
         [SerializeField, Min(0.1f)] float roomPostHeight = 2.5f;
         public Vector2 StairPostNear => stairPostNear;

@@ -4,6 +4,10 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Reference archive of already-resolved `Q-*` decisions and detailed implementation records. | Parent: [INDEX](../INDEX.md) | Related: [Decisions-Pending](Decisions-Pending.md), [design/README](../design/README.md)
 
+## SIEGE-41: Preserve wall access stair proportions and textures
+
+The user prioritizes source asset proportions and undistorted textures over a compact footprint. Replace the cramped wall-side entrance and narrow passages/turning landings with roomier access. Avoid non-uniform scaling of textured stair components; assemble repeated modules instead. The user approved the wall-parallel U-shaped preview with a town-side entrance, broad turning landings and a wall-side return flight. Keep floor modules at native size; choose and uniformly scale source stair variants for the local rise. See [wall access stair revision](../design/WallsAndSiege.md#wall-access-stair-revision-siege-41).
+
 ## UI-14: Square minimap and sidebar arrangement
 
 The user selected an upper-right square minimap with a muted steel frame, matching the resource panel width (208 UI units at 720p; 312px at 1080p), north-up and player-centered, live orthographic map, three zoom levels. Enemy intel sits below the left squad panel, and resources sit below the minimap. Preparation markers cover own squads and facilities; battle adds enemies and ladders. The north wall and gate remain visible. Keep `PlacementMapHud` for the separate `P` deployment screen; hide the minimap there. See [preparation design](../design/PrepEconomyMeta.md#minimap-hud-ui-14).

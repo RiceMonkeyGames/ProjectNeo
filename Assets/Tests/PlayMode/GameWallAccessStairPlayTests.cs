@@ -52,9 +52,15 @@ namespace ProjectNeo.Tests
         Vector3 TownPoint(int column)
         {
             WallAccessStairSettings stairs = dresser.AccessStairs;
-            Vector2Int cell = WallAccessStairRules.StairCell(stairs, column);
             Vector2Int inward = BattlementRules.Directions[stairs.InwardFace];
-            Vector3 castle = new Vector3((cell.x + 0.5f) * Size, 0f, (cell.y + 0.5f) * Size) + new Vector3(inward.x, 0f, inward.y) * (Size + 2f);
+            // 원본 크기로 넓힌 발판·입구 계단 바깥. 실제 입구 높이를 기준으로 바닥을 찾아 바위 지붕이나 바닥 밑 섬을 고르지 않는다.
+            float depth = dresser.Settings.ModuleSize * (stairs.DepthModules + stairs.ApproachModules) + 2f;
+            var cell = new Vector2Int(column, stairs.WallRow);
+            GameObject root = dresser.CellRoot(cell);
+            float ground = root == null ? 0f : root.GetComponentsInChildren<Transform>()
+                .Where(t => t.name == CastleKitPiece.Floor.ToString()).Select(t => t.localPosition.y).DefaultIfEmpty(0f).Min();
+            Vector3 castle = new Vector3((column + 0.5f) * Size, ground, (stairs.WallRow + 0.5f) * Size)
+                + new Vector3(inward.x, 0f, inward.y) * (Size * 0.5f + depth);
             return Sample(castle, 40f);
         }
 
@@ -101,6 +107,73 @@ namespace ProjectNeo.Tests
             while (world.IsRebuilding) yield return null;
             Assert.IsFalse(HasStairs(wallCell), "무너진 성벽 칸의 계단은 함께 사라져야 한다.");
             Assert.IsTrue(HasStairs(new Vector2Int(other, dresser.AccessStairs.WallRow)), "다른 성벽 칸의 계단은 남아야 한다.");
+        }
+
+        [UnityTest]
+        public IEnumerator EachStair_ConnectsItsOwnFlightsAndLandings_WithoutRoutingToAnotherStair()
+        {
+            yield return null;
+            foreach (int column in dresser.AccessStairs.Columns)
+            {
+                var cell = new Vector2Int(column, dresser.AccessStairs.WallRow);
+                Assert.IsTrue(HasStairs(cell));
+                float ground = dresser.CellRoot(cell).GetComponentsInChildren<Transform>()
+                    .Where(t => t.name == CastleKitPiece.Floor.ToString()).Min(t => t.localPosition.y);
+                Assert.IsTrue(WallAccessStairRules.TryWalkway(world.Layout, null, null, cell, out float top));
+                var shape = new WallAccessStairLayout(dresser.Settings, dresser.AccessStairs, cell, Size, ground, top);
+                for (int turn = 0; turn < shape.Turns; turn++)
+                {
+                    float floor = ground + turn * 2f * shape.FlightRise, landing = floor + shape.FlightRise;
+                    Vector3[] route = {
+                        shape.Point(0f, shape.OuterLane, floor),
+                        shape.Point(shape.RunEnd + shape.Landing * 0.5f, shape.OuterLane, landing),
+                        shape.Point(shape.RunEnd + shape.Landing * 0.5f, shape.InnerLane, landing),
+                        shape.Point(0f, shape.InnerLane, landing + shape.FlightRise),
+                    };
+                    for (int i = 0; i < route.Length - 1; i++)
+                    {
+                        Vector3 start = Sample(route[i], 0.9f), end = Sample(route[i + 1], 0.9f);
+                        var path = new NavMeshPath();
+                        Assert.IsTrue(NavMesh.CalculatePath(start, end, NavMesh.AllAreas, path), "column " + column);
+                        Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, "column " + column);
+                        float length = 0f;
+                        for (int j = 1; j < path.corners.Length; j++) length += Vector3.Distance(path.corners[j - 1], path.corners[j]);
+                        Assert.Less(length, Vector3.Distance(start, end) + shape.Landing * 2f,
+                            "column " + column + ": local flight must not route along the wall to a different stair");
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ShortStairTopLandings_AlignSourceSurface_Collision_AndNavigation()
+        {
+            yield return null;
+            int checkedLandings = 0;
+            foreach (int column in dresser.AccessStairs.Columns)
+            {
+                var root = dresser.CellRoot(new Vector2Int(column, dresser.AccessStairs.WallRow));
+                var parts = root.GetComponentsInChildren<Transform>();
+                float baseFloor = parts.Where(t => t.name == CastleKitPiece.Floor.ToString()).Min(t => t.localPosition.y);
+                foreach (var part in parts.Where(t => t.name == CastleKitPiece.AccessStairsShallow.ToString()
+                    || t.name == CastleKitPiece.AccessStairsShallowWide.ToString()))
+                {
+                    float module = dresser.Settings.ModuleSize;
+                    float sourceWidth = part.name == CastleKitPiece.AccessStairsShallowWide.ToString() ? module : dresser.Settings.StairWidth;
+                    // 원본 02의 x 0~2.5m는 y 2.5m의 평평한 위층 마루다. 전체를 경사로 만들었던 오류를 검출한다.
+                    Vector3 surface = part.TransformPoint(new Vector3(module * 0.25f, module * 0.5f, -sourceWidth * 0.5f));
+                    if (world.transform.InverseTransformPoint(surface).y <= baseFloor + 0.2f) continue; // 땅에 묻힌 입구 조각 제외
+                    var hits = Physics.RaycastAll(surface + Vector3.up * 0.4f, Vector3.down, 0.8f)
+                        .Where(h => h.collider.name == CastleKitPiece.RoomCollider.ToString()).ToArray();
+                    Assert.IsNotEmpty(hits, "column " + column + ": source landing needs a collider at its actual height");
+                    float error = hits.Min(h => Mathf.Abs(h.point.y - surface.y));
+                    Assert.Less(error, 0.06f, "column " + column + ": collision below the visible landing");
+                    Assert.IsTrue(NavMesh.SamplePosition(surface, out NavMeshHit nav, 0.6f, NavMesh.AllAreas));
+                    Assert.Less(Mathf.Abs(nav.position.y - surface.y), 0.3f, "column " + column + ": navigation below the visible landing");
+                    checkedLandings++;
+                }
+            }
+            Assert.GreaterOrEqual(checkedLandings, 4, "Exercise the actual short stair source variants, not only ordinary flights.");
         }
 
         [UnityTest]
@@ -205,7 +278,8 @@ namespace ProjectNeo.Tests
         bool HasStairs(Vector2Int wallCell)
         {
             GameObject root = dresser.CellRoot(wallCell);
-            return root != null && root.GetComponentsInChildren<Transform>(true).Any(t => t.name == CastleKitPiece.RoomStairs.ToString());
+            return root != null && root.GetComponentsInChildren<Transform>(true).Any(t => t.name == CastleKitPiece.RoomStairs.ToString()
+                || t.name == CastleKitPiece.AccessStairsShallow.ToString() || t.name == CastleKitPiece.AccessStairsShallowWide.ToString());
         }
     }
 }
