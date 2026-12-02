@@ -1,0 +1,31 @@
+{
+  "state": "open",
+  "frame": 23551,
+  "IsDoorOpen": true,
+  "IsHeldOpen": true,
+  "PortcullisRaised": true,
+  "doorCollider": false,
+  "parts": [
+    {
+      "name": "SM_Bld_Castle_Wall_Gate_Door_L_01",
+      "active": true,
+      "position": "(-4.094, 0.041, -0.679)",
+      "scale": "(1.000, 1.000, 1.000)",
+      "rotation": "(0.000, 100.000, 0.000)"
+    },
+    {
+      "name": "SM_Bld_Castle_Wall_Gate_Door_R_01",
+      "active": true,
+      "position": "(-0.906, 0.041, -0.679)",
+      "scale": "(1.000, 1.000, 1.000)",
+      "rotation": "(0.000, 260.000, 0.000)"
+    },
+    {
+      "name": "SM_Bld_Castle_Wall_Gate_Portcullis_01",
+      "active": true,
+      "position": "(-2.500, 4.804, 0.009)",
+      "scale": "(1.000, 1.000, 1.000)",
+      "rotation": "(0.000, 0.000, 0.000)"
+    }
+  ]
+}

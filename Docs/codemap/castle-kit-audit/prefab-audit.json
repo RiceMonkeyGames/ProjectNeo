@@ -1,0 +1,838 @@
+{
+  "rows": [
+    {
+      "piece": "Panel",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/Panel.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "Panel",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_01.fbx",
+          "size": "(5.000, 5.000, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "PanelAccent",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_04.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/PanelAccent.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "PanelAccent",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_04.fbx",
+          "size": "(5.000, 5.000, 1.123)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "PanelAccent",
+          "mesh": "SM_Bld_Castle_Wall_04",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "Pillar",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Pillar_Stone_05.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/Pillar.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "Pillar",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Pillar_Stone_05.fbx",
+          "size": "(0.663, 5.051, 0.663)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "Pillar",
+          "mesh": "SM_Bld_Castle_Pillar_Stone_05_Convex",
+          "convex": true,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "Floor",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Floor_Wood_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/Floor.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "Floor",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Floor_Wood_01.fbx",
+          "size": "(5.001, 0.285, 5.000)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "Battlement",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Battlements_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/Battlement.prefab",
+      "body": "Exact",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "Battlement",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Battlements_01.fbx",
+          "size": "(5.000, 1.382, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "Battlement",
+          "mesh": "SM_Bld_Castle_Battlements_01",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "BattlementCap",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Battlements_Pillar_02.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/BattlementCap.prefab",
+      "body": "Exact",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "BattlementCap",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Battlements_Pillar_02.fbx",
+          "size": "(0.998, 0.612, 0.998)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "BattlementCap",
+          "mesh": "SM_Bld_Castle_Battlements_Pillar_02",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "GateOuter",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Gate_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/GateOuter.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "GateOuter",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Gate_01.fbx",
+          "size": "(5.671, 5.862, 1.259)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        },
+        {
+          "name": "SM_Bld_Castle_Wall_Gate_Door_L_01",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Gate_01.fbx",
+          "size": "(1.598, 3.854, 0.447)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        },
+        {
+          "name": "SM_Bld_Castle_Wall_Gate_Door_R_01",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Gate_01.fbx",
+          "size": "(1.598, 3.854, 0.447)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        },
+        {
+          "name": "SM_Bld_Castle_Wall_Gate_Portcullis_01",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Gate_01.fbx",
+          "size": "(4.491, 5.227, 0.189)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "GateInner",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Gate_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/GateInner.prefab",
+      "body": "FrameOnly",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "GateInner",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Gate_01.fbx",
+          "size": "(5.671, 5.862, 1.259)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "WallStairs",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Stairs_Wood_Straight_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/WallStairs.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "WallStairs",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Stairs_Wood_Straight_01.fbx",
+          "size": "(5.368, 5.412, 2.330)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "WallStairs",
+          "mesh": "SM_Bld_Stairs_Wood_Straight_01_Collision",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "InnerRelief",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Panel_Stone_02.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/InnerRelief.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "InnerRelief",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Panel_Stone_02.fbx",
+          "size": "(5.000, 2.716, 0.672)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RubbleTop",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_Rubble_Top_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RubbleTop.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RubbleTop",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_Rubble_Top_01.fbx",
+          "size": "(3.522, 5.343, 4.799)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RubbleMiddle",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_Rubble_Middle_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RubbleMiddle.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RubbleMiddle",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_Rubble_Middle_01.fbx",
+          "size": "(3.608, 5.810, 4.799)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RubbleBottom",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_Rubble_Bottom_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RubbleBottom.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RubbleBottom",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_Rubble_Bottom_01.fbx",
+          "size": "(3.832, 5.077, 4.799)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RubblePile",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_RubblePile_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RubblePile.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RubblePile",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_RubblePile_01.fbx",
+          "size": "(5.034, 1.771, 3.517)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "PanelHalf",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Cut_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/PanelHalf.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "PanelHalf",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Cut_01.fbx",
+          "size": "(2.500, 5.000, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "BrokenTop",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_Top_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/BrokenTop.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "BrokenTop",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_Top_01.fbx",
+          "size": "(2.500, 5.000, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "BrokenMiddle",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_Middle_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/BrokenMiddle.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "BrokenMiddle",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_Middle_01.fbx",
+          "size": "(2.623, 5.390, 0.509)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "BrokenBottom",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_DestroyedWall_Bottom_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/BrokenBottom.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "BrokenBottom",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_DestroyedWall_Bottom_01.fbx",
+          "size": "(2.623, 5.390, 0.509)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "BattlementHalf",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Battlements_01_Half.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/BattlementHalf.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "BattlementHalf",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Battlements_01_Half.fbx",
+          "size": "(2.503, 1.382, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "Crenellation",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Battlements_03.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/Crenellation.prefab",
+      "body": "Exact",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "Crenellation",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Battlements_03.fbx",
+          "size": "(5.006, 2.180, 0.558)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "Crenellation",
+          "mesh": "SM_Bld_Castle_Battlements_03",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "CrenellationHalf",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Battlements_03_Half.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/CrenellationHalf.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "CrenellationHalf",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Battlements_03_Half.fbx",
+          "size": "(2.503, 2.180, 0.558)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "CornerStairs",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Stairs_Wood_Corner_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/CornerStairs.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "CornerStairs",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Stairs_Wood_Corner_01.fbx",
+          "size": "(4.247, 5.231, 5.282)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "CornerStairs",
+          "mesh": "SM_Bld_Stairs_Wood_Corner_01_Collision",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "FloorHalf",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Floor_Wood_03.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/FloorHalf.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "FloorHalf",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Floor_Wood_03.fbx",
+          "size": "(2.500, 0.285, 5.000)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "TowerPanel",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerPanel.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerPanel",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_01.fbx",
+          "size": "(5.000, 5.000, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "TowerPanel",
+          "mesh": "SM_Bld_Castle_Wall_01",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "TowerArrowslit",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Arrowslit_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerArrowslit.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerArrowslit",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Arrowslit_01.fbx",
+          "size": "(5.000, 5.000, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "TowerArrowslit",
+          "mesh": "SM_Bld_Castle_Wall_Arrowslit_01",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "TowerDoor",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Door_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerDoor.prefab",
+      "body": "Doorway",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerDoor",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Door_01.fbx",
+          "size": "(5.000, 5.000, 0.625)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "BoxCollider",
+          "name": "TowerDoor",
+          "mesh": null,
+          "convex": false,
+          "enabled": true
+        },
+        {
+          "type": "BoxCollider",
+          "name": "TowerDoor",
+          "mesh": null,
+          "convex": false,
+          "enabled": true
+        },
+        {
+          "type": "BoxCollider",
+          "name": "TowerDoor",
+          "mesh": null,
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "TowerCorbel",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Corbels_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerCorbel.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerCorbel",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Corbels_01.fbx",
+          "size": "(5.000, 1.967, 0.686)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "TowerCorbelCorner",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Corbels_Corner_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerCorbelCorner.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerCorbelCorner",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Corbels_Corner_01.fbx",
+          "size": "(0.936, 1.967, 0.936)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "TowerCap",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Battlements_Pillar_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerCap.prefab",
+      "body": "Exact",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerCap",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Battlements_Pillar_01.fbx",
+          "size": "(0.718, 1.586, 0.718)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "TowerCap",
+          "mesh": "SM_Bld_Castle_Battlements_Pillar_01",
+          "convex": false,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "RoomStairs",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Stairs_Wood_Straight_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RoomStairs.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RoomStairs",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Stairs_Wood_Straight_01.fbx",
+          "size": "(5.368, 5.412, 2.330)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "AccessStairsShallow",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Stairs_Wood_Straight_02.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/AccessStairsShallow.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "AccessStairsShallow",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Stairs_Wood_Straight_02.fbx",
+          "size": "(5.343, 2.734, 2.325)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "AccessStairsShallowWide",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Stairs_Wood_Wide_02.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/AccessStairsShallowWide.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "AccessStairsShallowWide",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Stairs_Wood_Wide_02.fbx",
+          "size": "(5.358, 2.723, 5.311)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RoomPost",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/House/SM_Bld_House_WoodBeam_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RoomPost.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RoomPost",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_House_WoodBeam_01.fbx",
+          "size": "(0.319, 2.502, 0.319)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "CornerStairsOpen",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Stairs_Wood_Corner_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/CornerStairsOpen.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "CornerStairsOpen",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Stairs_Wood_Corner_01.fbx",
+          "size": "(4.247, 5.231, 5.282)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RoomPanelHalf",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Cut_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RoomPanelHalf.prefab",
+      "body": "Solid",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RoomPanelHalf",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Cut_01.fbx",
+          "size": "(2.500, 5.000, 0.500)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": [
+        {
+          "type": "MeshCollider",
+          "name": "RoomPanelHalf",
+          "mesh": "SM_Bld_Castle_Wall_Cut_01_Convex",
+          "convex": true,
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "piece": "CornerTurret",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Wall_Tower_M_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/CornerTurret.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "CornerTurret",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Wall_Tower_M_01.fbx",
+          "size": "(3.054, 7.524, 3.031)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "RuinFloor",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Castle/SM_Bld_Castle_Floor_Stone_01.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/RuinFloor.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "RuinFloor",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Bld_Castle_Floor_Stone_01.fbx",
+          "size": "(5.001, 0.285, 5.000)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "WallBanner",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Props/Banners/SM_Prop_Flag_04.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/WallBanner.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "WallBanner",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Prop_Flag_04.fbx",
+          "size": "(2.654, 5.740, 0.346)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    },
+    {
+      "piece": "TowerBanner",
+      "sourcePath": "Assets/ThirdParty/PolygonFantasyKingdom/Prefabs/Props/Banners/SM_Prop_Flag_08.prefab",
+      "prefabPath": "Assets/_Project/Prefabs/CastleKit/TowerBanner.prefab",
+      "body": "None",
+      "rootScale": "(1.000, 1.000, 1.000)",
+      "meshDetails": [
+        {
+          "name": "TowerBanner",
+          "mesh": "Assets/ThirdParty/PolygonFantasyKingdom/Models/SM_Prop_Flag_08.fbx",
+          "size": "(2.654, 6.974, 0.346)",
+          "scale": "(1.000, 1.000, 1.000)",
+          "sameSourceMesh": true
+        }
+      ],
+      "colliders": []
+    }
+  ],
+  "configs": [
+    {
+      "path": "Assets/_Project/Data/SyntyGridSpike/CastleKit.asset",
+      "ModuleSize": 5.0,
+      "BattlementHeightScale": 1.0,
+      "CrenellationHeightScale": 1.0,
+      "BattlementDrop": 0.0,
+      "CornerStairStretch": 1.12,
+      "BreachHalfWidth": 0.7,
+      "missingPrefabs": [
+        "AccessStairsShallow",
+        "AccessStairsShallowWide"
+      ]
+    },
+    {
+      "path": "Assets/_Project/Data/SyntyGrid75Spike/CastleKit.asset",
+      "ModuleSize": 5.0,
+      "BattlementHeightScale": 1.0,
+      "CrenellationHeightScale": 1.0,
+      "BattlementDrop": 0.0,
+      "CornerStairStretch": 1.12,
+      "BreachHalfWidth": 0.7,
+      "missingPrefabs": [
+        "AccessStairsShallow",
+        "AccessStairsShallowWide"
+      ]
+    },
+    {
+      "path": "Assets/_Project/Data/GameFlow/Build/CastleKit.asset",
+      "ModuleSize": 5.0,
+      "BattlementHeightScale": 1.6,
+      "CrenellationHeightScale": 1.39770114,
+      "BattlementDrop": 0.992,
+      "CornerStairStretch": 1.12,
+      "BreachHalfWidth": 0.7,
+      "missingPrefabs": []
+    }
+  ],
+  "materialCount": 3,
+  "materialIssues": []
+}

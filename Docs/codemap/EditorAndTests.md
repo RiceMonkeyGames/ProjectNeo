@@ -1,5 +1,7 @@
 # Editor Setup & Test Scripts
 
+SIEGE-46 coverage: `CastleKitTiledMeshTests` checks native UV density, cut end faces, unchanged floor area/footprint and widened stair treads with translated side members. `CastleKitRoomSurfacePlayTests` loads `Scenes/SyntyGridSpike.unity` through `EditorSceneManager`, checks native tread height against room-ramp collision on every seeded room flight, and checks complete local paths through both flights and their landing. See [audit and fix evidence](CastleKitAudit.md). Both suites preserve source meshes; no generated visual meshes are saved as assets.
+
 Last Updated: 2026-11-21 16:13:08 (KST)
 
 > Purpose: Map of Editor setup menus, build scripts, and EditMode/PlayMode test suites. | Parent: [codemap/README](README.md) | Related: [UnityCLI](../workflow/UnityCLI.md), [Status](../plan/Status.md)

@@ -108,6 +108,8 @@ namespace ProjectNeo.Walls
         // 값: 0 꽉 찬 층, 1 방 층, 2 이상 지붕 판을 둔 맨 윗 방 층(계단 짜임별).
         readonly Dictionary<PlacedStructure, int> hollowRooms = new Dictionary<PlacedStructure, int>();
         readonly List<PlacedStructure> goneStructures = new List<PlacedStructure>();
+        readonly Dictionary<(Mesh source, Vector3 fit), Mesh> fittedMeshes =
+            new Dictionary<(Mesh source, Vector3 fit), Mesh>();
         // 조각마다 짓는 중·문 열림 상태. 바뀌면 다시 맞춘다.
         readonly Dictionary<PlacedStructure, int> watched = new Dictionary<PlacedStructure, int>();
         Transform container;
@@ -671,10 +673,38 @@ namespace ProjectNeo.Walls
                 if (low) piece.transform.localPosition -= new Vector3(0f, settings.BattlementDrop, 0f);
                 piece.transform.localScale = uniform * new Vector3(stretchX * placement.StretchX, rise * placement.ScaleY,
                     (placement.MirrorZ ? -1f : 1f) * stretch * placement.StretchZ);
+                FitTexturedPiece(piece, placement.Piece);
                 if (!battlementColliders && IsBattlement(placement.Piece)) StripCollision(piece);
                 hasColliders |= piece.GetComponentInChildren<Collider>(true) != null;
             }
             return root;
+        }
+
+        void FitTexturedPiece(GameObject piece, CastleKitPiece kind)
+        {
+            bool floor = kind == CastleKitPiece.Floor || kind == CastleKitPiece.FloorHalf;
+            bool stairs = kind == CastleKitPiece.RoomStairs;
+            if (!floor && !stairs && kind != CastleKitPiece.RoomPost) return;
+            Vector3 scale = piece.transform.localScale;
+            if (scale.y <= 0f || scale.x <= 0f || scale.z <= 0f
+                || (Mathf.Approximately(scale.x, scale.y) && Mathf.Approximately(scale.z, scale.y))) return;
+            if (stairs && !Mathf.Approximately(scale.x, scale.y)) return;
+            float uniform = floor || stairs ? scale.y : Mathf.Max(scale.x, scale.z);
+            Vector3 fit = scale / uniform;
+            foreach (MeshFilter filter in piece.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Mesh source = filter.sharedMesh;
+                if (source == null) continue;
+                var key = (source, fit);
+                if (!fittedMeshes.TryGetValue(key, out Mesh mesh))
+                {
+                    mesh = stairs ? CastleKitStairMesh.Create(source, settings.StairWidth, settings.StairWidth * fit.z)
+                        : CastleKitTiledMesh.Create(source, fit);
+                    fittedMeshes.Add(key, mesh);
+                }
+                filter.sharedMesh = mesh;
+            }
+            piece.transform.localScale = Vector3.one * uniform;
         }
 
         // 칸 조각을 정적 배칭으로 묶고 합친 메쉬를 돌려준다(성문 칸·에디터 모드는 묶지 않는다).
@@ -738,6 +768,8 @@ namespace ProjectNeo.Walls
             Unsubscribe();
             foreach (Built entry in built.Values) Discard(entry);
             built.Clear();
+            foreach (Mesh mesh in fittedMeshes.Values) if (mesh != null) Destroy(mesh);
+            fittedMeshes.Clear();
         }
     }
 }
