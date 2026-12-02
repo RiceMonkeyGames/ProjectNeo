@@ -241,7 +241,7 @@ namespace ProjectNeo.Combat
             if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Walls.WallDropTraveller.HandleAI(this)) return;
             if (actor.Health == null || actor.Health.IsDead || !agent.enabled || !agent.isOnNavMesh) return;
             UpdateLodTier();
-            agent.speed = actor.Stats.GetValue(StatType.MoveSpeed);
+            agent.speed = actor.IsMovementLocked ? 0f : actor.Stats.GetValue(StatType.MoveSpeed);
             agent.acceleration = settings.Acceleration;
             agent.angularSpeed = settings.TurnSpeed;
             decisionRemaining -= Time.deltaTime;

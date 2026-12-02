@@ -23,6 +23,8 @@ namespace ProjectNeo.Siege
         bool launched;
         PlacedSiegeWeapon source;
         Collider footing;
+        CharacterActor directTarget;
+        Collider directContact;
 
         public static IReadOnlyList<CannonShell> Active => active;
         public Vector3 Velocity => velocity;
@@ -34,6 +36,7 @@ namespace ProjectNeo.Siege
             PlacedSiegeWeapon weapon = null)
         {
             transform.position = origin;
+            if (launchVelocity.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(launchVelocity);
             velocity = launchVelocity;
             settings = cannon;
             team = shooter;
@@ -60,6 +63,7 @@ namespace ProjectNeo.Siege
             if (length > 0f && TryFindImpact(from, step / length, length, out Vector3 impact))
             {
                 transform.position = impact;
+                if (velocity.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(velocity);
                 Explode(impact);
                 return;
             }
@@ -72,12 +76,16 @@ namespace ProjectNeo.Siege
         bool TryFindImpact(Vector3 origin, Vector3 direction, float distance, out Vector3 point)
         {
             point = default;
+            directTarget = null;
+            directContact = null;
             float nearest = float.PositiveInfinity;
             foreach (RaycastHit hit in Physics.RaycastAll(origin, direction, distance, ~0, QueryTriggerInteraction.Ignore))
             {
                 if (hit.distance >= nearest || ShouldPass(hit.collider)) continue;
                 nearest = hit.distance;
                 point = hit.point;
+                directTarget = hit.collider.GetComponentInParent<CharacterActor>();
+                directContact = hit.collider;
             }
             return nearest < float.PositiveInfinity;
         }
@@ -99,8 +107,22 @@ namespace ProjectNeo.Siege
             if (HasExploded) return;
             HasExploded = true;
             launched = false;
-            ApplyBlast(point);
+            if (settings.DirectHitOnly)
+            {
+                if (directTarget != null && directTarget.Health != null && !directTarget.Health.IsDead
+                    && CannonBlast.ShouldDamage(team, directTarget.Team, settings.FriendlyFire))
+                {
+                    directTarget.ReceiveDamage(DamageRules.Calculate(settings.CenterDamage,
+                        directTarget.Stats.GetValue(StatType.Defense), settings.MinimumDamage));
+                    if (settings.KnockbackDistance > 0f || settings.ImmobilizeSeconds > 0f)
+                        ImpactMotion.On(directTarget).Apply(velocity, settings.KnockbackDistance,
+                            settings.KnockbackSeconds, settings.ImmobilizeSeconds);
+                }
+            }
+            else ApplyBlast(point);
             Exploded?.Invoke(this, point);
+            if (settings.DirectHitOnly && directContact != null && TryGetComponent(out StuckArrow bolt)
+                && bolt.Stick(directContact, 0f)) return;
             Destroy(gameObject);
         }
 

@@ -753,6 +753,7 @@ namespace ProjectNeo.Siege
 
         void UpdateClimb()
         {
+            if (Actor.IsMovementLocked) { FollowLadderTilt(); return; }
             if (ladder == null) { Drop(); return; }
             if (ladder.State.PushProgress > 0f) { FollowLadderTilt(); return; }
             climbProgress += Time.deltaTime / ladder.ClimbSeconds;

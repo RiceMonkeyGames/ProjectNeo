@@ -45,10 +45,10 @@ namespace ProjectNeo.Tests
         }
 
         // 적이 오는 바깥쪽을 향하도록 가장 바깥 성벽 앞에 보루를 짓고 실제 대포를 단다(SIEGE-11: 무기는 보루에만).
-        PlacedSiegeWeapon MountFacingOutward()
+        PlacedSiegeWeapon MountFacingOutward(string weaponId = "cannon")
         {
             SiegeWeaponDefinition cannon = economy.Table.Weapons.Select(entry => entry.weapon)
-                .First(definition => definition != null && definition.Id == "cannon");
+                .First(definition => definition != null && definition.Id == weaponId);
             Vector3 outward = world.transform.TransformDirection(
                 new Vector3(battle.Settings.Outward.x, 0f, battle.Settings.Outward.y)).normalized;
             CastleTierTestSupport.Raise(CastleTierTestSupport.Bastions); // 보루는 2등급부터(SIEGE-28)
@@ -63,6 +63,58 @@ namespace ProjectNeo.Tests
                 Vector3.Dot(ConstructionWorld.RotateMountPose(top, r).rotation * Vector3.forward, outward)).First();
             Assert.IsTrue(world.TryMount(cannon, support, "top", out PlacedSiegeWeapon weapon, rotation));
             return weapon;
+        }
+
+        [UnityTest]
+        public IEnumerator RealBallista_IsSelectable_PersistsById_ArmsAndCanBeManned()
+        {
+            var hud = Object.FindAnyObjectByType<ConstructionHud>(FindObjectsInactive.Include);
+            var definition = hud.Weapons.Single(w => w.Id == "ballista");
+            Assert.AreEqual(30, economy.Table.CostOf(definition));
+            Assert.AreSame(definition, battle.Settings.RunContent.Weapon("ballista"));
+            PlacedSiegeWeapon weapon = MountFacingOutward("ballista");
+            var ballista = weapon.GetComponent<CannonModule>();
+            Assert.IsTrue(ballista.Settings.DirectHitOnly);
+            Assert.IsFalse(ballista.Armed);
+            Assert.AreEqual(0, weapon.GetComponentsInChildren<Collider>(true).Length);
+            for (int i = 0; i < 600 && (world.IsRebuilding || world.RebuildPending); i++) yield return null;
+            Assert.IsTrue(battle.TryStartBattle());
+            yield return null;
+            Assert.IsTrue(ballista.Armed);
+            var input = Object.FindAnyObjectByType<PlayerInputController>();
+            var motor = input.GetComponent<CharacterController>();
+            motor.enabled = false;
+            input.transform.position = ballista.transform.position - ballista.Facing * 1.2f + Vector3.up * 0.05f;
+            motor.enabled = true;
+            var view = Object.FindAnyObjectByType<FirstPersonCamera>();
+            view.SetOrientation(Mathf.Atan2(ballista.Facing.x, ballista.Facing.z) * Mathf.Rad2Deg, 10f);
+            Physics.SyncTransforms();
+            var op = input.GetComponent<CannonOperator>();
+            Assert.IsTrue(op.TryMan(ballista));
+            Assert.IsTrue(ballista.IsManned);
+            var gameHud = Object.FindAnyObjectByType<GameFlowHud>();
+            StringAssert.Contains("발리스타", gameHud.CannonHint());
+            yield return null; yield return null;
+            Canvas.ForceUpdateCanvases();
+            Transform reload = gameHud.transform.Find("CannonReticlePanel/State");
+            Transform controls = gameHud.transform.Find("MountedWeaponControls");
+            Assert.IsNotNull(reload);
+            Assert.IsNotNull(controls);
+            var reloadCorners = new Vector3[4]; var controlCorners = new Vector3[4];
+            ((RectTransform)reload).GetWorldCorners(reloadCorners);
+            ((RectTransform)controls).GetWorldCorners(controlCorners);
+            Assert.Greater(reloadCorners[0].y, controlCorners[1].y, "Reload and control prompts need separate screen areas.");
+            var prompt = gameHud.GetComponent<MountedWeaponPrompt>();
+            Assert.IsTrue(prompt.IsShowing);
+            Assert.AreEqual(op.FireKey, prompt.FireKeyText);
+            Assert.AreEqual(op.InteractKey, prompt.LeaveKeyText);
+            Assert.IsFalse(gameHud.transform.Find("ContextPrompt").gameObject.activeSelf);
+            Assert.IsTrue(op.FireAt(ballista.Muzzle + ballista.Facing * 20f));
+            Assert.IsFalse(ballista.Reload.IsReady);
+            op.Leave();
+            Assert.IsFalse(ballista.IsManned);
+            weapon.ReceiveDamage(weapon.Health.Maximum);
+            Assert.IsTrue(weapon.IsRemoved);
         }
 
         [UnityTest]

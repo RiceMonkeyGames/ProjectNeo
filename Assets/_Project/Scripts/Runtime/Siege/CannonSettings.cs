@@ -25,6 +25,11 @@ namespace ProjectNeo.Siege
         [SerializeField, Min(0.1f)] float shellLifetime = 10f;
         [SerializeField, Min(0.01f)] float targetSearchInterval = 0.25f;
         [SerializeField] bool friendlyFire;
+        [Tooltip("발리스타: 폭발 없이 처음 맞은 유닛 하나에만 피해를 준다.")]
+        [SerializeField] bool directHitOnly;
+        [SerializeField, Min(0f)] float knockbackDistance;
+        [SerializeField, Min(0.01f)] float knockbackSeconds = 0.22f;
+        [SerializeField, Min(0f)] float immobilizeSeconds;
         [Header("Auto targeting (SIEGE-33)")]
         [SerializeField, Min(0f)] float ladderClimberThreatWeight = 3f;
         [SerializeField, Min(0f)] float siegeBreakerThreatWeight = 3f;
@@ -56,6 +61,10 @@ namespace ProjectNeo.Siege
         public float TargetSearchInterval => targetSearchInterval;
         /// <summary>켜면 아군과 우리 성벽도 폭발 피해를 받는다. 현재 기본값은 꺼짐.</summary>
         public bool FriendlyFire => friendlyFire;
+        public bool DirectHitOnly => directHitOnly;
+        public float KnockbackDistance => Mathf.Max(0f, knockbackDistance);
+        public float KnockbackSeconds => Mathf.Max(0.01f, knockbackSeconds);
+        public float ImmobilizeSeconds => Mathf.Max(0f, immobilizeSeconds);
         /// <summary>자동 사격 무리 점수에서 사다리를 세우거나 오르는 적 한 명의 가중치(일반 적 1).</summary>
         public float LadderClimberThreatWeight => ladderClimberThreatWeight;
         /// <summary>성문·성벽·대포를 부수러 가거나 부수는 적 한 명의 가중치.</summary>
@@ -74,7 +83,8 @@ namespace ProjectNeo.Siege
             float autoScatterRadius = 2f, float shellSpeed = 30f, float shellGravity = 9.81f, bool friendlyFire = false,
             float manualAimHalfAngle = 90f, float swivelSpeed = 180f, float ladderClimberThreatWeight = 3f,
             float siegeBreakerThreatWeight = 3f, float rangedThreatWeight = 1.5f, int maxTargetAttempts = 3,
-            int trajectoryCheckSegments = 12, float trajectoryImpactTolerance = 1.5f)
+            int trajectoryCheckSegments = 12, float trajectoryImpactTolerance = 1.5f, bool directHitOnly = false,
+            float knockbackDistance = 0f, float knockbackSeconds = 0.22f, float immobilizeSeconds = 0f)
         {
             var value = CreateInstance<CannonSettings>();
             value.minimumRange = Mathf.Max(0f, minimumRange);
@@ -88,6 +98,10 @@ namespace ProjectNeo.Siege
             value.shellSpeed = Mathf.Max(0.1f, shellSpeed);
             value.shellGravity = Mathf.Max(0.1f, shellGravity);
             value.friendlyFire = friendlyFire;
+            value.directHitOnly = directHitOnly;
+            value.knockbackDistance = Mathf.Max(0f, knockbackDistance);
+            value.knockbackSeconds = Mathf.Max(0.01f, knockbackSeconds);
+            value.immobilizeSeconds = Mathf.Max(0f, immobilizeSeconds);
             value.manualAimHalfAngle = Mathf.Clamp(manualAimHalfAngle, 0f, 180f);
             value.swivelSpeed = Mathf.Max(1f, swivelSpeed);
             value.ladderClimberThreatWeight = Mathf.Max(0f, ladderClimberThreatWeight);

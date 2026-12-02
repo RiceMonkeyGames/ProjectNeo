@@ -83,7 +83,7 @@ namespace ProjectNeo.Siege
         }
 
         /// <summary>지금 쓰는 목표 전략.</summary>
-        public ICannonTargetSelector Selector => selector ??= settings != null
+        public ICannonTargetSelector Selector => selector ??= settings != null && !settings.DirectHitOnly
             ? ClusterThreatCannonTargetSelector.From(settings)
             : new NearestCannonTargetSelector();
         public void SetRandom(IRandomSource value) => random = value;
@@ -161,7 +161,9 @@ namespace ProjectNeo.Siege
                 if (actor == null || actor.Team == team || actor.gameObject.scene != gameObject.scene
                     || actor.Health == null || actor.Health.IsDead) continue;
                 candidateActors.Add(actor);
-                candidates.Add(new CannonTargetCandidate(actor.transform.position, actor.Threat));
+                Vector3 position = settings.DirectHitOnly && actor.Body != null && actor.Body.enabled
+                    ? actor.Body.bounds.center : actor.transform.position;
+                candidates.Add(new CannonTargetCandidate(position, actor.Threat));
             }
             CannonAimContext context = AimContext;
             ICannonTargetSelector strategy = Selector;

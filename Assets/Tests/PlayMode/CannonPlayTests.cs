@@ -150,6 +150,148 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
+        public IEnumerator BallistaBolt_HitsOnlyFirstEnemy_WithoutSplashOrPenetration()
+        {
+            CannonModule ballista = MountCannon(Own(CannonSettings.Create(directHitOnly: true,
+                shellSpeed: 60f, centerDamage: 60f, reloadSeconds: 4f, autoScatterRadius: 0f)));
+            CharacterActor first = Dummy(Ground(ballista, 12f), CombatTeam.Hostile);
+            CharacterActor behind = Dummy(Ground(ballista, 14f), CombatTeam.Hostile);
+            CharacterActor beside = Dummy(Ground(ballista, 12f, 1.2f), CombatTeam.Hostile);
+            CharacterActor ally = Dummy(Ground(ballista, 8f), CombatTeam.Allied);
+            Physics.SyncTransforms();
+            Assert.IsInstanceOf<NearestCannonTargetSelector>(ballista.Selector);
+            ballista.SetArmed(true);
+            Assert.IsTrue(ballista.TryAutoFire());
+            ballista.SetManned(true); // Test one shot only.
+            yield return WaitForShells();
+            float damage = DamageRules.Calculate(60f, first.Stats.GetValue(StatType.Defense), 1f);
+            Assert.AreEqual(first.Health.Maximum - damage, first.Health.Current, 0.01f);
+            foreach (CharacterActor untouched in new[] { behind, beside, ally })
+                Assert.AreEqual(untouched.Health.Maximum, untouched.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator BallistaBolt_StopsAtObstacle_WithoutDamagingNearbyEnemy()
+        {
+            CannonModule ballista = MountCannon(Own(CannonSettings.Create(directHitOnly: true,
+                shellSpeed: 60f, autoScatterRadius: 0f)));
+            CharacterActor target = Dummy(Ground(ballista, 12f), CombatTeam.Hostile);
+            var obstacle = Own(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            SceneManager.MoveGameObjectToScene(obstacle, scene);
+            obstacle.transform.position = Ground(ballista, 11f) + Vector3.up * 3f;
+            obstacle.transform.localScale = new Vector3(4f, 6f, 0.3f);
+            Physics.SyncTransforms();
+            ballista.SetArmed(true);
+            ballista.SetManned(true);
+            Assert.IsTrue(ballista.FireAt(target.Body.bounds.center));
+            yield return WaitForShells();
+            Assert.AreEqual(target.Health.Maximum, target.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator BallistaBolt_EmbedsInEnemy_FollowsIt_AndExpiresWithoutRepeatedDamage()
+        {
+            CannonModule ballista = MountCannon(Own(CannonSettings.Create(directHitOnly: true,
+                shellSpeed: 28f, centerDamage: 1f, autoScatterRadius: 0f)));
+            CharacterActor target = Dummy(Ground(ballista, 12f), CombatTeam.Hostile);
+            var sticking = Own(StuckArrowSettings.Create(lifetime: 0.6f));
+            CannonShell shot = null;
+            ballista.Fired += (_, shell) => { shot = shell; shell.gameObject.AddComponent<StuckArrow>().Configure(sticking); };
+            Physics.SyncTransforms();
+            Assert.IsTrue(ballista.FireAt(target.Body.bounds.center));
+            for (int i = 0; i < 60 && shot != null && !shot.GetComponent<StuckArrow>().IsStuck; i++) yield return null;
+            Assert.IsNotNull(shot);
+            Assert.IsTrue(shot.GetComponent<StuckArrow>().IsStuck);
+            float health = target.Health.Current;
+            Assert.Less(health, target.Health.Maximum);
+            Vector3 before = shot.transform.position;
+            target.transform.position += Vector3.right * 2f;
+            yield return null;
+            Assert.AreEqual(2f, shot.transform.position.x - before.x, 0.01f);
+            for (int i = 0; i < 40 && shot != null; i++) yield return null;
+            Assert.IsTrue(shot == null);
+            Assert.AreEqual(health, target.Health.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator BallistaBolt_EmbedsInWall_AndDisappearsWhenItsAnchorIsRemoved()
+        {
+            CannonModule ballista = MountCannon(Own(CannonSettings.Create(directHitOnly: true, shellSpeed: 28f)));
+            var wall = Own(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            SceneManager.MoveGameObjectToScene(wall, scene);
+            wall.transform.position = Ground(ballista, 12f) + Vector3.up * 1.5f;
+            wall.transform.localScale = new Vector3(3f, 3f, 0.4f);
+            var sticking = Own(StuckArrowSettings.Create());
+            CannonShell shot = null;
+            ballista.Fired += (_, shell) => { shot = shell; shell.gameObject.AddComponent<StuckArrow>().Configure(sticking); };
+            Physics.SyncTransforms();
+            Assert.IsTrue(ballista.FireAt(wall.transform.position));
+            for (int i = 0; i < 60 && shot != null && !shot.GetComponent<StuckArrow>().IsStuck; i++) yield return null;
+            Assert.IsNotNull(shot);
+            Assert.IsTrue(shot.GetComponent<StuckArrow>().IsStuck);
+            Assert.AreSame(wall.transform, shot.GetComponent<StuckArrow>().Anchor);
+            Object.Destroy(wall);
+            yield return null; yield return null;
+            Assert.IsTrue(shot == null);
+        }
+
+        [UnityTest]
+        public IEnumerator ImpactMotion_PushesWithoutCrossingWall_ThenReleasesMovementLock()
+        {
+            CannonModule ballista = MountCannon(Own(CannonSettings.Create()));
+            CharacterActor target = Dummy(Ground(ballista, 12f), CombatTeam.Hostile);
+            var wall = Own(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            SceneManager.MoveGameObjectToScene(wall, scene);
+            wall.transform.position = target.transform.position + Vector3.up * 1.5f + ballista.Facing * 1.5f;
+            wall.transform.localScale = new Vector3(3f, 3f, 0.3f);
+            Physics.SyncTransforms();
+            Vector3 origin = target.transform.position;
+            var effect = ImpactMotion.On(target);
+            Assert.IsTrue(effect.Apply(ballista.Facing, 3f, 0.2f, 0.6f));
+            Assert.IsTrue(target.IsMovementLocked);
+            for (int i = 0; i < 10; i++) yield return null;
+            float travel = Vector3.Dot(target.transform.position - origin, ballista.Facing);
+            Assert.Greater(travel, 0.2f);
+            Assert.Less(travel, 1.5f, "The body must stop before the obstacle.");
+            Assert.IsTrue(target.IsMovementLocked);
+            for (int i = 0; i < 30; i++) yield return null;
+            Assert.IsFalse(target.IsMovementLocked);
+        }
+
+        [UnityTest]
+        public IEnumerator BallistaImpact_LocksNavAgentDuringPush_ThenRestoresItsMovement()
+        {
+            CannonModule ballista = MountCannon(Own(CannonSettings.Create(directHitOnly: true,
+                shellSpeed: 28f, centerDamage: 1f, knockbackDistance: 2f, knockbackSeconds: 0.2f,
+                immobilizeSeconds: 0.8f, autoScatterRadius: 0f)));
+            CharacterActor target = Dummy(Ground(ballista, 12f), CombatTeam.Hostile);
+            Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(target.transform.position,
+                out UnityEngine.AI.NavMeshHit ground, 3f, UnityEngine.AI.NavMesh.AllAreas));
+            target.transform.position = ground.position;
+            var agent = target.gameObject.AddComponent<UnityEngine.AI.NavMeshAgent>();
+            agent.radius = 0.3f;
+            Assert.IsTrue(agent.Warp(ground.position));
+            Physics.SyncTransforms();
+            Vector3 origin = target.transform.position;
+            Assert.IsTrue(ballista.FireAt(target.Body.bounds.center));
+            for (int i = 0; i < 60 && !target.IsMovementLocked; i++) yield return null;
+            Assert.IsTrue(target.IsMovementLocked, "The physical bolt impact applies the movement effect.");
+            Assert.Less(target.Health.Current, target.Health.Maximum);
+            agent.SetDestination(origin + ballista.Facing * 10f);
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.AreEqual(0f, agent.speed);
+            Assert.That(Vector3.Dot(target.transform.position - origin, ballista.Facing), Is.EqualTo(2f).Within(0.2f));
+            Vector3 held = target.transform.position;
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.IsTrue(target.IsMovementLocked);
+            Assert.Less(Vector3.Distance(held, target.transform.position), 0.05f);
+            for (int i = 0; i < 40; i++) yield return null;
+            Assert.IsFalse(target.IsMovementLocked);
+            Assert.AreEqual(target.Stats.GetValue(StatType.MoveSpeed), agent.speed);
+            Assert.Greater(Vector3.Dot(target.transform.position - origin, ballista.Facing), 2.1f);
+        }
+
+        [UnityTest]
         public IEnumerator Cannon_IgnoresEnemiesBehind_InsideMinimumRange_OrBeyondMaximumRange()
         {
             CannonModule cannon = MountCannon(Own(CannonSettings.Create(autoScatterRadius: 0f)));

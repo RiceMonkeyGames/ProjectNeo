@@ -30,6 +30,7 @@ namespace ProjectNeo.UI
         [SerializeField] GameBattleController battle;
         [SerializeField] TMP_Text battleStatus;
         [SerializeField] CannonOperator cannonOperator;
+        [SerializeField] MountedWeaponPrompt mountedControls;
         [Tooltip("조준점 바로 아래 상호작용 안내(UI-06). 비어 있으면 예전처럼 아래 안내 줄에 키 목록과 함께 적는다.")]
         [SerializeField] TMP_Text contextPrompt;
         // 조준점 아래 안내의 키 칸(UI-07 A안). 있으면 키는 이 칸에, 행동 글은 contextPrompt에 따로 쓴다.
@@ -90,6 +91,7 @@ namespace ProjectNeo.UI
 
         /// <summary>전투 중 대포 탑승·조작 안내(SIEGE-02).</summary>
         public void ConfigureCannon(CannonOperator controller) => cannonOperator = controller;
+        public void ConfigureMountedControls(MountedWeaponPrompt controls) => mountedControls = controls;
 
         public void ConfigureInteraction(GamePhaseView view, PreparationInteraction controller, TMP_Text hint, GameObject reticle)
         { phaseView = view; interaction = controller; interactionHint = hint; explorationReticle = reticle; }
@@ -353,9 +355,8 @@ namespace ProjectNeo.UI
             if (cannonOperator != null && !string.IsNullOrEmpty(cannonOperator.Message)) notice = cannonOperator.Message;
             if (manned != null)
             {
-                string reload = manned.Reload.IsReady ? "장전됨" : $"재장전 {Mathf.FloorToInt(manned.Reload.Progress * 100f)}%";
                 key = cannonOperator.FireKey;
-                action = $"발사 · {reload} · {cannonOperator.InteractKey}/Esc 내리기";
+                action = mountedControls != null ? "발사" : $"발사 · {cannonOperator.InteractKey} 내리기";
                 return;
             }
             foreach (var ladder in battle.Ladders)
@@ -379,7 +380,7 @@ namespace ProjectNeo.UI
             if (action.Length == 0 && cannonOperator != null && cannonOperator.Nearby != null)
             {
                 key = cannonOperator.InteractKey;
-                action = "대포 잡기";
+                action = cannonOperator.Nearby.Weapon.Definition.DisplayName + " 잡기";
             }
         }
 
@@ -411,10 +412,26 @@ namespace ProjectNeo.UI
 
         void ShowContextPrompt(bool visible)
         {
+            if (mountedControls != null && cannonOperator != null && cannonOperator.Manned != null) visible = false;
             // 글과 그 배경(부모)을 함께 켜고 끈다. 아래 안내 줄(interactionHint)과 같은 짜임이다.
             GameObject box = contextPrompt != null ? contextPrompt.transform.parent.gameObject : null;
+            // 수성 무기 재장전 표시는 조준점 바로 아래, 조작 키 안내는 그보다 아래에 둔다.
+            if (box != null)
+            {
+                if (!contextPositionCached)
+                {
+                    contextRestPosition = ((RectTransform)box.transform).anchoredPosition;
+                    contextPositionCached = true;
+                }
+                var area = (RectTransform)box.transform;
+                area.anchoredPosition = cannonOperator != null && cannonOperator.Manned != null
+                    ? contextRestPosition + new Vector2(0f, -82f) : contextRestPosition;
+            }
             if (box != null && box.activeSelf != visible) box.SetActive(visible);
         }
+
+        bool contextPositionCached;
+        Vector2 contextRestPosition;
 
         string WorkWarning()
         {
@@ -459,17 +476,19 @@ namespace ProjectNeo.UI
                 string reload = manned.Reload.IsReady
                     ? "장전됨"
                     : $"재장전 {Mathf.FloorToInt(manned.Reload.Progress * 100f)}%";
-                string text = $"대포 - {cannonOperator.FireKey} 발사 - {cannonOperator.InteractKey}/Esc 내리기 - {reload}";
+                string text = $"{manned.Weapon.Definition.DisplayName} - {cannonOperator.FireKey} 발사 - {cannonOperator.InteractKey} 내리기 - {reload}";
                 if (!string.IsNullOrEmpty(cannonOperator.Message)) text += "\n" + cannonOperator.Message;
                 return text;
             }
             return cannonOperator.Nearby != null
-                ? $"{cannonOperator.InteractKey} - 대포 잡기"
+                ? $"{cannonOperator.InteractKey} - {cannonOperator.Nearby.Weapon.Definition.DisplayName} 잡기"
                 : string.Empty;
         }
 
         void Refresh(GamePhase phase)
         {
+            if (battle != null && (phase == GamePhase.Preparation || phase == GamePhase.Battle))
+                phaseLabel.transform.parent.gameObject.SetActive(false);
             startBattleButton.SetActive(battle == null && phase == GamePhase.Preparation);
             victoryButton.SetActive(battle == null && phase == GamePhase.Battle);
             defeatButton.SetActive(battle == null && phase == GamePhase.Battle);

@@ -24,5 +24,7 @@ MonoBehaviour:
   weapons:
   - weapon: {fileID: 11400000, guid: dcd5362db7ff6a84db2f93ac232125a8, type: 2}
     gold: 30
+  - weapon: {fileID: 11400000, guid: 7e13fe5452616774d9cff4884c95b0fe, type: 2}
+    gold: 30
   olderRefundRatio: 0.5
   repairGoldPerHealth: 0.05

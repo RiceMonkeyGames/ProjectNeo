@@ -441,6 +441,7 @@ namespace ProjectNeo.Siege
 
         void Fly(Vector3 point, bool faceMotion)
         {
+            if (Actor.IsMovementLocked) return;
             // 공격 판정을 기다리는 동안에는 자리를 지킨다.
             if (Actor.IsAttacking) return;
             Vector3 next = flyer.Movement.Step(transform.position, point, cruiseHeight,

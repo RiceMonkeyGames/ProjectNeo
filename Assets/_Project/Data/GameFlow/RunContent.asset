@@ -87,6 +87,7 @@ MonoBehaviour:
   - 67b582854151fb14dab06c9f4c9f2183
   weapons:
   - {fileID: 11400000, guid: dcd5362db7ff6a84db2f93ac232125a8, type: 2}
+  - {fileID: 11400000, guid: 7e13fe5452616774d9cff4884c95b0fe, type: 2}
   perks:
   - {fileID: 11400000, guid: 34c617b06334ec84bb005b07bc0a6f7c, type: 2}
   - {fileID: 11400000, guid: bb104755b9bba71428db659e015aa369, type: 2}

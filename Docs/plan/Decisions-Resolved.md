@@ -4,6 +4,12 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Reference archive of already-resolved `Q-*` decisions and detailed implementation records. | Parent: [INDEX](../INDEX.md) | Related: [Decisions-Pending](Decisions-Pending.md), [design/README](../design/README.md)
 
+## SIEGE-47: Kingdom cannon and mounted ballista
+
+The user approved applying the FantasyKingdom cannon and fixed ballista models, and chose a single-target bolt for the ballista, with automatic and F-mounted manual firing. Follow-up: embed bolts at impact; slow their visible flight for weight; apply knockback plus brief immobilization. The user also requested hiding edit-time Game HUD clutter and fixing overlapping reload/control prompts while manning a ballista. Numerical balance values remain temporary data. See [WallsAndSiege](../design/WallsAndSiege.md), *Mounted ballista*.
+
+Manned control hint revision: show fire and leave on separate rows, each with a keycap; show only the F/interact key for leaving. Esc continues to work as an unadvertised alternative.
+
 ## SIEGE-41: Preserve wall access stair proportions and textures
 
 The user prioritizes source asset proportions and undistorted textures over a compact footprint. Replace the cramped wall-side entrance and narrow passages/turning landings with roomier access. Avoid non-uniform scaling of textured stair components; assemble repeated modules instead. The user approved the wall-parallel U-shaped preview with a town-side entrance, broad turning landings and a wall-side return flight. Keep floor modules at native size; choose and uniformly scale source stair variants for the local rise. See [wall access stair revision](../design/WallsAndSiege.md#wall-access-stair-revision-siege-41).

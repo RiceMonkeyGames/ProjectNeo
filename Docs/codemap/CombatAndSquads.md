@@ -8,6 +8,8 @@ Last Updated: 2026-11-21 21:08:03 (KST)
 
 Base path: `Assets/_Project/Scripts/Runtime/`. Assembly: `ProjectNeo.Runtime`. Namespace: `ProjectNeo.<Folder>`.
 
+SIEGE-47: `Combat/ImpactMotion` applies collision-constrained knockback followed by a timed movement lock; `ImpactMotionRules.DistanceAt` is the pure, frame-independent ease-out distance rule. `CharacterActor.IsMovementLocked` is separate from attack stagger. `UnitCombatAI` sets agent speed to zero during the lock, `FlyerBrain` pauses flight, and `SiegeAttackerBrain` pauses climb progress while keeping the current rung. Ground displacement uses a physical sphere sweep and the agent's NavMesh raycast, preserving the path for movement to resume. Death/disable clears the lock; bosses keep their established crowd-control immunity. Ballista values are in `CannonSettings`.
+
 | Folder | Key Classes | Role |
 |---|---|---|
 | Core | `RandomSource`, `WeightedPool`, `Unlockable` | Seed-based random generator, weighted selection pool, common unlock types and interfaces. |

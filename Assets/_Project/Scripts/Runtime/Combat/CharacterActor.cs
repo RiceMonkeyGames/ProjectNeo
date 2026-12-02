@@ -78,6 +78,8 @@ namespace ProjectNeo.Combat
         public bool IsStaggered => staggerRemaining > 0f;
         public float StaggerRemaining => staggerRemaining;
         public bool IsOnLadder { get; private set; }
+        /// <summary>적중 효과의 이동불가. 공격 경직과 별개이며 이동 처리만 읽는다.</summary>
+        public bool IsMovementLocked { get; internal set; }
         public void SetOnLadder(bool value)
         {
             IsOnLadder = value;

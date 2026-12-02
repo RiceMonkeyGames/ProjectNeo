@@ -64,6 +64,18 @@ Other packs in the submodule (modern, sci-fi, zombie, seasonal and so on) are ou
 |---|---|
 | `Prefabs/UnitBattlePrototype/StraightProjectile` (every ranged unit) | `PolygonFantasyKingdom/Prefabs/Weapons/SM_Prop_Arrow_01_Optimized` ([view](art-assets/PolygonFantasyKingdom__SM_Prop_Arrow_01_Optimized.png)) |
 
+### Siege weapons (`SiegeWeaponArtSetup`, menu `ProjectNeo/Setup/Apply Cannon and Mounted Ballista (SIEGE-47)`; SIEGE-47)
+
+| Project prefab | Source model |
+|---|---|
+| `Prefabs/ConstructionPrototype/Cannon` | `PolygonFantasyKingdom/Prefabs/SiegeEngines/SM_Wep_Cannon_01` ([view](art-assets/PolygonFantasyKingdom__SM_Wep_Cannon_01.png)) |
+| `Prefabs/ConstructionPrototype/Ballista` | `PolygonFantasyKingdom/Prefabs/SiegeEngines/SM_Wep_Ballista_Mounted_01` ([view](art-assets/PolygonFantasyKingdom__SM_Wep_Ballista_Mounted_01.png)) |
+| `Prefabs/ConstructionPrototype/BallistaBolt` | `PolygonFantasyKingdom/Prefabs/SiegeEngines/SM_Wep_Ballista_Projectile_01` ([view](art-assets/PolygonFantasyKingdom__SM_Wep_Ballista_Projectile_01.png)) |
+
+Uniform source scale 0.65 is preserved after the mount applies its data-defined root size. Models are collider-free children of `Visual`; material copies live in `Assets/_Project/Art/SiegeWeapons/Materials`. The loaded ballista bolt is hidden during reload by `SiegeWeaponVisual`. Game construction choices, build costs and run content include the ballista. The setup preserves existing numerical tuning when repeated.
+
+Ballista impact follow-up: the bolt prefab carries `StuckArrow` with the existing arrow retention settings (30 seconds, shared cap 100). It embeds at impact, follows a hit body/bone, and is cleared with siege projectiles when the battle ends. This changes the projectile lifecycle, not the source model.
+
 ### Castle pieces (`CastleWallArtSetup`, menu `ProjectNeo/Setup/Apply Castle Wall Art`; ART-06)
 
 | Prefab | Model |
