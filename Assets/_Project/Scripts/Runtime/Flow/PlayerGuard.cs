@@ -95,15 +95,34 @@ namespace ProjectNeo.Flow
             state.Tick(deltaTime, pressed && melee, held && melee, HasSelection, CanGuard);
         }
 
-        public float FilterDamage(float damage, CharacterActor attacker)
+        /// <summary>마지막으로 패리한 시각(<see cref="Time.time"/>, COMBAT-22). 패리한 적이 없으면 음의 무한대다.</summary>
+        public float LastParryTime { get; private set; } = float.NegativeInfinity;
+        /// <summary>패리할 때마다 늘어나는 수(COMBAT-22). 테스트와 표시가 읽는다.</summary>
+        public int ParryCount { get; private set; }
+
+        public float FilterDamage(float damage, CharacterActor attacker, bool melee)
         {
             // 때린 쪽이 없는 피해(낙하, 대포 폭발)는 막지 못한다.
             if (!IsGuarding || attacker == null || damage <= 0f) return damage;
-            if (!GuardRules.Covers(player.transform.forward, attacker.transform.position - player.transform.position, settings.ArcDegrees))
-                return damage;
-            if (ActionInterruptRules.ShouldInterrupt(ActionPoise.Interruptible(settings.Poise), attacker.StaggerPower)) state.Break(settings.BreakSeconds);
-            else if (model != null) model.PlayBlockHit();
-            return GuardRules.Reduce(damage, settings.DamageReduction);
+            bool covers = GuardRules.Covers(player.transform.forward, attacker.transform.position - player.transform.position, settings.ArcDegrees);
+            bool breaks = ActionInterruptRules.ShouldInterrupt(ActionPoise.Interruptible(settings.Poise), attacker.StaggerPower);
+            GuardOutcome outcome = GuardRules.Resolve(covers, melee, state.InParryWindow(settings.ParryWindowSeconds), attacker.IsBoss, breaks);
+            switch (outcome)
+            {
+                case GuardOutcome.Broken:
+                    state.Break(settings.BreakSeconds);
+                    break;
+                case GuardOutcome.Parried:
+                    attacker.BeginStagger(settings.ParryStaggerSeconds);
+                    LastParryTime = Time.time;
+                    ParryCount++;
+                    if (model != null) model.PlayBlockHit();
+                    break;
+                case GuardOutcome.Blocked:
+                    if (model != null) model.PlayBlockHit();
+                    break;
+            }
+            return GuardRules.DamageAfter(outcome, damage, settings.DamageReduction);
         }
     }
 }

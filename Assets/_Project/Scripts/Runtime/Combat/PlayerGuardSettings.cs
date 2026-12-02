@@ -15,6 +15,12 @@ namespace ProjectNeo.Combat
         [Tooltip("깨진 뒤 다시 막지 못하는 시간(초).")]
         [SerializeField, Min(0f)] float breakSeconds = 1f;
 
+        [Header("패리(COMBAT-22)")]
+        [Tooltip("방패를 든 뒤 근접 공격을 패리하는 시간(초).")]
+        [SerializeField, Min(0f)] float parryWindowSeconds = 0.2f;
+        [Tooltip("패리당한 공격자가 경직되는 시간(초). 보스는 경직되지 않는다.")]
+        [SerializeField, Min(0f)] float parryStaggerSeconds = 1f;
+
         [Header("왼손 방패 외형")]
         [Tooltip("보조무기를 장착하면 왼손에 드는 방패. 없으면 보이지 않는다.")]
         [SerializeField] GameObject shieldModel;
@@ -29,15 +35,19 @@ namespace ProjectNeo.Combat
         public float ArcDegrees => arcDegrees;
         public float Poise => poise;
         public float BreakSeconds => breakSeconds;
+        public float ParryWindowSeconds => parryWindowSeconds;
+        public float ParryStaggerSeconds => parryStaggerSeconds;
 
         public static PlayerGuardSettings Create(float damageReduction = 0.7f, float arcDegrees = 120f, float poise = 30f,
-            float breakSeconds = 1f)
+            float breakSeconds = 1f, float parryWindowSeconds = 0.2f, float parryStaggerSeconds = 1f)
         {
             var value = CreateInstance<PlayerGuardSettings>();
             value.damageReduction = Mathf.Clamp01(damageReduction);
             value.arcDegrees = Mathf.Clamp(arcDegrees, 0f, 360f);
             value.poise = Mathf.Max(0f, poise);
             value.breakSeconds = Mathf.Max(0f, breakSeconds);
+            value.parryWindowSeconds = Mathf.Max(0f, parryWindowSeconds);
+            value.parryStaggerSeconds = Mathf.Max(0f, parryStaggerSeconds);
             return value;
         }
     }

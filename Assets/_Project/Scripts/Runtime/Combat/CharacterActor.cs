@@ -73,6 +73,10 @@ namespace ProjectNeo.Combat
         /// <summary>다음 공격까지 남은 시간(초).</summary>
         public float CooldownRemaining => cooldown;
         public bool IsAttacking => pendingImpact;
+        float staggerRemaining;
+        /// <summary>패리당해 경직된 중인지(COMBAT-22). 경직 중에는 공격하지 못하고, AI는 멈춰 선다.</summary>
+        public bool IsStaggered => staggerRemaining > 0f;
+        public float StaggerRemaining => staggerRemaining;
         public bool IsOnLadder { get; private set; }
         public void SetOnLadder(bool value)
         {
@@ -103,6 +107,8 @@ namespace ProjectNeo.Combat
         public event Action HitReceived;
         public event Action<CharacterActor> HitReceivedFrom;
         public event Action<IInterruptibleAction, float> ActionInterrupted;
+        /// <summary>경직이 걸릴 때(COMBAT-22). 외형이 맞는 동작을 보인다.</summary>
+        public event Action Staggered;
         public event Action Died;
 
         public void RegisterInterruptible(IInterruptibleAction action)
@@ -207,6 +213,7 @@ namespace ProjectNeo.Combat
         {
             if (Health == null || Health.IsDead) return;
             cooldown = Mathf.Max(0f, cooldown - Time.deltaTime);
+            if (staggerRemaining > 0f) staggerRemaining = Mathf.Max(0f, staggerRemaining - Time.deltaTime);
             if (!pendingImpact) return;
             impactRemaining -= Time.deltaTime;
             if (impactRemaining > 0f) return;
@@ -219,7 +226,7 @@ namespace ProjectNeo.Combat
 
         public bool TryAttack(CharacterActor target = null)
         {
-            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f) return false;
+            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f || IsStaggered) return false;
             if (target != null && !CanAttack(target)) return false;
             if (Profile.AttackKind == AttackKind.Projectile && Profile.ProjectilePrefab == null) return false;
             float speed = Stats.GetValue(StatType.AttackSpeed);
@@ -242,7 +249,7 @@ namespace ProjectNeo.Combat
         /// </summary>
         public bool TryAttackPoint(Vector3 aimPoint, float stopRadius, Action impact)
         {
-            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f) return false;
+            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f || IsStaggered) return false;
             if (Profile.AttackKind == AttackKind.Projectile && Profile.ProjectilePrefab == null) return false;
             float speed = Stats.GetValue(StatType.AttackSpeed);
             if (speed <= 0f) return false;
@@ -266,7 +273,7 @@ namespace ProjectNeo.Combat
         /// </summary>
         public bool TryShootAt(Vector3 aim, float speedRatio, float spread)
         {
-            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f) return false;
+            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f || IsStaggered) return false;
             CombatProfile shot = Profile;
             if (shot.AttackKind != AttackKind.Projectile || shot.ProjectilePrefab == null) return false;
             float attackSpeed = Stats.GetValue(StatType.AttackSpeed);
@@ -322,7 +329,7 @@ namespace ProjectNeo.Combat
             if (!CanAttack(nearest)) return;
             float attack = Stats.GetValue(StatType.Attack);
             if (Profile.AttackKind == AttackKind.Melee)
-                nearest.ReceiveDamage(DamageRules.Calculate(attack, nearest.Stats.GetValue(StatType.Defense), Profile.MinimumDamage), this);
+                nearest.ReceiveDamage(DamageRules.Calculate(attack, nearest.Stats.GetValue(StatType.Defense), Profile.MinimumDamage), this, melee: true);
             else
             {
                 // 몸 가운데가 가려졌으면 보이는 위쪽 몸통을 겨눈다(SIEGE-10, 낮은 난간 뒤 수비병).
@@ -340,9 +347,10 @@ namespace ProjectNeo.Combat
         /// <summary>받는 피해를 먼저 거르는 방어(COMBAT-21, 플레이어 방패). 없으면 null.</summary>
         public IDamageGuard Guard { get; set; }
 
-        public void ReceiveDamage(float damage, CharacterActor attacker = null)
+        /// <param name="melee">근접 공격의 타격인지. 플레이어 방패는 근접 공격만 패리한다(COMBAT-22).</param>
+        public void ReceiveDamage(float damage, CharacterActor attacker = null, bool melee = false)
         {
-            if (Guard != null) damage = Guard.FilterDamage(damage, attacker);
+            if (Guard != null) damage = Guard.FilterDamage(damage, attacker, melee);
             if (Health != null && Health.TakeDamage(damage) > 0f)
             {
                 HitReceived?.Invoke();
@@ -356,6 +364,21 @@ namespace ProjectNeo.Combat
         {
             if (Health == null || Health.IsDead || power <= 0f) return;
             EvaluateInterrupts(power);
+        }
+
+        /// <summary>
+        /// 패리당해 <paramref name="seconds"/>초 경직된다(COMBAT-22). 하던 공격은 판정 전에 취소된다.
+        /// 보스는 경직되지 않는다. 이미 경직 중이면 남은 시간이 더 긴 쪽을 쓴다.
+        /// </summary>
+        public bool BeginStagger(float seconds)
+        {
+            if (IsBoss || Health == null || Health.IsDead || seconds <= 0f) return false;
+            staggerRemaining = Mathf.Max(staggerRemaining, seconds);
+            pendingImpact = false;
+            attackTarget = null;
+            ClearPointAttack();
+            Staggered?.Invoke();
+            return true;
         }
 
         void EvaluateInterrupts(float incomingStagger)
@@ -373,6 +396,7 @@ namespace ProjectNeo.Combat
         void OnDied()
         {
             pendingImpact = false;
+            staggerRemaining = 0f;
             SetCrouched(false);
             if (activeActors.Remove(this)) RegistryRevision++;
             foreach (Collider body in GetComponents<Collider>()) body.enabled = false;

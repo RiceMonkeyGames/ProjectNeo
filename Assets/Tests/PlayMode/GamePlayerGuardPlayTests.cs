@@ -71,7 +71,8 @@ namespace ProjectNeo.Tests
         // 플레이어 둘레의 정한 각도에 멈춰 있는 적을 둔다.
         void PlaceAttacker(float angle, float stagger)
         {
-            soldier = SoldierDefinition.Create("guard_test", new Cost(1), new ProjectNeo.Stats.StatValue(ProjectNeo.Stats.StatType.MaxHealth, 10f));
+            soldier = SoldierDefinition.Create("guard_test", new Cost(1), new ProjectNeo.Stats.StatValue(ProjectNeo.Stats.StatType.MaxHealth, 1000f),
+                new ProjectNeo.Stats.StatValue(ProjectNeo.Stats.StatType.AttackSpeed, 1f));
             profile = CombatProfile.Create(staggerPower: stagger);
             var body = new GameObject("GuardTestAttacker");
             body.SetActive(false);
@@ -153,6 +154,76 @@ namespace ProjectNeo.Tests
             attacker.gameObject.AddComponent<ProjectNeo.Siege.BossUnit>().Setup(boss, null, null);
             Hit();
             Assert.IsTrue(guard.IsBroken);
+            Object.Destroy(boss);
+        }
+
+        float MeleeHit()
+        {
+            float before = player.Health.Current;
+            player.ReceiveDamage(10f, attacker, melee: true);
+            return before - player.Health.Current;
+        }
+
+        [UnityTest]
+        public IEnumerator Parry_MeleeHitRightAfterRaising_TakesNoDamage_AndStaggersTheAttacker()
+        {
+            yield return StartBattle();
+            Equip();
+            PlaceAttacker(0f, 10f);
+            attacker.gameObject.AddComponent<CapsuleCollider>();
+            attacker.gameObject.SetActive(true);
+            yield return null;
+            Assert.IsTrue(attacker.TryAttack());
+            guard.Tick(0.01f, true, true);
+            Assert.AreEqual(0f, MeleeHit(), 0.01f, "패리한 공격은 피해가 없다.");
+            Assert.AreEqual(1, guard.ParryCount);
+            Assert.IsTrue(attacker.IsStaggered);
+            Assert.IsFalse(attacker.IsAttacking, "하던 공격은 취소된다.");
+            Assert.IsTrue(guard.IsGuarding);
+            guard.Tick(0.25f, false, true);
+            Assert.AreEqual(3f, MeleeHit(), 0.01f, "패리 시간이 지나면 막기만 한다.");
+            Assert.AreEqual(1, guard.ParryCount);
+            for (int i = 0; i < 90 && (attacker.IsStaggered || attacker.CooldownRemaining > 0f); i++)
+            {
+                Assert.IsFalse(attacker.IsStaggered && attacker.TryAttack(), "경직 중에는 공격하지 못한다.");
+                yield return null;
+            }
+            Assert.IsFalse(attacker.IsStaggered);
+            Assert.IsTrue(attacker.TryAttack(), "경직이 풀리면 다시 공격한다.");
+        }
+
+        [UnityTest]
+        public IEnumerator Parry_ArrowsAndRearHits_AreNotParried()
+        {
+            yield return StartBattle();
+            Equip();
+            PlaceAttacker(0f, 10f);
+            guard.Tick(0.01f, true, true);
+            Assert.AreEqual(3f, Hit(), 0.01f, "근접이 아닌 공격은 패리 시간 안이어도 막기만 한다.");
+            attacker.transform.position = player.transform.position - player.transform.forward * 2f;
+            Assert.AreEqual(10f, MeleeHit(), 0.01f, "방어 각도 밖은 패리하지 못한다.");
+            Assert.AreEqual(0, guard.ParryCount);
+        }
+
+        [UnityTest]
+        public IEnumerator Parry_BossInWindow_IsBlockedWithoutBreaking_AndNotStaggered()
+        {
+            yield return StartBattle();
+            Equip();
+            PlaceAttacker(0f, 10f);
+            var boss = ProjectNeo.Stages.BossDefinition.Create("parry_boss", "보스", ProjectNeo.Stages.BossRole.Siege, null, 1f, 0f, 0f, 0f)
+                .WithStaggerPower(30f);
+            attacker.gameObject.AddComponent<ProjectNeo.Siege.BossUnit>().Setup(boss, null, null);
+            Assert.IsTrue(attacker.IsBoss);
+            guard.Tick(0.01f, true, true);
+            Assert.AreEqual(3f, MeleeHit(), 0.01f);
+            Assert.IsFalse(guard.IsBroken, "패리 시간 안의 보스 공격은 방어를 깨지 않는다.");
+            Assert.IsFalse(attacker.IsStaggered);
+            Assert.AreEqual(0, guard.ParryCount);
+            guard.Tick(0.25f, false, true);
+            Assert.AreEqual(3f, MeleeHit(), 0.01f);
+            Assert.IsTrue(guard.IsBroken, "패리 시간이 지나면 보스 공격은 방어를 깬다.");
+            Assert.IsFalse(attacker.BeginStagger(1f), "보스는 경직되지 않는다.");
             Object.Destroy(boss);
         }
 

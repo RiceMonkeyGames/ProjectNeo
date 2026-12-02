@@ -1,0 +1,11 @@
+# COMBAT-22 | 2026-12-02 | COMBAT - Player Parry & Attacker Stagger
+
+> Purpose: Task record. | Parent: [history/README](../README.md) | Related: [Combat](../../design/Combat.md), [CombatAndSquads](../../codemap/CombatAndSquads.md), [COMBAT-21](COMBAT-21.md)
+
+- Owner: SeongminHwang. From Q-80, after COMBAT-21.
+- Decisions (user, 2026-12-02): a parried hit deals no damage; the attacker is staggered for 1s (temporary); a boss hit inside the window does not break the guard and is blocked like a normal guarded hit (see Combat, *Parry values*).
+- Implementation: see the codemap row. The window counts from the frame the guard is raised, a fresh press or a raise after a break. Only `CharacterActor` melee impacts can be parried; arrows, skills, cannon and falls cannot. The parry plays the block-hit pose for the player and the hit reaction for the attacker. No HUD change and no new data asset: the two new `PlayerGuardSettings` fields use their code defaults (0.2s, 1s) in the existing asset.
+- Agent choices to review: no parry feedback beyond the poses (no sound, flash or HUD notice); stagger does not reset the attack cooldown; a longer stagger is kept when staggered again; staggered units on a ladder are left to the ladder logic.
+- Audit (`qa-verifier`, read-only, no Unity): no blocking finding. Fixed: units now walk again the frame the stagger ends instead of relying on each order to clear the stop. Left open: flyers (`FlyerBrain`, not `UnitCombatAI`) stop attacking but keep moving while staggered; a hit in the same frame as the raise can miss the window by one frame (update order).
+- Untested: the real `Update` input path (tests call `Tick`); a `UnitCombatAI` agent stopping and resuming (no PlayMode test).
+- Verification: rules check passed; compile passed (the dotnet pre-check could not see the new `GuardOutcome.cs` until Unity regenerated the project files). Guard tests: EditMode `PlayerGuardRulesTests` 27/27 and PlayMode `GamePlayerGuardPlayTests` 11/11 passed. The user playtested the parry in the Game scene. Full suite on the final code: EditMode 1185 and PlayMode 452 all passed (run directly with `unity command test run`, because the compile wait of `unity-verify.ps1` timed out while the editor reloaded for about 30s). Not checked: a standalone build.
