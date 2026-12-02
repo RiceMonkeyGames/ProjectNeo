@@ -1,9 +1,9 @@
 ---
 id: COMBAT-23
 title: Player Directional Melee
-status: Waiting for Prerequisite
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-23
 area: COMBAT
 depends_on: [COMBAT-22]
 created: 2026-11-30
