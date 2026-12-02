@@ -38,6 +38,8 @@ namespace ProjectNeo.Characters
         public bool IsSprinting { get; private set; }
         /// <summary>점프로 떠 있는 중. 착지하거나 이동이 멈추면 끝난다.</summary>
         public bool IsJumping { get; private set; }
+        public bool IsGrounded => motor != null && motor.isGrounded;
+        public float VerticalSpeed => verticalSpeed;
         public float HeightRatio => IsCrouching ? motor.height / standingHeight : 1f;
         public float EyeHeight => settings.CameraHeight * HeightRatio;
         public PlayerControlSettings Settings => settings;

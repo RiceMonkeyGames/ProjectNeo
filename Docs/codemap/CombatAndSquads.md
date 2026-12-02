@@ -1,5 +1,7 @@
 # Runtime Codemap: Core, Stats, Characters, Combat & Squads
 
+ART-14 player animation: `PlayerAirAnimation` is a presentation-only state tracker for `Jump` / `Fall` / `Land`, with ground-contact grace for stairs, immediate jump/rejump response and suspension reset. `CharacterModelAnimator` reads `PlayerInputController.IsGrounded`, `IsJumping`, `VerticalSpeed`, crouch and suspension only when its `CharacterAnimationProfile.PlayerLocomotion` is enabled. Player controllers (`AC_Player_Melee`, `AC_Player_Bow`) use body-local `MoveX` / `MoveZ` Freeform Directional 2D blends for eight-direction walking/running, forward sprint and faster side/back running. `GaitRate` compensates above the fastest authored gait speed. Jump blends idle/running/sprinting clips on `Speed`; landing blends a soft landing into directional movement so input remains responsive. Player profiles own air grace, landing duration, air blend and maximum gait speed. The masked `Action` layer preserves lower-body movement during attacks/guard; the bow's synced `BowLegs` layer fades out while moving, crouching, jumping or suspended. NPC controllers/profiles and combat timing are unchanged. See [ART-14](../history/ART/ART-14.md).
+
 Last Updated: 2026-11-21 21:08:03 (KST)
 
 > Purpose: Class map for core utilities, stats, characters, combat AI, squads, and morale. | Parent: [codemap/README](README.md) | Related: [WallsAndSiege](WallsAndSiege.md), [design/Combat](../design/Combat.md)
