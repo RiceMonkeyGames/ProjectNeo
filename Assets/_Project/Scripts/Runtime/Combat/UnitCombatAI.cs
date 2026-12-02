@@ -235,6 +235,7 @@ namespace ProjectNeo.Combat
 
         void Update()
         {
+            if (UpdateStagger()) return;
             if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Siege.LadderTraveller.HandleAI(this)) return;
             // 성벽 위에서 내려갈 길이 없으면 성 안쪽으로 뛰어내린다(SIEGE-44, 아군만).
             if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Walls.WallDropTraveller.HandleAI(this)) return;
@@ -255,6 +256,30 @@ namespace ProjectNeo.Combat
             }
             UpdateCoverCrouch();
         }
+
+        /// <summary>
+        /// 패리당해 경직된 동안(COMBAT-22) 그 자리에 멈춰 선다. 판단도 미룬다. 사다리 위에서는 사다리 이동이 맡는다.
+        /// 경직이 풀리면 지시별 갱신이 멈춤을 다시 정한다.
+        /// </summary>
+        bool UpdateStagger()
+        {
+            if (!actor.IsStaggered || actor.IsOnLadder || actor.Health == null || actor.Health.IsDead)
+            {
+                // 경직이 풀린 첫 프레임에 멈춤을 풀어 둔다. 지시별 갱신이 필요하면 다시 멈춘다.
+                if (haltedByStagger && agent.enabled && agent.isOnNavMesh) agent.isStopped = false;
+                haltedByStagger = false;
+                return false;
+            }
+            if (agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+                agent.velocity = Vector3.zero;
+                haltedByStagger = true;
+            }
+            return true;
+        }
+
+        bool haltedByStagger;
 
         /// <summary>
         /// 성가퀴 뒤 원거리 유닛은 재장전 동안 웅크리고, 다음 발사 직전에 일어나 쏜다(COMBAT-10).

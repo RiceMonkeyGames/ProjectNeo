@@ -249,6 +249,7 @@ namespace ProjectNeo.Combat
             actor.Died += OnDeath;
             actor.AttackStarted += OnAttack;
             actor.HitReceived += OnHit;
+            actor.Staggered += OnStaggered;
         }
 
         void OnDisable()
@@ -256,6 +257,7 @@ namespace ProjectNeo.Combat
             actor.Died -= OnDeath;
             actor.AttackStarted -= OnAttack;
             actor.HitReceived -= OnHit;
+            actor.Staggered -= OnStaggered;
         }
 
         void Update()
@@ -487,6 +489,15 @@ namespace ProjectNeo.Combat
             // 공격·활 동작 중에는 끊지 않는다(번쩍임은 PlaceholderCombatView가 따로 보여 준다).
             // 방패가 깨진 타격이면 막기 동작을 이어 가지 않고 맞는 동작을 보인다.
             if ((Time.time < actionEndsAt && (!blockHitPlaying || WantsBlock)) || (bow != null && bow.Phase != BowDrawPhase.Lowered)) return;
+            blockHitPlaying = false;
+            animator.CrossFadeInFixedTime(HitState, 0.05f, ActionLayer, 0f);
+            actionEndsAt = Time.time + profile.HitSeconds * 0.8f;
+        }
+
+        // 패리당한 경직(COMBAT-22): 하던 공격 동작을 끊고 맞는 동작을 보인다.
+        void OnStaggered()
+        {
+            if (profile == null || dead) return;
             blockHitPlaying = false;
             animator.CrossFadeInFixedTime(HitState, 0.05f, ActionLayer, 0f);
             actionEndsAt = Time.time + profile.HitSeconds * 0.8f;
