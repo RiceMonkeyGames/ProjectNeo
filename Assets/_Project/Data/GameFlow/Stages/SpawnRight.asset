@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: SpawnRight
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Stages.SpawnPointDefinition
   displayName: "\uC624\uB978\uCABD"
-  cell: {x: 41, y: 19}
+  cell: {x: 27, y: 13}

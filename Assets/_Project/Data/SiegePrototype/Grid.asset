@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Walls.BuildGridDefinition
   width: 16
   depth: 20
-  cellSize: 5
+  cellSize: 7.5
   maxLevels: 3
   forbidValleys: 0
   groundStairsOnly: 0
+  castleBehindSouthEdge: 0
+  blockedSideCells: 0

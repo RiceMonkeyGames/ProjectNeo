@@ -61,15 +61,15 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        // 분지 기본 성(GameBasinSetup.Seeds, SIEGE-40): 5m 칸 42×12 북쪽 성벽 띠, 성벽 줄 z 0(x 1~40), 성문 (29, 0),
-        // 양 끝 칸 0·41은 끝 탑 자리. 적은 +z에서 온다. 성문·끝 탑과 떨어진 1층 성벽 칸 하나.
+        // 분지 기본 성(GameBasinSetup.Seeds, SIEGE-40, FLOW-05): 7.5m 칸 28×8 북쪽 성벽 띠, 성벽 줄 z 0(x 1~26), 성문 (19, 0),
+        // 양 끝 칸 0·27은 끝 탑 자리. 적은 +z에서 온다. 성문·끝 탑과 떨어진 1층 성벽 칸 하나.
         static readonly Vector2Int NorthWallCell = new Vector2Int(10, 0);
 
         PlacedStructure Lower(Vector2Int cell) => world.Structures.Single(piece => piece.Placement.Cell == cell && piece.Placement.Level == 0);
 
         static readonly int[] StairRotations = { 0, 1, 2, 3 };
 
-        // 성벽 앞 띠의 빈 칸(성벽 줄 z 0에서 떨어지고 성문 x 29와 떨어진 곳).
+        // 성벽 앞 띠의 빈 칸(성벽 줄 z 0에서 떨어지고 성문 x 19와 떨어진 곳).
         static readonly Vector2Int OpenFieldCell = new Vector2Int(8, 6);
 
         [UnityTest]
