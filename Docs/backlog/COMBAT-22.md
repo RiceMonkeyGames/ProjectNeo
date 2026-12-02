@@ -1,9 +1,9 @@
 ---
 id: COMBAT-22
 title: Player Parry & Attacker Stagger
-status: Waiting for Prerequisite
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-22
 area: COMBAT
 depends_on: [COMBAT-21]
 created: 2026-11-30
