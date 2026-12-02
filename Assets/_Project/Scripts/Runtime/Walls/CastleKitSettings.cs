@@ -99,6 +99,11 @@ namespace ProjectNeo.Walls
         // 나무 기둥 굵기 ÷ 계단 모델 기둥 굵기(0.32m ÷ 약 0.3m). 계단 배율을 곱해 두 기둥이 같은 굵기로 이어진다.
         [SerializeField, Min(0.1f)] float roomPostThickness = 0.95f;
         public float RoomPostThickness => roomPostThickness;
+
+        // 일반 나무 계단의 디딤판은 기준 경사선보다 한 단(원본 0.25m) 위까지 솟는다.
+        // 계단 방의 연속 경사 충돌이 디딤판 아래로 들어가지 않게 시각 배율만큼 보정한다(SIEGE-46).
+        [SerializeField, Min(0f)] float roomStairTreadRise = 0.25f;
+        public float RoomStairTreadRise => roomStairTreadRise;
         public float RoomWallInset => roomWallInset;
         public float RoomLandingDepth => roomLandingDepth;
         public float RoomSlabThickness => roomSlabThickness;
@@ -141,12 +146,14 @@ namespace ProjectNeo.Walls
             return prefabs != null && index >= 0 && index < prefabs.Length ? prefabs[index] : null;
         }
 
-        public static CastleKitSettings Create(float moduleSize = 5f, int accentSpacingCells = 2, float battlementHeightScale = 1f)
+        public static CastleKitSettings Create(float moduleSize = 5f, int accentSpacingCells = 2, float battlementHeightScale = 1f,
+            float roomStairTreadRise = 0.25f)
         {
             var value = CreateInstance<CastleKitSettings>();
             value.moduleSize = Mathf.Max(0.1f, moduleSize);
             value.accentSpacingCells = Mathf.Max(1, accentSpacingCells);
             value.battlementHeightScale = Mathf.Max(0.1f, battlementHeightScale);
+            value.roomStairTreadRise = Mathf.Max(0f, roomStairTreadRise);
             return value;
         }
 

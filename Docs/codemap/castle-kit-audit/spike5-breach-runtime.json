@@ -1,0 +1,989 @@
+{
+  "frame": 44528,
+  "time": 108.373779,
+  "cell": 5.0,
+  "cells": 37,
+  "placements": 508,
+  "navVertices": 2010,
+  "groups": [
+    {
+      "piece": "Panel",
+      "count": 70,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "Floor",
+      "count": 61,
+      "scales": [
+        "(1.000, 1.000, 1.000)",
+        "(0.200, 1.000, 0.876)",
+        "(0.142, 1.000, 1.000)",
+        "(0.238, 1.000, 1.000)",
+        "(0.620, 1.000, 0.646)",
+        "(0.720, 1.000, 0.562)",
+        "(0.280, 1.000, 0.562)"
+      ]
+    },
+    {
+      "piece": "Battlement",
+      "count": 43,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "CornerTurret",
+      "count": 4,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "PanelAccent",
+      "count": 23,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "InnerRelief",
+      "count": 32,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "GateOuter",
+      "count": 1,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "GateInner",
+      "count": 1,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerDoor",
+      "count": 7,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerArrowslit",
+      "count": 6,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerPanel",
+      "count": 12,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "FloorHalf",
+      "count": 2,
+      "scales": [
+        "(0.876, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "WallStairs",
+      "count": 2,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "RoomLink",
+      "count": 8,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerCorbel",
+      "count": 8,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerBanner",
+      "count": 3,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerCorbelCorner",
+      "count": 4,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerCap",
+      "count": 4,
+      "scales": [
+        "(1.200, 1.200, 1.200)"
+      ]
+    },
+    {
+      "piece": "WallBanner",
+      "count": 2,
+      "scales": [
+        "(0.750, 0.750, 0.750)"
+      ]
+    },
+    {
+      "piece": "RoomStairs",
+      "count": 10,
+      "scales": [
+        "(0.500, 0.500, 0.676)"
+      ]
+    },
+    {
+      "piece": "RoomPost",
+      "count": 10,
+      "scales": [
+        "(0.475, 1.000, 0.642)"
+      ]
+    },
+    {
+      "piece": "RoomCollider",
+      "count": 32,
+      "scales": [
+        "(3.536, 0.150, 1.460)",
+        "(1.000, 0.200, 4.380)",
+        "(0.710, 0.200, 5.000)",
+        "(1.190, 0.200, 5.000)",
+        "(3.100, 0.200, 3.230)",
+        "(5.297, 1.852, 5.000)",
+        "(10.152, 1.924, 5.000)"
+      ]
+    },
+    {
+      "piece": "CornerStairs",
+      "count": 1,
+      "scales": [
+        "(1.120, 1.000, -1.120)"
+      ]
+    },
+    {
+      "piece": "RubbleTop",
+      "count": 2,
+      "scales": [
+        "(0.700, 1.000, 1.000)",
+        "(0.700, 2.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "BrokenTop",
+      "count": 4,
+      "scales": [
+        "(0.700, 1.000, 1.000)",
+        "(0.700, 2.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "RuinFloor",
+      "count": 1,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "RubblePile",
+      "count": 1,
+      "scales": [
+        "(1.000, 0.500, 1.000)"
+      ]
+    },
+    {
+      "piece": "Pillar",
+      "count": 110,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "BattlementCap",
+      "count": 44,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    }
+  ],
+  "surfaceChecks": [
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128748417,
+      "worstPoint": "(-16.736, 5.675, -19.544)",
+      "navNear": 32
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128746033,
+      "worstPoint": "(-18.144, 8.175, -15.456)",
+      "navNear": 11
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.12874794,
+      "worstPoint": "(-16.736, 10.675, -19.544)",
+      "navNear": 31
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128746033,
+      "worstPoint": "(-18.144, 13.175, -15.456)",
+      "navNear": 17
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 4,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 5,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 5,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 6,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 6,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "WallStairs",
+      "owner": "CastleKit 6,10",
+      "sampled": 88,
+      "noCollision": 0,
+      "mismatch": 47,
+      "worst": 0.3218813,
+      "worstPoint": "(-6.360, 8.548, 17.704)",
+      "navNear": 14
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.1287446,
+      "worstPoint": "(-1.736, 5.675, -19.544)",
+      "navNear": 31
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128744125,
+      "worstPoint": "(-3.144, 8.175, -15.456)",
+      "navNear": 11
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128744125,
+      "worstPoint": "(-1.736, 10.675, -19.544)",
+      "navNear": 32
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128744125,
+      "worstPoint": "(-3.144, 13.175, -15.456)",
+      "navNear": 17
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 8,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 8,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 9,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 9,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 10,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128745079,
+      "worstPoint": "(13.264, 10.675, -19.544)",
+      "navNear": 32
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 10,3",
+      "sampled": 57,
+      "noCollision": 3,
+      "mismatch": 3,
+      "worst": 0.128745079,
+      "worstPoint": "(11.856, 13.175, -15.456)",
+      "navNear": 17
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 0
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 11,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,3",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "CornerStairs",
+      "owner": "CastleKit 12,3",
+      "sampled": 113,
+      "noCollision": 1,
+      "mismatch": 32,
+      "worst": 0.3167863,
+      "worstPoint": "(23.678, 5.662, -16.480)",
+      "navNear": 25
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,4",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,4",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,5",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,5",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,6",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,6",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,7",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,7",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,8",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,8",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 3,9",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 7,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 5,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 9,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "FloorHalf",
+      "owner": "CastleKit 9,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 9,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 9,12",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 9,12",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 1
+    },
+    {
+      "piece": "FloorHalf",
+      "owner": "CastleKit 10,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,11",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "WallStairs",
+      "owner": "CastleKit 10,11",
+      "sampled": 88,
+      "noCollision": 0,
+      "mismatch": 47,
+      "worst": 0.3218813,
+      "worstPoint": "(9.960, 13.548, 21.526)",
+      "navNear": 21
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,12",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 10,12",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,10",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    },
+    {
+      "piece": "Floor",
+      "owner": "CastleKit 12,9",
+      "sampled": 2,
+      "noCollision": 0,
+      "mismatch": 0,
+      "worst": 0.0,
+      "worstPoint": "(0.000, 0.000, 0.000)",
+      "navNear": 2
+    }
+  ]
+}

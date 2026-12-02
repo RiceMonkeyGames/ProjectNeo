@@ -6,7 +6,7 @@ Owner: `신용준`. Work branch: `feature/siege-41`.
 
 The user prioritized the fixed town-to-wall stairs within the original castle kit audit: the wall-facing entrance was cramped, passages between flights were narrow, and stretched pieces had awkward proportions and distorted textures. The user approved a broad wall-parallel U-shaped layout even at a larger footprint. After reviewing the result, the user explicitly authorized commit, push, develop integration and branch cleanup as a one-time workflow exception.
 
-The rest of the original module audit is preserved in [SIEGE-46](../../backlog/SIEGE-46.md); it is not claimed as completed here.
+The rest of the original module audit was carried forward to [SIEGE-46](SIEGE-46.md); it is not claimed as completed here.
 
 ## Implementation
 

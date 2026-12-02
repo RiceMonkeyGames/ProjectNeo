@@ -1,0 +1,332 @@
+{
+  "frame": 1041,
+  "time": 3.17341924,
+  "cell": 5.0,
+  "cells": 37,
+  "placements": 512,
+  "navVertices": 2096,
+  "groups": [
+    {
+      "piece": "Panel",
+      "count": 75,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "Floor",
+      "count": 62,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "Battlement",
+      "count": 44,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "CornerTurret",
+      "count": 4,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "PanelAccent",
+      "count": 23,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "InnerRelief",
+      "count": 34,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "GateOuter",
+      "count": 1,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "GateInner",
+      "count": 1,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerDoor",
+      "count": 7,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerArrowslit",
+      "count": 6,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerPanel",
+      "count": 12,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "FloorHalf",
+      "count": 2,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "WallStairs",
+      "count": 2,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "RoomLink",
+      "count": 8,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerCorbel",
+      "count": 8,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerBanner",
+      "count": 3,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerCorbelCorner",
+      "count": 4,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "TowerCap",
+      "count": 4,
+      "scales": [
+        "(1.200, 1.200, 1.200)"
+      ]
+    },
+    {
+      "piece": "WallBanner",
+      "count": 2,
+      "scales": [
+        "(0.750, 0.750, 0.750)"
+      ]
+    },
+    {
+      "piece": "RoomStairs",
+      "count": 10,
+      "scales": [
+        "(0.500, 0.500, 0.500)"
+      ]
+    },
+    {
+      "piece": "RoomPost",
+      "count": 10,
+      "scales": [
+        "(0.642, 0.642, 0.642)"
+      ]
+    },
+    {
+      "piece": "RoomCollider",
+      "count": 30,
+      "scales": [
+        "(3.536, 0.150, 1.460)",
+        "(1.000, 0.200, 4.380)",
+        "(0.710, 0.200, 5.000)",
+        "(1.190, 0.200, 5.000)",
+        "(3.100, 0.200, 3.230)"
+      ]
+    },
+    {
+      "piece": "CornerStairs",
+      "count": 2,
+      "scales": [
+        "(1.120, 1.000, -1.120)",
+        "(1.120, 1.000, 1.120)"
+      ]
+    },
+    {
+      "piece": "Pillar",
+      "count": 112,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    },
+    {
+      "piece": "BattlementCap",
+      "count": 46,
+      "scales": [
+        "(1.000, 1.000, 1.000)"
+      ]
+    }
+  ],
+  "surfaceChecks": [
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170994759,
+      "worstPoint": "(-18.010, 6.774, -18.872)",
+      "navNear": 10
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.1709938,
+      "worstPoint": "(-16.870, 9.274, -16.128)",
+      "navNear": 10
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.1709938,
+      "worstPoint": "(-18.010, 11.774, -18.872)",
+      "navNear": 10
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 4,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.1709938,
+      "worstPoint": "(-16.870, 14.274, -16.128)",
+      "navNear": 6
+    },
+    {
+      "piece": "WallStairs",
+      "owner": "CastleKit 6,10",
+      "sampled": 88,
+      "noCollision": 0,
+      "mismatch": 47,
+      "worst": 0.3218813,
+      "worstPoint": "(-6.360, 8.548, 17.704)",
+      "navNear": 14
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170996666,
+      "worstPoint": "(-3.010, 6.774, -18.872)",
+      "navNear": 10
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170995712,
+      "worstPoint": "(-1.870, 9.274, -16.128)",
+      "navNear": 10
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170995712,
+      "worstPoint": "(-3.010, 11.774, -18.872)",
+      "navNear": 10
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 7,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170995712,
+      "worstPoint": "(-1.870, 14.274, -16.128)",
+      "navNear": 6
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 10,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170995712,
+      "worstPoint": "(11.990, 11.774, -18.872)",
+      "navNear": 8
+    },
+    {
+      "piece": "RoomStairs",
+      "owner": "CastleKit 10,3",
+      "sampled": 43,
+      "noCollision": 1,
+      "mismatch": 13,
+      "worst": 0.170995712,
+      "worstPoint": "(13.130, 14.274, -16.128)",
+      "navNear": 6
+    },
+    {
+      "piece": "CornerStairs",
+      "owner": "CastleKit 12,3",
+      "sampled": 113,
+      "noCollision": 1,
+      "mismatch": 32,
+      "worst": 0.3167863,
+      "worstPoint": "(23.678, 5.662, -16.480)",
+      "navNear": 25
+    },
+    {
+      "piece": "CornerStairs",
+      "owner": "CastleKit 12,10",
+      "sampled": 113,
+      "noCollision": 0,
+      "mismatch": 32,
+      "worst": 0.3167863,
+      "worstPoint": "(23.678, 5.662, 16.480)",
+      "navNear": 31
+    },
+    {
+      "piece": "WallStairs",
+      "owner": "CastleKit 10,11",
+      "sampled": 88,
+      "noCollision": 0,
+      "mismatch": 47,
+      "worst": 0.3218813,
+      "worstPoint": "(9.960, 13.548, 21.526)",
+      "navNear": 21
+    }
+  ]
+}

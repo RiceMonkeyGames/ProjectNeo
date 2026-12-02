@@ -668,8 +668,10 @@ namespace ProjectNeo.Walls
                 // 둘째 계단 모델의 기둥은 층참 높이까지만 내려온다. 바닥까지 나무 기둥으로 잇는다(사용자 보고 2026-11-23, 공중에 뜬 기둥).
                 AddPost(settings, cell, second, settings.StairPostNear, floor, well.LandingHeight, result);
                 AddPost(settings, cell, second, settings.StairPostFar, floor, well.LandingHeight, result);
-                result.Add(Ramp(cell, well.FirstBottom, well.FirstTop, well.FlightWidth, ramp));
-                result.Add(Ramp(cell, well.SecondBottom, well.SecondTop, well.FlightWidth, ramp));
+                // 계단 방만 원본 디딤판의 윗선을 따른다. 잔해 경사·기존 진입 계단 충돌은 별도 규칙이다.
+                Vector3 tread = Vector3.up * (settings.RoomStairTreadRise * height * 0.5f / settings.ModuleSize);
+                result.Add(Ramp(cell, well.FirstBottom + tread, well.FirstTop + tread, well.FlightWidth, ramp));
+                result.Add(Ramp(cell, well.SecondBottom + tread, well.SecondTop + tread, well.FlightWidth, ramp));
                 result.Add(FloorArea(cell, well.Landing, well.LandingHeight));
                 result.Add(Slab(cell, well.Landing, well.LandingHeight, slab));
                 // 꺾이는 곳은 벽과 계단 사이 낭떠러지에 끼어 길찾기 메시가 끊길 수 있어 연결로 잇는다(맨 아래 방 층 발치는 바닥이 꽉 차 있다).
@@ -689,7 +691,10 @@ namespace ProjectNeo.Walls
         internal static void AddPost(CastleKitSettings settings, Vector2Int cell, CastleKitPlacement stairs, Vector2 post, float floor, float top,
             List<CastleKitPlacement> result)
         {
-            Vector3 local = new Vector3(post.x * stairs.StretchX, 0f, post.y * stairs.StretchZ);
+            // 폭을 맞춘 계단 옆 부재는 늘리는 대신 옮긴다. 연장 기둥도 그 부재 아래에 둔다(SIEGE-46).
+            float side = post.y * stairs.ScaleY;
+            if (post.y < -settings.StairWidth * 0.5f) side -= settings.StairWidth * (stairs.StretchZ - stairs.ScaleY);
+            Vector3 local = new Vector3(post.x * stairs.StretchX, 0f, side);
             Vector3 point = stairs.Position + Quaternion.Euler(0f, stairs.Yaw, 0f) * local;
             point.y = floor;
             // 계단 모델 기둥과 같은 굵기로(계단을 줄인 만큼 가로·세로로 줄인다).

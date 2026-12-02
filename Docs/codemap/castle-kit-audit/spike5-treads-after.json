@@ -1,0 +1,1226 @@
+[
+  {
+    "piece": "RoomStairs",
+    "owner": "CastleKit 4,3",
+    "samples": [
+      {
+        "x": 0.3625,
+        "z": -1.08,
+        "point": "(-18.509, 7.370, -18.771)",
+        "visualY": 7.370117,
+        "collisionY": 7.44378757,
+        "delta": 0.07367039,
+        "collider": "RoomCollider",
+        "navY": 7.40412855
+      },
+      {
+        "x": 0.587500036,
+        "z": -1.08,
+        "point": "(-18.396, 7.265, -18.771)",
+        "visualY": 7.26464844,
+        "collisionY": 7.331483,
+        "delta": 0.06683445,
+        "collider": "RoomCollider",
+        "navY": 7.31225348
+      },
+      {
+        "x": 0.8125,
+        "z": -1.08,
+        "point": "(-18.284, 7.133, -18.771)",
+        "visualY": 7.1328125,
+        "collisionY": 7.21917868,
+        "delta": 0.08636618,
+        "collider": "RoomCollider",
+        "navY": 7.210886
+      },
+      {
+        "x": 1.0375,
+        "z": -1.08,
+        "point": "(-18.172, 7.026, -18.771)",
+        "visualY": 7.026367,
+        "collisionY": 7.106874,
+        "delta": 0.0805068,
+        "collider": "RoomCollider",
+        "navY": 7.1186595
+      },
+      {
+        "x": 1.26249993,
+        "z": -1.08,
+        "point": "(-18.060, 6.908, -18.771)",
+        "visualY": 6.908203,
+        "collisionY": 6.9945693,
+        "delta": 0.08636618,
+        "collider": "RoomCollider",
+        "navY": 7.02221441
+      },
+      {
+        "x": 1.48750007,
+        "z": -1.08,
+        "point": "(-17.946, 6.774, -18.771)",
+        "visualY": 6.774414,
+        "collisionY": 6.881288,
+        "delta": 0.106873989,
+        "collider": "RoomCollider",
+        "navY": 6.91967535
+      },
+      {
+        "x": 1.7125,
+        "z": -1.08,
+        "point": "(-17.834, 6.670, -18.771)",
+        "visualY": 6.669922,
+        "collisionY": 6.76898336,
+        "delta": 0.09906149,
+        "collider": "RoomCollider",
+        "navY": 6.8281517
+      },
+      {
+        "x": 1.9375,
+        "z": -1.08,
+        "point": "(-17.722, 6.551, -18.771)",
+        "visualY": 6.55078125,
+        "collisionY": 6.65667868,
+        "delta": 0.105897427,
+        "collider": "RoomCollider",
+        "navY": 6.73135471
+      },
+      {
+        "x": 2.16250014,
+        "z": -1.08,
+        "point": "(-17.609, 6.430, -18.771)",
+        "visualY": 6.4296875,
+        "collisionY": 6.544374,
+        "delta": 0.114686489,
+        "collider": "RoomCollider",
+        "navY": 6.633855
+      },
+      {
+        "x": 2.3875,
+        "z": -1.08,
+        "point": "(-17.497, 6.432, -18.771)",
+        "visualY": 6.43164063,
+        "collisionY": 6.4320693,
+        "delta": 0.0004286766,
+        "collider": "RoomCollider",
+        "navY": 6.55867863
+      },
+      {
+        "x": 2.6125,
+        "z": -1.08,
+        "point": "(-17.384, 6.300, -18.771)",
+        "visualY": 6.29980469,
+        "collisionY": 6.318788,
+        "delta": 0.0189833641,
+        "collider": "RoomCollider",
+        "navY": 6.433674
+      },
+      {
+        "x": 2.83749986,
+        "z": -1.08,
+        "point": "(-17.271, 6.180, -18.771)",
+        "visualY": 6.1796875,
+        "collisionY": 6.206483,
+        "delta": 0.0267953873,
+        "collider": "RoomCollider",
+        "navY": 6.315237
+      },
+      {
+        "x": 3.0625,
+        "z": -1.08,
+        "point": "(-17.159, 6.073, -18.771)",
+        "visualY": 6.073242,
+        "collisionY": 6.09417868,
+        "delta": 0.02093649,
+        "collider": "RoomCollider",
+        "navY": 6.20389462
+      },
+      {
+        "x": 3.28750014,
+        "z": -1.08,
+        "point": "(-17.047, 5.955, -18.771)",
+        "visualY": 5.955078,
+        "collisionY": 5.98187351,
+        "delta": 0.0267953873,
+        "collider": "RoomCollider",
+        "navY": 6.08647156
+      },
+      {
+        "x": 3.5125,
+        "z": -1.08,
+        "point": "(-16.935, 5.836, -18.771)",
+        "visualY": 5.8359375,
+        "collisionY": 5.869569,
+        "delta": 0.0336313248,
+        "collider": "RoomCollider",
+        "navY": 5.968541
+      },
+      {
+        "x": 3.7375,
+        "z": -1.08,
+        "point": "(-16.821, 5.704, -18.771)",
+        "visualY": 5.70410156,
+        "collisionY": 5.75628757,
+        "delta": 0.0521860123,
+        "collider": "RoomCollider",
+        "navY": 5.820856
+      },
+      {
+        "x": 3.96249986,
+        "z": -1.08,
+        "point": "(-16.709, 5.599, -18.771)",
+        "visualY": 5.598633,
+        "collisionY": 5.643983,
+        "delta": 0.0453500748,
+        "collider": "RoomCollider",
+        "navY": 5.748265
+      },
+      {
+        "x": 4.1875,
+        "z": -1.08,
+        "point": "(-16.597, 5.466, -18.771)",
+        "visualY": 5.46582031,
+        "collisionY": 5.531678,
+        "delta": 0.06585789,
+        "collider": "RoomCollider",
+        "navY": 5.76406336
+      },
+      {
+        "x": 4.4125,
+        "z": -1.08,
+        "point": "(-16.484, 5.348, -18.771)",
+        "visualY": 5.34765625,
+        "collisionY": 5.41937351,
+        "delta": 0.07171726,
+        "collider": "RoomCollider",
+        "navY": 5.66298962
+      },
+      {
+        "x": 4.63750029,
+        "z": -1.08,
+        "point": "(-16.372, 5.241, -18.771)",
+        "visualY": 5.241211,
+        "collisionY": 5.307069,
+        "delta": 0.06585789,
+        "collider": "RoomCollider",
+        "navY": 5.5619154
+      }
+    ]
+  },
+  {
+    "piece": "WallStairs",
+    "owner": "CastleKit 6,10",
+    "samples": [
+      {
+        "x": 0.3625,
+        "z": -1.08,
+        "point": "(-5.362, 9.741, 17.500)",
+        "visualY": 9.741211,
+        "collisionY": 9.866713,
+        "delta": 0.125501633,
+        "collider": "WallStairs",
+        "navY": 9.855329
+      },
+      {
+        "x": 0.587500036,
+        "z": -1.08,
+        "point": "(-5.588, 9.529, 17.500)",
+        "visualY": 9.529297,
+        "collisionY": 9.641324,
+        "delta": 0.112027168,
+        "collider": "WallStairs",
+        "navY": 9.758093
+      },
+      {
+        "x": 0.8125,
+        "z": -1.08,
+        "point": "(-5.813, 9.266, 17.500)",
+        "visualY": 9.265625,
+        "collisionY": 9.416911,
+        "delta": 0.151286125,
+        "collider": "WallStairs",
+        "navY": 9.653734
+      },
+      {
+        "x": 1.0375,
+        "z": -1.08,
+        "point": "(-6.037, 9.054, 17.500)",
+        "visualY": 9.053711,
+        "collisionY": 9.192499,
+        "delta": 0.138788223,
+        "collider": "WallStairs",
+        "navY": 9.421382
+      },
+      {
+        "x": 1.26249993,
+        "z": -1.08,
+        "point": "(-6.263, 8.815, 17.500)",
+        "visualY": 8.81543,
+        "collisionY": 8.967111,
+        "delta": 0.151680946,
+        "collider": "WallStairs",
+        "navY": 9.188017
+      },
+      {
+        "x": 1.48750007,
+        "z": -1.08,
+        "point": "(-6.487, 8.549, 17.500)",
+        "visualY": 8.548828,
+        "collisionY": 8.742698,
+        "delta": 0.193869591,
+        "collider": "WallStairs",
+        "navY": null
+      },
+      {
+        "x": 1.7125,
+        "z": -1.08,
+        "point": "(-6.713, 8.339, 17.500)",
+        "visualY": 8.338867,
+        "collisionY": 8.517309,
+        "delta": 0.178442,
+        "collider": "WallStairs",
+        "navY": 8.722298
+      },
+      {
+        "x": 1.9375,
+        "z": -1.08,
+        "point": "(-6.938, 8.102, 17.500)",
+        "visualY": 8.1015625,
+        "collisionY": 8.292896,
+        "delta": 0.191333771,
+        "collider": "WallStairs",
+        "navY": 8.489943
+      },
+      {
+        "x": 2.16250014,
+        "z": -1.08,
+        "point": "(-7.162, 7.859, 17.500)",
+        "visualY": 7.859375,
+        "collisionY": 8.068483,
+        "delta": 0.209108353,
+        "collider": "WallStairs",
+        "navY": 8.257588
+      },
+      {
+        "x": 2.3875,
+        "z": -1.08,
+        "point": "(-7.388, 7.863, 17.500)",
+        "visualY": 7.86328125,
+        "collisionY": 7.843095,
+        "delta": -0.0201864243,
+        "collider": "WallStairs",
+        "navY": 8.024222
+      },
+      {
+        "x": 2.6125,
+        "z": -1.08,
+        "point": "(-7.612, 7.600, 17.500)",
+        "visualY": 7.59960938,
+        "collisionY": 7.618683,
+        "delta": 0.0190734863,
+        "collider": "WallStairs",
+        "navY": 7.79186773
+      },
+      {
+        "x": 2.83749986,
+        "z": -1.08,
+        "point": "(-7.838, 7.360, 17.500)",
+        "visualY": 7.36035156,
+        "collisionY": 7.39329433,
+        "delta": 0.0329427719,
+        "collider": "WallStairs",
+        "navY": 7.558503
+      },
+      {
+        "x": 3.0625,
+        "z": -1.08,
+        "point": "(-8.063, 7.146, 17.500)",
+        "visualY": 7.14648438,
+        "collisionY": 7.168881,
+        "delta": 0.0223965645,
+        "collider": "WallStairs",
+        "navY": 7.32614851
+      },
+      {
+        "x": 3.28750014,
+        "z": -1.08,
+        "point": "(-8.287, 6.911, 17.500)",
+        "visualY": 6.911133,
+        "collisionY": 6.9444685,
+        "delta": 0.0333356857,
+        "collider": "WallStairs",
+        "navY": 7.093794
+      },
+      {
+        "x": 3.5125,
+        "z": -1.08,
+        "point": "(-8.513, 6.673, 17.500)",
+        "visualY": 6.67285156,
+        "collisionY": 6.71908,
+        "delta": 0.04622841,
+        "collider": "WallStairs",
+        "navY": 6.86042929
+      },
+      {
+        "x": 3.7375,
+        "z": -1.08,
+        "point": "(-8.737, 6.407, 17.500)",
+        "visualY": 6.40722656,
+        "collisionY": 6.494667,
+        "delta": 0.08744049,
+        "collider": "WallStairs",
+        "navY": 6.631291
+      },
+      {
+        "x": 3.96249986,
+        "z": -1.08,
+        "point": "(-8.963, 6.196, 17.500)",
+        "visualY": 6.196289,
+        "collisionY": 6.26927853,
+        "delta": 0.0729894638,
+        "collider": "WallStairs",
+        "navY": 6.417373
+      },
+      {
+        "x": 4.1875,
+        "z": -1.08,
+        "point": "(-9.188, 5.933, 17.500)",
+        "visualY": 5.932617,
+        "collisionY": 6.044866,
+        "delta": 0.1122489,
+        "collider": "WallStairs",
+        "navY": 6.20438147
+      },
+      {
+        "x": 4.4125,
+        "z": -1.08,
+        "point": "(-9.412, 5.694, 17.500)",
+        "visualY": 5.694336,
+        "collisionY": 5.820453,
+        "delta": 0.126117229,
+        "collider": "WallStairs",
+        "navY": 5.99138975
+      },
+      {
+        "x": 4.63750029,
+        "z": -1.08,
+        "point": "(-9.638, 5.482, 17.500)",
+        "visualY": 5.482422,
+        "collisionY": 5.59506464,
+        "delta": 0.112642765,
+        "collider": "WallStairs",
+        "navY": 5.777472
+      }
+    ]
+  },
+  {
+    "piece": "CornerStairs",
+    "owner": "CastleKit 12,3",
+    "samples": [
+      {
+        "x": 0.0992089137,
+        "z": -4.801245,
+        "point": "(19.625, 9.995, -19.891)",
+        "visualY": 9.995117,
+        "collisionY": 9.992243,
+        "delta": -0.00287437439,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.0992089137,
+        "z": -4.140962,
+        "point": "(20.364, 10.036, -19.891)",
+        "visualY": 10.0361328,
+        "collisionY": 9.992243,
+        "delta": -0.04389,
+        "collider": "CornerStairs",
+        "navY": 10.2067566
+      },
+      {
+        "x": 0.0992089137,
+        "z": -3.4806788,
+        "point": "(21.103, 9.321, -19.891)",
+        "visualY": 9.321289,
+        "collisionY": 9.374132,
+        "delta": 0.0528430939,
+        "collider": "CornerStairs",
+        "navY": 9.434724
+      },
+      {
+        "x": 0.0992089137,
+        "z": -2.82039547,
+        "point": "(21.843, 8.645, -19.891)",
+        "visualY": 8.644531,
+        "collisionY": 8.676471,
+        "delta": 0.0319395065,
+        "collider": "CornerStairs",
+        "navY": 8.75883
+      },
+      {
+        "x": 0.0992089137,
+        "z": -2.16011238,
+        "point": "(22.583, 7.961, -19.891)",
+        "visualY": 7.9609375,
+        "collisionY": 7.978812,
+        "delta": 0.0178747177,
+        "collider": "CornerStairs",
+        "navY": 8.079828
+      },
+      {
+        "x": 0.0992089137,
+        "z": -1.499829,
+        "point": "(23.322, 7.494, -19.891)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.0992089137,
+        "z": -0.8395459,
+        "point": "(24.062, 7.494, -19.891)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.54309
+      },
+      {
+        "x": 0.0992089137,
+        "z": -0.1792627,
+        "point": "(24.801, 7.494, -19.891)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.630048752,
+        "z": -4.801245,
+        "point": "(19.625, 9.995, -19.297)",
+        "visualY": 9.995117,
+        "collisionY": 9.992243,
+        "delta": -0.00287437439,
+        "collider": "CornerStairs",
+        "navY": 10.083334
+      },
+      {
+        "x": 0.630048752,
+        "z": -4.140962,
+        "point": "(20.364, 9.986, -19.297)",
+        "visualY": 9.986328,
+        "collisionY": 9.992243,
+        "delta": 0.005914688,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.630048752,
+        "z": -3.4806788,
+        "point": "(21.103, 9.326, -19.297)",
+        "visualY": 9.326172,
+        "collisionY": 9.374132,
+        "delta": 0.04796028,
+        "collider": "CornerStairs",
+        "navY": 9.563271
+      },
+      {
+        "x": 0.630048752,
+        "z": -2.82039547,
+        "point": "(21.843, 8.642, -19.297)",
+        "visualY": 8.641602,
+        "collisionY": 8.676471,
+        "delta": 0.034869194,
+        "collider": "CornerStairs",
+        "navY": 8.883416
+      },
+      {
+        "x": 0.630048752,
+        "z": -2.16011238,
+        "point": "(22.583, 7.958, -19.297)",
+        "visualY": 7.958008,
+        "collisionY": 7.978812,
+        "delta": 0.0208044052,
+        "collider": "CornerStairs",
+        "navY": 8.174215
+      },
+      {
+        "x": 0.630048752,
+        "z": -1.499829,
+        "point": "(23.322, 7.494, -19.297)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.694461
+      },
+      {
+        "x": 0.630048752,
+        "z": -0.8395459,
+        "point": "(24.062, 7.494, -19.297)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.568275
+      },
+      {
+        "x": 0.630048752,
+        "z": -0.1792627,
+        "point": "(24.801, 7.494, -19.297)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.5
+      },
+      {
+        "x": 1.16088855,
+        "z": -4.801245,
+        "point": "(19.625, 9.995, -18.703)",
+        "visualY": 9.995117,
+        "collisionY": 9.992243,
+        "delta": -0.00287437439,
+        "collider": "CornerStairs",
+        "navY": 10.083334
+      },
+      {
+        "x": 1.16088855,
+        "z": -4.140962,
+        "point": "(20.364, 9.986, -18.703)",
+        "visualY": 9.986328,
+        "collisionY": 9.992243,
+        "delta": 0.005914688,
+        "collider": "CornerStairs",
+        "navY": 10.1106768
+      },
+      {
+        "x": 1.16088855,
+        "z": -3.4806788,
+        "point": "(21.103, 9.328, -18.703)",
+        "visualY": 9.328125,
+        "collisionY": 9.374131,
+        "delta": 0.0460062027,
+        "collider": "CornerStairs",
+        "navY": 9.615013
+      },
+      {
+        "x": 1.16088855,
+        "z": -2.82039547,
+        "point": "(21.843, 8.639, -18.703)",
+        "visualY": 8.638672,
+        "collisionY": 8.676472,
+        "delta": 0.0377998352,
+        "collider": "CornerStairs",
+        "navY": 8.887765
+      },
+      {
+        "x": 1.16088855,
+        "z": -2.16011238,
+        "point": "(22.583, 7.955, -18.703)",
+        "visualY": 7.955078,
+        "collisionY": 7.978812,
+        "delta": 0.0237340927,
+        "collider": "CornerStairs",
+        "navY": 8.160518
+      },
+      {
+        "x": 1.16088855,
+        "z": -1.499829,
+        "point": "(23.322, 7.494, -18.703)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.696289
+      },
+      {
+        "x": 1.16088855,
+        "z": -0.8395459,
+        "point": "(24.062, 7.494, -18.703)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.57307959
+      },
+      {
+        "x": 1.16088855,
+        "z": -0.1792627,
+        "point": "(24.801, 7.494, -18.703)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.5
+      },
+      {
+        "x": 1.69172847,
+        "z": -4.140962,
+        "point": "(20.364, 10.036, -18.107)",
+        "visualY": 10.0361328,
+        "collisionY": 9.958067,
+        "delta": -0.07806587,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 1.69172847,
+        "z": -1.499829,
+        "point": "(23.322, 7.486, -18.107)",
+        "visualY": 7.486328,
+        "collisionY": 7.48891544,
+        "delta": 0.00258731842,
+        "collider": "CornerStairs",
+        "navY": 7.524812
+      },
+      {
+        "x": 1.69172847,
+        "z": -0.8395459,
+        "point": "(24.062, 7.486, -18.107)",
+        "visualY": 7.486328,
+        "collisionY": 7.48891544,
+        "delta": 0.00258731842,
+        "collider": "CornerStairs",
+        "navY": 7.31661844
+      },
+      {
+        "x": 1.69172847,
+        "z": -0.1792627,
+        "point": "(24.801, 7.486, -18.107)",
+        "visualY": 7.486328,
+        "collisionY": 7.48891544,
+        "delta": 0.00258731842,
+        "collider": "CornerStairs",
+        "navY": 7.50000048
+      },
+      {
+        "x": 2.22256827,
+        "z": -1.499829,
+        "point": "(23.322, 6.821, -17.513)",
+        "visualY": 6.821289,
+        "collisionY": 6.951954,
+        "delta": 0.130664825,
+        "collider": "CornerStairs",
+        "navY": 6.996793
+      },
+      {
+        "x": 2.22256827,
+        "z": -0.8395459,
+        "point": "(24.062, 6.827, -17.513)",
+        "visualY": 6.82714844,
+        "collisionY": 6.951954,
+        "delta": 0.12480545,
+        "collider": "CornerStairs",
+        "navY": 7.14510155
+      },
+      {
+        "x": 2.22256827,
+        "z": -0.1792627,
+        "point": "(24.801, 6.828, -17.513)",
+        "visualY": 6.828125,
+        "collisionY": 6.951954,
+        "delta": 0.123828888,
+        "collider": "CornerStairs",
+        "navY": 7.016208
+      },
+      {
+        "x": 2.75340819,
+        "z": -1.499829,
+        "point": "(23.322, 6.347, -16.918)",
+        "visualY": 6.34667969,
+        "collisionY": 6.391433,
+        "delta": 0.0447530746,
+        "collider": "CornerStairs",
+        "navY": 6.482029
+      },
+      {
+        "x": 2.75340819,
+        "z": -0.8395459,
+        "point": "(24.062, 6.347, -16.918)",
+        "visualY": 6.34667969,
+        "collisionY": 6.391433,
+        "delta": 0.0447530746,
+        "collider": "CornerStairs",
+        "navY": 6.5795064
+      },
+      {
+        "x": 2.75340819,
+        "z": -0.1792627,
+        "point": "(24.801, 6.347, -16.918)",
+        "visualY": 6.34667969,
+        "collisionY": 6.39143229,
+        "delta": 0.0447525978,
+        "collider": "CornerStairs",
+        "navY": 6.46290636
+      },
+      {
+        "x": 3.28424788,
+        "z": -1.499829,
+        "point": "(23.322, 5.659, -16.324)",
+        "visualY": 5.65917969,
+        "collisionY": 5.8318305,
+        "delta": 0.172650814,
+        "collider": "CornerStairs",
+        "navY": 5.869808
+      },
+      {
+        "x": 3.28424788,
+        "z": -0.8395459,
+        "point": "(24.062, 5.664, -16.324)",
+        "visualY": 5.6640625,
+        "collisionY": 5.8318305,
+        "delta": 0.167768,
+        "collider": "CornerStairs",
+        "navY": 6.06007767
+      },
+      {
+        "x": 3.28424788,
+        "z": -0.1792627,
+        "point": "(24.801, 5.664, -16.324)",
+        "visualY": 5.6640625,
+        "collisionY": 5.761018,
+        "delta": 0.0969553,
+        "collider": "Battlement",
+        "navY": null
+      },
+      {
+        "x": 3.8150878,
+        "z": -1.499829,
+        "point": "(23.322, 5.233, -15.730)",
+        "visualY": 5.23339844,
+        "collisionY": 5.27222824,
+        "delta": 0.0388298035,
+        "collider": "CornerStairs",
+        "navY": 5.4804697
+      },
+      {
+        "x": 3.8150878,
+        "z": -0.8395459,
+        "point": "(24.062, 5.233, -15.730)",
+        "visualY": 5.23339844,
+        "collisionY": 5.27222824,
+        "delta": 0.0388298035,
+        "collider": "CornerStairs",
+        "navY": 5.480469
+      },
+      {
+        "x": 3.8150878,
+        "z": -0.1792627,
+        "point": "(24.801, 5.233, -15.730)",
+        "visualY": 5.23339844,
+        "collisionY": 5.27222824,
+        "delta": 0.0388298035,
+        "collider": "CornerStairs",
+        "navY": null
+      }
+    ]
+  },
+  {
+    "piece": "CornerStairs",
+    "owner": "CastleKit 12,10",
+    "samples": [
+      {
+        "x": 0.0992089137,
+        "z": -4.801245,
+        "point": "(19.621, 9.995, 19.892)",
+        "visualY": 9.995117,
+        "collisionY": 9.992243,
+        "delta": -0.00287437439,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.0992089137,
+        "z": -4.140962,
+        "point": "(20.360, 10.036, 19.892)",
+        "visualY": 10.0361328,
+        "collisionY": 9.992243,
+        "delta": -0.04389,
+        "collider": "CornerStairs",
+        "navY": 10.1795244
+      },
+      {
+        "x": 0.0992089137,
+        "z": -3.4806788,
+        "point": "(21.099, 9.321, 19.892)",
+        "visualY": 9.321289,
+        "collisionY": 9.377811,
+        "delta": 0.05652237,
+        "collider": "CornerStairs",
+        "navY": 9.43668652
+      },
+      {
+        "x": 0.0992089137,
+        "z": -2.82039547,
+        "point": "(21.838, 8.645, 19.892)",
+        "visualY": 8.644531,
+        "collisionY": 8.681073,
+        "delta": 0.03654194,
+        "collider": "CornerStairs",
+        "navY": 8.761278
+      },
+      {
+        "x": 0.0992089137,
+        "z": -2.16011238,
+        "point": "(22.578, 7.961, 19.892)",
+        "visualY": 7.9609375,
+        "collisionY": 7.98341465,
+        "delta": 0.02247715,
+        "collider": "CornerStairs",
+        "navY": 8.082276
+      },
+      {
+        "x": 0.0992089137,
+        "z": -1.499829,
+        "point": "(23.317, 7.494, 19.892)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.0992089137,
+        "z": -0.8395459,
+        "point": "(24.058, 7.494, 19.892)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.54346466
+      },
+      {
+        "x": 0.0992089137,
+        "z": -0.1792627,
+        "point": "(24.797, 7.494, 19.892)",
+        "visualY": 7.49414063,
+        "collisionY": 7.488916,
+        "delta": -0.00522470474,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 0.630048752,
+        "z": -4.801245,
+        "point": "(19.621, 9.995, 19.297)",
+        "visualY": 9.995117,
+        "collisionY": 9.992243,
+        "delta": -0.00287437439,
+        "collider": "CornerStairs",
+        "navY": 10.083334
+      },
+      {
+        "x": 0.630048752,
+        "z": -4.140962,
+        "point": "(20.360, 9.986, 19.297)",
+        "visualY": 9.986328,
+        "collisionY": 9.992243,
+        "delta": 0.005914688,
+        "collider": "CornerStairs",
+        "navY": 10.1521158
+      },
+      {
+        "x": 0.630048752,
+        "z": -3.4806788,
+        "point": "(21.099, 9.326, 19.297)",
+        "visualY": 9.326172,
+        "collisionY": 9.377811,
+        "delta": 0.0516395569,
+        "collider": "CornerStairs",
+        "navY": 9.576764
+      },
+      {
+        "x": 0.630048752,
+        "z": -2.82039547,
+        "point": "(21.838, 8.642, 19.297)",
+        "visualY": 8.641602,
+        "collisionY": 8.681074,
+        "delta": 0.03947258,
+        "collider": "CornerStairs",
+        "navY": 8.879391
+      },
+      {
+        "x": 0.630048752,
+        "z": -2.16011238,
+        "point": "(22.578, 7.958, 19.297)",
+        "visualY": 7.958008,
+        "collisionY": 7.98341465,
+        "delta": 0.0254068375,
+        "collider": "CornerStairs",
+        "navY": 8.196839
+      },
+      {
+        "x": 0.630048752,
+        "z": -1.499829,
+        "point": "(23.317, 7.494, 19.297)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.719379
+      },
+      {
+        "x": 0.630048752,
+        "z": -0.8395459,
+        "point": "(24.058, 7.494, 19.297)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.539729
+      },
+      {
+        "x": 0.630048752,
+        "z": -0.1792627,
+        "point": "(24.797, 7.494, 19.297)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.5
+      },
+      {
+        "x": 1.16088855,
+        "z": -4.801245,
+        "point": "(19.621, 9.995, 18.703)",
+        "visualY": 9.995117,
+        "collisionY": 9.992243,
+        "delta": -0.00287437439,
+        "collider": "CornerStairs",
+        "navY": 10.083334
+      },
+      {
+        "x": 1.16088855,
+        "z": -4.140962,
+        "point": "(20.360, 9.986, 18.703)",
+        "visualY": 9.986328,
+        "collisionY": 9.992243,
+        "delta": 0.005914688,
+        "collider": "CornerStairs",
+        "navY": 10.083333
+      },
+      {
+        "x": 1.16088855,
+        "z": -3.4806788,
+        "point": "(21.099, 9.328, 18.703)",
+        "visualY": 9.328125,
+        "collisionY": 9.377811,
+        "delta": 0.0496864319,
+        "collider": "CornerStairs",
+        "navY": 9.613835
+      },
+      {
+        "x": 1.16088855,
+        "z": -2.82039547,
+        "point": "(21.838, 8.639, 18.703)",
+        "visualY": 8.638672,
+        "collisionY": 8.681074,
+        "delta": 0.0424022675,
+        "collider": "CornerStairs",
+        "navY": 8.887547
+      },
+      {
+        "x": 1.16088855,
+        "z": -2.16011238,
+        "point": "(22.578, 7.955, 18.703)",
+        "visualY": 7.955078,
+        "collisionY": 7.98341465,
+        "delta": 0.028336525,
+        "collider": "CornerStairs",
+        "navY": 8.160299
+      },
+      {
+        "x": 1.16088855,
+        "z": -1.499829,
+        "point": "(23.317, 7.494, 18.703)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.697103
+      },
+      {
+        "x": 1.16088855,
+        "z": -0.8395459,
+        "point": "(24.058, 7.494, 18.703)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.573731
+      },
+      {
+        "x": 1.16088855,
+        "z": -0.1792627,
+        "point": "(24.797, 7.494, 18.703)",
+        "visualY": 7.49414063,
+        "collisionY": 7.48891544,
+        "delta": -0.00522518158,
+        "collider": "CornerStairs",
+        "navY": 7.5
+      },
+      {
+        "x": 1.69172847,
+        "z": -4.140962,
+        "point": "(20.360, 10.036, 18.107)",
+        "visualY": 10.0361328,
+        "collisionY": 9.958068,
+        "delta": -0.07806492,
+        "collider": "CornerStairs",
+        "navY": null
+      },
+      {
+        "x": 1.69172847,
+        "z": -1.499829,
+        "point": "(23.317, 7.486, 18.107)",
+        "visualY": 7.486328,
+        "collisionY": 7.48891544,
+        "delta": 0.00258731842,
+        "collider": "CornerStairs",
+        "navY": 7.52589655
+      },
+      {
+        "x": 1.69172847,
+        "z": -0.8395459,
+        "point": "(24.058, 7.486, 18.107)",
+        "visualY": 7.486328,
+        "collisionY": 7.48891544,
+        "delta": 0.00258731842,
+        "collider": "CornerStairs",
+        "navY": 7.5
+      },
+      {
+        "x": 1.69172847,
+        "z": -0.1792627,
+        "point": "(24.797, 7.486, 18.107)",
+        "visualY": 7.486328,
+        "collisionY": 7.48891544,
+        "delta": 0.00258731842,
+        "collider": "CornerStairs",
+        "navY": 7.50000048
+      },
+      {
+        "x": 2.22256827,
+        "z": -1.499829,
+        "point": "(23.317, 6.821, 17.513)",
+        "visualY": 6.821289,
+        "collisionY": 6.951954,
+        "delta": 0.130664825,
+        "collider": "CornerStairs",
+        "navY": 6.912372
+      },
+      {
+        "x": 2.22256827,
+        "z": -0.8395459,
+        "point": "(24.058, 6.827, 17.513)",
+        "visualY": 6.82714844,
+        "collisionY": 6.951954,
+        "delta": 0.12480545,
+        "collider": "CornerStairs",
+        "navY": 6.99654245
+      },
+      {
+        "x": 2.22256827,
+        "z": -0.1792627,
+        "point": "(24.797, 6.828, 17.513)",
+        "visualY": 6.828125,
+        "collisionY": 6.951954,
+        "delta": 0.123828888,
+        "collider": "CornerStairs",
+        "navY": 6.968157
+      },
+      {
+        "x": 2.75340819,
+        "z": -1.499829,
+        "point": "(23.317, 6.347, 16.919)",
+        "visualY": 6.34667969,
+        "collisionY": 6.392352,
+        "delta": 0.0456724167,
+        "collider": "CornerStairs",
+        "navY": 6.43476248
+      },
+      {
+        "x": 2.75340819,
+        "z": -0.8395459,
+        "point": "(24.058, 6.347, 16.919)",
+        "visualY": 6.34667969,
+        "collisionY": 6.39235258,
+        "delta": 0.0456728935,
+        "collider": "CornerStairs",
+        "navY": 6.50899935
+      },
+      {
+        "x": 2.75340819,
+        "z": -0.1792627,
+        "point": "(24.797, 6.347, 16.919)",
+        "visualY": 6.34667969,
+        "collisionY": 6.39235258,
+        "delta": 0.0456728935,
+        "collider": "CornerStairs",
+        "navY": 6.452383
+      },
+      {
+        "x": 3.28424788,
+        "z": -1.499829,
+        "point": "(23.317, 5.659, 16.324)",
+        "visualY": 5.65917969,
+        "collisionY": 5.8318305,
+        "delta": 0.172650814,
+        "collider": "CornerStairs",
+        "navY": 5.8726244
+      },
+      {
+        "x": 3.28424788,
+        "z": -0.8395459,
+        "point": "(24.058, 5.664, 16.324)",
+        "visualY": 5.6640625,
+        "collisionY": 5.8318305,
+        "delta": 0.167768,
+        "collider": "CornerStairs",
+        "navY": 6.03867674
+      },
+      {
+        "x": 3.28424788,
+        "z": -0.1792627,
+        "point": "(24.797, 5.664, 16.324)",
+        "visualY": 5.6640625,
+        "collisionY": 5.761018,
+        "delta": 0.0969553,
+        "collider": "Battlement",
+        "navY": null
+      },
+      {
+        "x": 3.8150878,
+        "z": -1.499829,
+        "point": "(23.317, 5.233, 15.730)",
+        "visualY": 5.23339844,
+        "collisionY": 5.27222824,
+        "delta": 0.0388298035,
+        "collider": "CornerStairs",
+        "navY": 5.480468
+      },
+      {
+        "x": 3.8150878,
+        "z": -0.8395459,
+        "point": "(24.058, 5.233, 15.730)",
+        "visualY": 5.23339844,
+        "collisionY": 5.27222824,
+        "delta": 0.0388298035,
+        "collider": "CornerStairs",
+        "navY": 5.480468
+      },
+      {
+        "x": 3.8150878,
+        "z": -0.1792627,
+        "point": "(24.797, 5.233, 15.730)",
+        "visualY": 5.23339844,
+        "collisionY": 5.27222824,
+        "delta": 0.0388298035,
+        "collider": "CornerStairs",
+        "navY": null
+      }
+    ]
+  }
+]
