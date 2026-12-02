@@ -670,8 +670,8 @@ namespace ProjectNeo.Walls
                 AddPost(settings, cell, second, settings.StairPostFar, floor, well.LandingHeight, result);
                 // 계단 방만 원본 디딤판의 윗선을 따른다. 잔해 경사·기존 진입 계단 충돌은 별도 규칙이다.
                 Vector3 tread = Vector3.up * (settings.RoomStairTreadRise * height * 0.5f / settings.ModuleSize);
-                result.Add(Ramp(cell, well.FirstBottom + tread, well.FirstTop + tread, well.FlightWidth, ramp));
-                result.Add(Ramp(cell, well.SecondBottom + tread, well.SecondTop + tread, well.FlightWidth, ramp));
+                AddLiftedRamp(cell, well.FirstBottom, well.FirstTop, well.FlightWidth, ramp, tread, result);
+                AddLiftedRamp(cell, well.SecondBottom, well.SecondTop, well.FlightWidth, ramp, tread, result);
                 result.Add(FloorArea(cell, well.Landing, well.LandingHeight));
                 result.Add(Slab(cell, well.Landing, well.LandingHeight, slab));
                 // 꺾이는 곳은 벽과 계단 사이 낭떠러지에 끼어 길찾기 메시가 끊길 수 있어 연결로 잇는다(맨 아래 방 층 발치는 바닥이 꽉 차 있다).
@@ -685,6 +685,18 @@ namespace ProjectNeo.Walls
                     result.Add(Slab(cell, area, well.Ceiling, slab));
                 }
             }
+        }
+
+        // 디딤판 높이만큼 올린 경사는 끝에서 층참 높이로 내려와 닿는다(BUG-room-stair-headroom).
+        // 끝까지 올려 두면 지붕 아래 맨 윗 방 층참 앞의 머리 위 공간이 줄어 길찾기 메시가 끊긴다.
+        const float RampLiftEnd = 0.95f;
+
+        static void AddLiftedRamp(Vector2Int cell, Vector3 bottom, Vector3 top, float width, float thickness, Vector3 lift,
+            List<CastleKitPlacement> result)
+        {
+            Vector3 bend = Vector3.Lerp(bottom, top, RampLiftEnd) + lift;
+            result.Add(Ramp(cell, bottom + lift, bend, width, thickness));
+            result.Add(Ramp(cell, bend, top, width, thickness));
         }
 
         // 계단 모델 로컬 (x, z)의 기둥 아래에 floor → top 높이의 나무 기둥(기준점 바닥 가운데).
