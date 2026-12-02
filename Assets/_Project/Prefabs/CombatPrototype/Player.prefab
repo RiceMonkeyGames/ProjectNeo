@@ -280,7 +280,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Combat.CharacterModelAnimator
   actor: {fileID: 290834936565258188}
   animator: {fileID: 4436075891888959150}
-  profile: {fileID: 11400000, guid: 6a76e96df79b7284f8d21e59425bcbb5, type: 2}
+  profile: {fileID: 11400000, guid: bd7e0fbe6ff22a64bb79273662479b9b, type: 2}
   weapon: {fileID: 4980285195568478153}
   sheath: {fileID: 2567819420463516489}
 --- !u!1 &6007155175347715798
@@ -555,7 +555,7 @@ PrefabInstance:
     - target: {fileID: 9588702, guid: b81ba67e44b1b174d9ef4491f146ee35, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: b257b369e9efca44f83bf608c8187188, type: 2}
+      objectReference: {fileID: 9100000, guid: ccdd0dec8ca1cd745b6a1563dfc4ac02, type: 2}
     - target: {fileID: 13704212, guid: b81ba67e44b1b174d9ef4491f146ee35, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 

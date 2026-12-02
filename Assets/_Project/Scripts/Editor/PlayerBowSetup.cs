@@ -104,8 +104,10 @@ namespace ProjectNeo.Editor
             var data = new SerializedObject(settings);
             data.FindProperty("startingBow").objectReferenceValue = basic;
             data.FindProperty("supplyVisual").objectReferenceValue = SupplyVisual();
-            data.FindProperty("bowController").objectReferenceValue = Load<RuntimeAnimatorController>(Animation + "AC_Unit_Ground_Masc_Bow.controller");
-            data.FindProperty("bowAnimation").objectReferenceValue = Load<CharacterAnimationProfile>(Animation + "CAP_Unit_Ground_Masc_Bow.asset");
+            data.FindProperty("bowController").objectReferenceValue = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(PlayerAnimationSetup.BowController)
+                ?? Load<RuntimeAnimatorController>(Animation + "AC_Unit_Ground_Masc_Bow.controller");
+            data.FindProperty("bowAnimation").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CharacterAnimationProfile>(PlayerAnimationSetup.BowProfile)
+                ?? Load<CharacterAnimationProfile>(Animation + "CAP_Unit_Ground_Masc_Bow.asset");
             data.FindProperty("bowModel").objectReferenceValue = BowModel();
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(settings);

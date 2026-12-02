@@ -24,7 +24,9 @@ MonoBehaviour:
   supplyRadius: 2
   supplyHoldSeconds: 2
   supplyVisual: {fileID: 4332486286774673723, guid: 7b11a17642df1aa43b1cf59bfa2ad764, type: 3}
-  bowController: {fileID: 9100000, guid: 5ddd5e16535de994f8a45d79bdb3caad, type: 2}
-  bowAnimation: {fileID: 11400000, guid: 06e46626012706f49af50e062edcd84f, type: 2}
+  bowController: {fileID: 9100000, guid: fcd8d52e568c7c04ca2e944b6bb2c76c, type: 2}
+  bowAnimation: {fileID: 11400000, guid: 4971711d1a2734f439083d400eccb43d, type: 2}
   bowModel: {fileID: 5469332474639663642, guid: 7a90f046fe97d9f41bb8d10da32924ca, type: 3}
   bowModelEuler: {x: 0, y: 270, z: 270}
+  bowAimOffset: -57
+  poseDistance: 20

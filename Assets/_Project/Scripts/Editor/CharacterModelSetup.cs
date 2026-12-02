@@ -107,7 +107,7 @@ namespace ProjectNeo.Editor
 
         /// <summary>
         /// 플레이어(지휘관)에 PolygonKnights 기사 모델과 칼을 붙인다(SIEGE-36, 사용자 결정 2026-11-25).
-        /// 근접 아군과 같은 남성·근접 애니메이터와 동작 프로필을 그대로 쓴다(이미 있는 에셋만 읽고 새로 만들지 않는다).
+        /// 기본 모델을 적용한 뒤 플레이어 전용 이동·공중 애니메이션 묶음을 연결한다(ART-14).
         /// 1인칭에서 몸이 보이는 처리는 FirstPersonCamera가 맡는다.
         /// </summary>
         [MenuItem("ProjectNeo/Setup/Apply Player Model (SIEGE-36)")]
@@ -120,6 +120,7 @@ namespace ProjectNeo.Editor
             ApplyTo(PlayerPrefab, PlayerModel, Body.Masculine, Sword, Style.Melee, controller, profile, new Dictionary<Material, Material>(),
                 PlayerModelHeight);
             AssetDatabase.SaveAssets();
+            PlayerAnimationSetup.Apply();
         }
 
         // ── 컨트롤러 ────────────────────────────────────────────

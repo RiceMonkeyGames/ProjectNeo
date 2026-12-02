@@ -44,6 +44,27 @@ namespace ProjectNeo.Combat
         [Header("방패 막기 (COMBAT-21)")]
         [Tooltip("막은 공격에 밀리는 클립 길이(초). 0이면 막기 자세가 없는 묶음이다.")]
         [SerializeField, Min(0f)] float blockHitSeconds;
+        [Header("Player locomotion (ART-14)")]
+        [SerializeField] bool playerLocomotion;
+        [SerializeField, Min(0f)] float airGroundGraceSeconds = 0.1f;
+        [SerializeField, Min(0f)] float landingSeconds = 0.18f;
+        [SerializeField, Min(0f)] float airBlendSeconds = 0.08f;
+        [SerializeField, Min(0.1f)] float maximumGaitSpeed = 7.27f;
+
+        public bool PlayerLocomotion => playerLocomotion;
+        public float AirGroundGraceSeconds => airGroundGraceSeconds;
+        public float LandingSeconds => landingSeconds;
+        public float AirBlendSeconds => airBlendSeconds;
+        public float MaximumGaitSpeed => maximumGaitSpeed;
+        public void SetPlayerLocomotion(bool enabled, float groundGrace = 0.1f, float landing = 0.18f, float blend = 0.08f)
+        {
+            playerLocomotion = enabled;
+            airGroundGraceSeconds = Mathf.Max(0f, groundGrace);
+            landingSeconds = Mathf.Max(0f, landing);
+            airBlendSeconds = Mathf.Max(0f, blend);
+        }
+
+        public void SetMaximumGaitSpeed(float speed) => maximumGaitSpeed = Mathf.Max(0.1f, speed);
 
         public bool HasBlockMotion => blockHitSeconds > 0f;
         public float BlockHitSeconds => blockHitSeconds;

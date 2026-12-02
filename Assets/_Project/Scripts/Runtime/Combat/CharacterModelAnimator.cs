@@ -1,4 +1,5 @@
 using ProjectNeo.Core;
+using ProjectNeo.Characters;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,6 +15,7 @@ namespace ProjectNeo.Combat
         public const string SpeedParameter = "Speed";
         public const string AimPitchParameter = "AimPitch";
         public const string ActionSpeedParameter = "ActionSpeed";
+        public const string GaitRateParameter = "GaitRate";
         public const int BaseLayer = 0;
         public const int ActionLayer = 1;
         /// <summary>활 동작을 다리까지 따르는 하체 레이어(동작 레이어와 동기화, 활 묶음에만 있음).</summary>
@@ -71,6 +73,8 @@ namespace ProjectNeo.Combat
         float weaponSwapAt = float.PositiveInfinity;
         bool weaponSwapToHand;
         NavMeshAgent agent;
+        PlayerInputController player;
+        readonly PlayerAirAnimation playerAir = new PlayerAirAnimation();
         UnitCombatAI ai;
         IAnimationCueSource cues;
         BowDrawCycle bow;
@@ -123,6 +127,7 @@ namespace ProjectNeo.Combat
         {
             detailPhase = nextDetailPhase++;
             agent = actor.GetComponent<NavMeshAgent>();
+            player = actor.GetComponent<PlayerInputController>();
             ai = actor.GetComponent<UnitCombatAI>();
             cues = actor.GetComponent<IAnimationCueSource>();
             animator.applyRootMotion = false;
@@ -281,6 +286,8 @@ namespace ProjectNeo.Combat
             animator.SetFloat(MoveX, local.x, SpeedDamping, deltaTime);
             animator.SetFloat(MoveZ, local.z, SpeedDamping, deltaTime);
             if (profile == null) return;
+            if (profile.PlayerLocomotion)
+                animator.SetFloat(GaitRateParameter, Mathf.Max(1f, velocity.magnitude / profile.MaximumGaitSpeed));
 
             bool holdsDrawnBow = cues != null && cues.HoldsDrawnBow;
             bool engaged = CharacterAnimationRules.IsEngaged(Time.time - lastAttackTime, profile.EngagedSeconds, holdsDrawnBow) || WantsBlock;
@@ -351,14 +358,18 @@ namespace ProjectNeo.Combat
 
         void UpdateBase(bool engaged)
         {
-            string state = !profile.GroundLocomotion ? HoverState
-                : (Crouched || actor.IsCrouched) && profile.Crouch ? CrouchState
+            string air = player != null && profile.PlayerLocomotion
+                ? playerAir.Tick(Time.deltaTime, player.IsGrounded, player.IsJumping, player.VerticalSpeed,
+                    !player.isActiveAndEnabled || player.IsMovementSuspended,
+                    profile.AirGroundGraceSeconds, profile.LandingSeconds) : null;
+            string state = air ?? (!profile.GroundLocomotion ? HoverState
+                : (Crouched || actor.IsCrouched || (player != null && player.IsCrouching)) && profile.Crouch ? CrouchState
                 : engaged && profile.CombatIdle ? CombatLocomotionState
-                : LocomotionState;
+                : LocomotionState);
             int hash = Animator.StringToHash(state);
             if (hash == baseState) return;
             baseState = hash;
-            CrossFade(state, BaseLayer, profile.CrossFadeSeconds);
+            CrossFade(state, BaseLayer, profile.PlayerLocomotion ? profile.AirBlendSeconds : profile.CrossFadeSeconds);
         }
 
         /// <summary>
@@ -411,7 +422,9 @@ namespace ProjectNeo.Combat
         {
             bowTarget = bow.Phase != BowDrawPhase.Lowered ? target : null;
             if (animator.layerCount <= BowLegsLayer) return;
-            float goal = bow.Phase != BowDrawPhase.Lowered && speed < BowStandSpeed ? 1f : 0f;
+            bool groundedPose = !profile.PlayerLocomotion || (player != null && player.IsGrounded && !player.IsJumping
+                && !player.IsCrouching && !player.IsMovementSuspended);
+            float goal = bow.Phase != BowDrawPhase.Lowered && speed < BowStandSpeed && groundedPose ? 1f : 0f;
             bowLegsWeight = Mathf.MoveTowards(bowLegsWeight, goal, deltaTime / BowLegsBlendSeconds);
             animator.SetLayerWeight(BowLegsLayer, bowLegsWeight);
         }
