@@ -87,7 +87,8 @@ namespace ProjectNeo.Tests
                         || Mathf.Abs(seenLocal - walkLocal) > Tolerance || seenLocal > GridLineHeight)
                         failures.Add("(" + x + ", " + z + ") visible=" + seenLocal.ToString("0.00") + " walk=" + walkLocal.ToString("0.00"));
                 }
-            Assert.Greater(samples, 200);
+            // 7.5m 칸 28×8칸 띠(210m × 60m)에서 표본은 약 200개다(FLOW-05).
+            Assert.Greater(samples, 150);
             Assert.IsEmpty(failures, failures.Count + "/" + samples + " samples off:\n" + string.Join("\n", failures.Take(20)));
         }
     }

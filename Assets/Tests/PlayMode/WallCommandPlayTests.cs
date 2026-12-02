@@ -73,6 +73,9 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(player.enabled && input.enabled && first.gameObject.activeInHierarchy);
             Assert.IsFalse(placement.enabled || orbit.gameObject.activeInHierarchy);
             Assert.IsFalse(first.GetComponent<Camera>().orthographic);
+            // 7.5m 칸 씬(FLOW-05)에서는 플레이어가 성벽 통로(5m) 위에 놓여 첫 프레임에 캐릭터 컨트롤러 피부 두께(0.08m)만큼 올라선다.
+            // 카메라는 그 이동 전 자리를 따르므로 한 프레임 더 기다려 자리 잡은 뒤 본다.
+            yield return null;
             // 눈높이 1.6m에서 얼굴 앞으로 CameraForwardOffset만큼 내민다(SIEGE-36).
             var control = Resources.FindObjectsOfTypeAll<PlayerControlSettings>().First();
             Vector3 eye = player.transform.position + Vector3.up * 1.6f
