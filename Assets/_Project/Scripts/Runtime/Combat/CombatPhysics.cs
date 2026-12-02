@@ -173,11 +173,14 @@ namespace ProjectNeo.Combat
             return range * (1f + attacker.Profile.HighGroundRangeBonus);
         }
 
-        public static bool IsInRange(CharacterActor attacker, CharacterActor target)
+        public static bool IsInRange(CharacterActor attacker, CharacterActor target) => IsInRange(attacker, target, 1f);
+
+        /// <summary>사거리에 <paramref name="rangeMultiplier"/>를 곱해 잰다(COMBAT-23, 방향 근접 공격의 길이).</summary>
+        public static bool IsInRange(CharacterActor attacker, CharacterActor target, float rangeMultiplier)
         {
             Collider body = target.Body;
             if (body == null || !body.enabled) return false;
-            float range = AttackRange(attacker, target);
+            float range = AttackRange(attacker, target) * Mathf.Max(0f, rangeMultiplier);
             // 공중 대상은 근접이면 바닥 투영점 기준으로 잰다(Q-43). 원거리는 몸통까지 그대로 잰다.
             AirborneBody air = target.Airborne;
             if (air != null && attacker.Profile.AttackKind == AttackKind.Melee)

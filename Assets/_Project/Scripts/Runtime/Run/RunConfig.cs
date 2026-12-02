@@ -42,6 +42,11 @@ namespace ProjectNeo.Run
         [SerializeField] ProjectNeo.Combat.PlayerGuardSettings playerGuard;
 
         public ProjectNeo.Combat.PlayerGuardSettings PlayerGuard => playerGuard;
+
+        [Tooltip("플레이어 방향 근접 공격 수치(COMBAT-23). 비어 있으면 좌클릭은 누르자마자 앞의 가장 가까운 적을 친다.")]
+        [SerializeField] ProjectNeo.Combat.PlayerMeleeSettings playerMelee;
+
+        public ProjectNeo.Combat.PlayerMeleeSettings PlayerMelee => playerMelee;
         public SquadConfig SquadConfig => squadConfig;
         public UnlockCatalog UnlockCatalog => unlockCatalog;
         public AscensionTable Ascension => ascension;

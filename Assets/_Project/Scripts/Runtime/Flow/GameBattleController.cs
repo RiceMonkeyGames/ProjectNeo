@@ -241,6 +241,15 @@ namespace ProjectNeo.Flow
                 GuardHud = gameObject.AddComponent<ProjectNeo.UI.PlayerGuardHud>();
                 GuardHud.Configure(Guard);
             }
+            // 플레이어 방향 근접 공격(COMBAT-23). 방패 다음에 붙여 방패를 들면 준비한 공격을 거둔다.
+            PlayerMeleeSettings meleeSettings = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PlayerMelee : null;
+            if (player != null && meleeSettings != null)
+            {
+                Melee = gameObject.AddComponent<PlayerMelee>();
+                Melee.Configure(flow, meleeSettings, player, Guard);
+                MeleeHud = gameObject.AddComponent<ProjectNeo.UI.PlayerMeleeHud>();
+                MeleeHud.Configure(Melee);
+            }
             // 액티브 스킬 입력·HUD(COMBAT-06). Game.unity를 고치지 않고 실행 중에 붙인다.
             if (player != null)
             {
@@ -257,6 +266,9 @@ namespace ProjectNeo.Flow
         public PlayerBow Bow { get; private set; }
         /// <summary>플레이어 방패 방어(COMBAT-21). 방어 수치가 없으면 null.</summary>
         public PlayerGuard Guard { get; private set; }
+        /// <summary>플레이어 방향 근접 공격(COMBAT-23). 설정이 없으면 null.</summary>
+        public PlayerMelee Melee { get; private set; }
+        public ProjectNeo.UI.PlayerMeleeHud MeleeHud { get; private set; }
         /// <summary>방패 방어 호(COMBAT-21).</summary>
         public ProjectNeo.UI.PlayerGuardHud GuardHud { get; private set; }
         /// <summary>화살 수 HUD(COMBAT-20).</summary>

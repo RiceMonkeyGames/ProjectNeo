@@ -33,3 +33,4 @@ MonoBehaviour:
   heroPromotion: {fileID: 11400000, guid: 836f24d78a004054a8f84cd1d5d89e0d, type: 2}
   playerBow: {fileID: 11400000, guid: 0740cf48b11d66c429dc30e70ce36b4b, type: 2}
   playerGuard: {fileID: 11400000, guid: 348cefe442820374c8b32ad19b462414, type: 2}
+  playerMelee: {fileID: 11400000, guid: 7a7b493501bfa064dbfb152a8f33ee35, type: 2}

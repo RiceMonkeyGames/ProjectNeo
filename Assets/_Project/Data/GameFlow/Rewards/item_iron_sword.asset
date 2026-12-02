@@ -41,3 +41,6 @@ MonoBehaviour:
     - material: {fileID: 11400000, guid: cdd41863a6a8f3948aa7d84955344348, type: 2}
       amount: 10
   icon: {fileID: 21300000, guid: 965129895f783004e928eb620f4d2820, type: 3}
+  slot: 0
+  weaponAttack: {fileID: 0}
+  meleeSwing: {fileID: 11400000, guid: 89b1406d1a88b2342b07b7d0846bb20d, type: 2}

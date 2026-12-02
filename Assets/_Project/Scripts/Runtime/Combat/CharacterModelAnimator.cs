@@ -131,6 +131,7 @@ namespace ProjectNeo.Combat
             ai = actor.GetComponent<UnitCombatAI>();
             cues = actor.GetComponent<IAnimationCueSource>();
             animator.applyRootMotion = false;
+            hasActionSpeed = HasActionSpeed();
             if (animator.isHuman)
             {
                 bowHand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
@@ -244,6 +245,8 @@ namespace ProjectNeo.Combat
             Blocking = blockHitPlaying = false;
             weaponSwapAt = float.PositiveInfinity;
             lastAttack = -1;
+            readyClip = -1;
+            hasActionSpeed = HasActionSpeed();
         }
 
         bool UsesBow => actor.Profile != null && actor.Profile.AttackKind == AttackKind.Projectile;
@@ -255,6 +258,7 @@ namespace ProjectNeo.Combat
             actor.AttackStarted += OnAttack;
             actor.HitReceived += OnHit;
             actor.Staggered += OnStaggered;
+            actor.SwingBounced += OnSwingBounced;
         }
 
         void OnDisable()
@@ -263,6 +267,7 @@ namespace ProjectNeo.Combat
             actor.AttackStarted -= OnAttack;
             actor.HitReceived -= OnHit;
             actor.Staggered -= OnStaggered;
+            actor.SwingBounced -= OnSwingBounced;
         }
 
         void Update()
@@ -310,6 +315,16 @@ namespace ProjectNeo.Combat
             UpdateBlock();
             if (sheathRule != null && !HoldsBow && (stepDetail || Time.time >= weaponSwapAt))
                 UpdateSheath(target, engaged, stepDetail ? deltaTime * stride : 0f);
+            if (readyClip >= 0 && readyFreezeAt > float.NegativeInfinity && Time.time >= readyFreezeAt)
+            {
+                readyFreezeAt = float.NegativeInfinity;
+                SetActionSpeed(0f);
+            }
+            if (swingSpeedResetAt > float.NegativeInfinity && Time.time >= swingSpeedResetAt)
+            {
+                swingSpeedResetAt = float.NegativeInfinity;
+                SetActionSpeed(swingFollowSpeed);
+            }
             if (actionEndsAt > float.NegativeInfinity && Time.time >= actionEndsAt)
             {
                 actionEndsAt = float.NegativeInfinity;
@@ -469,11 +484,85 @@ namespace ProjectNeo.Combat
             animator.SetFloat(AimPitch, pitch, AimDamping, deltaTime);
         }
 
+        // 방향 근접 공격(COMBAT-23): 누르는 동안 공격 동작을 휘두르기 직전 자세로 멈춰 둔 번호. 없으면 -1.
+        int readyClip = -1;
+        float readyPose;
+        float readyFreezeAt = float.NegativeInfinity;
+        const float ReadyBlendSeconds = 0.12f;
+        bool hasActionSpeed;
+        // 준비 자세에서 놓은 휘두르기는 닿는 순간까지 빠르게 돌리고, 그 뒤로는 무기 속도로 되돌린다.
+        float swingSpeedResetAt = float.NegativeInfinity;
+        float swingFollowSpeed = 1f;
+
+        /// <summary>공격 준비 자세인지(COMBAT-23).</summary>
+        public bool MeleeReady => readyClip >= 0;
+
+        bool HasActionSpeed()
+        {
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+                if (parameter.nameHash == ActionSpeed) return true;
+            return false;
+        }
+
+        void SetActionSpeed(float value)
+        {
+            if (hasActionSpeed) animator.SetFloat(ActionSpeed, value);
+        }
+
+        /// <summary>
+        /// 방향 근접 공격을 준비한다(COMBAT-23): <paramref name="clip"/> 공격 동작을 <paramref name="poseSeconds"/>(칼을 가장 뒤로 뺀 순간)에 멈춰 둔다.
+        /// 놓으면(<see cref="CharacterActor.TrySwing"/>) 그 자세에서 이어서 휘두른다. 동작 속도 변수가 없는 묶음은 멈추지 않는다.
+        /// </summary>
+        public void HoldMeleeReady(int clip, float poseSeconds)
+        {
+            if (dead || profile == null || HoldsBow || bow != null || clip < 0 || clip >= profile.MeleeCount) return;
+            hasActionSpeed = HasActionSpeed();
+            if (!hasActionSpeed) return;
+            if (!WeaponInHand) DrawWeaponNow();
+            blockHitPlaying = false;
+            lastAttackTime = Time.time;
+            readyPose = Mathf.Clamp(poseSeconds, 0f, Mathf.Max(0f, profile.MeleeContactSeconds(clip) - 0.02f));
+            // 동작 속도 변수는 모든 공격 상태가 함께 쓴다. 속도 0으로 섞으면 앞 동작과 섞기가 끝나지 않으므로,
+            // 보통 속도로 섞어 준비 자세에 닿는 순간 멈춘다.
+            float lead = Mathf.Min(ReadyBlendSeconds, readyPose);
+            SetActionSpeed(1f);
+            animator.CrossFadeInFixedTime(AttackState(clip), lead, ActionLayer, readyPose - lead);
+            readyFreezeAt = Time.time + lead;
+            if (lead <= 0f) SetActionSpeed(0f);
+            swingSpeedResetAt = float.NegativeInfinity;
+            readyClip = clip;
+            actionEndsAt = float.PositiveInfinity;
+        }
+
+        /// <summary>준비를 풀고 손을 내린다(COMBAT-23: 방패를 들거나 맞거나 무기를 바꿀 때).</summary>
+        public void CancelMeleeReady()
+        {
+            if (readyClip < 0) return;
+            readyClip = -1;
+            SetActionSpeed(1f);
+            swingSpeedResetAt = float.NegativeInfinity;
+            // 다음 Update가 막기 자세나 빈 상태로 되돌린다.
+            actionEndsAt = Time.time;
+        }
+
+        // 벽에 튕긴 휘두르기(COMBAT-23): 맞는 동작을 짧게 보인다.
+        void OnSwingBounced()
+        {
+            if (profile == null || dead) return;
+            readyClip = -1;
+            SetActionSpeed(1f);
+            swingSpeedResetAt = float.NegativeInfinity;
+            blockHitPlaying = false;
+            animator.CrossFadeInFixedTime(HitState, 0.05f, ActionLayer, 0f);
+            actionEndsAt = Time.time + profile.HitSeconds * 0.5f;
+        }
+
         void OnAttack()
         {
             lastAttackTime = Time.time;
             if (profile == null || dead) return;
             float impactDelay = actor.Profile.ImpactDelay;
+            if (bow == null && actor.IsSwinging && PlaySwing(actor.CurrentSwing, impactDelay)) return;
             if (bow != null)
             {
                 BowDrawPhase before = bow.Phase;
@@ -487,6 +576,8 @@ namespace ProjectNeo.Combat
             blockHitPlaying = false;
             int count = profile.MeleeCount;
             if (count == 0) return;
+            SetActionSpeed(1f);
+            swingSpeedResetAt = float.NegativeInfinity;
             // 공격 동작은 무작위로 고르되 바로 전 동작은 되풀이하지 않는다.
             int index = CharacterAnimationRules.PickOther(AnimationRandom, count, lastAttack);
             lastAttack = index;
@@ -496,9 +587,48 @@ namespace ProjectNeo.Combat
             actionEndsAt = Time.time + Mathf.Max(0.1f, clip - start - 0.15f);
         }
 
+        // 방향 근접 공격의 동작(COMBAT-23). 준비 자세가 같은 동작이면 거기서 이어 가고, 아니면 휘두르기 직전부터 재생한다.
+        bool PlaySwing(MeleeSwing swing, float impactDelay)
+        {
+            int clip = swing.ClipIndex;
+            if (clip < 0 || clip >= profile.MeleeCount) return false;
+            if (!WeaponInHand) DrawWeaponNow();
+            blockHitPlaying = false;
+            float length = profile.MeleeClipSeconds(clip);
+            float contact = profile.MeleeContactSeconds(clip);
+            float hitAfter = Mathf.Max(0f, impactDelay) / swing.Speed;
+            if (readyClip == clip)
+            {
+                // 준비 자세에서 이어 휘두른다. 닿는 순간이 실제 타격과 맞도록 그때까지만 빠르게 돌린다.
+                readyFreezeAt = float.NegativeInfinity;
+                SetActionSpeed(MeleeSwingRules.ReleasePlaybackSpeed(contact, readyPose, impactDelay, swing.Speed));
+                swingSpeedResetAt = Time.time + hitAfter;
+                swingFollowSpeed = swing.Speed;
+            }
+            else
+            {
+                float start = CharacterAnimationRules.MeleeStartSeconds(contact, impactDelay, length);
+                animator.CrossFadeInFixedTime(AttackState(clip), 0.05f, ActionLayer, start);
+                SetActionSpeed(swing.Speed);
+                swingSpeedResetAt = float.NegativeInfinity;
+            }
+            readyClip = -1;
+            lastAttack = clip;
+            actionEndsAt = Time.time + hitAfter + Mathf.Max(0.1f, (length - contact - 0.15f) / swing.Speed);
+            return true;
+        }
+
         void OnHit()
         {
             if (profile == null || dead) return;
+            // 맞으면 준비한 공격이 풀린다(COMBAT-23, 배너로드식). 맞는 동작을 보인다.
+            if (readyClip >= 0)
+            {
+                readyClip = -1;
+                SetActionSpeed(1f);
+                swingSpeedResetAt = float.NegativeInfinity;
+                actionEndsAt = float.NegativeInfinity;
+            }
             // 공격·활 동작 중에는 끊지 않는다(번쩍임은 PlaceholderCombatView가 따로 보여 준다).
             // 방패가 깨진 타격이면 막기 동작을 이어 가지 않고 맞는 동작을 보인다.
             if ((Time.time < actionEndsAt && (!blockHitPlaying || WantsBlock)) || (bow != null && bow.Phase != BowDrawPhase.Lowered)) return;
@@ -511,6 +641,9 @@ namespace ProjectNeo.Combat
         void OnStaggered()
         {
             if (profile == null || dead) return;
+            readyClip = -1;
+            SetActionSpeed(1f);
+            swingSpeedResetAt = float.NegativeInfinity;
             blockHitPlaying = false;
             animator.CrossFadeInFixedTime(HitState, 0.05f, ActionLayer, 0f);
             actionEndsAt = Time.time + profile.HitSeconds * 0.8f;
