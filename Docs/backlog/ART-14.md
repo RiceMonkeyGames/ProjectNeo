@@ -1,9 +1,9 @@
 ---
 id: ART-14
 title: Player Animation Improvements
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: 신용준
+branch: feature/art-14
 area: ART
 depends_on: []
 created: 2026-12-01
@@ -45,4 +45,4 @@ The melee controller and profile are shared with melee soldiers; a player-only c
 
 ## Open Decisions
 
-- Specific animation issues, priority actions, and acceptance examples to be confirmed when this task is claimed.
+- User-approved initial scope: directional movement blend spaces, running and jumping motions, and bone-masked upper-body action blending. Preserve gameplay movement and combat timing. Shield attachments, draw timing, and bow presentation remain follow-up review items.
