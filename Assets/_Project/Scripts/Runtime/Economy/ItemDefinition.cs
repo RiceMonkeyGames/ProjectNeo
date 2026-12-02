@@ -33,8 +33,12 @@ namespace ProjectNeo.Economy
         [SerializeField] EquipmentSlot slot;
         // 무기 칸 장비가 정하는 공격 데이터(COMBAT-19). 비어 있으면 착용한 유닛의 전투 프로필대로 공격한다.
         [SerializeField] WeaponAttackProfile weaponAttack;
+        // 근접 무기의 휘두르기·찌르기 값(COMBAT-23). 비어 있으면 플레이어 근접 설정의 기본값을 쓴다.
+        [SerializeField] MeleeSwingProfile meleeSwing;
 
         public string Id => id;
+        /// <summary>근접 무기의 휘두르기·찌르기 값(COMBAT-23). 없으면 null.</summary>
+        public MeleeSwingProfile MeleeSwing => meleeSwing;
         /// <summary>장비가 들어가는 칸.</summary>
         public EquipmentSlot Slot => slot;
         /// <summary>무기가 정하는 공격 데이터(COMBAT-19). 없으면 null.</summary>
@@ -80,6 +84,14 @@ namespace ProjectNeo.Economy
         {
             var item = CreateEquipment(id, EquipmentSlot.Weapon, price, equipModifiers);
             item.weaponAttack = weaponAttack;
+            return item;
+        }
+
+        /// <summary>휘두르기·찌르기 값을 정한 근접 무기를 만든다(테스트용, COMBAT-23).</summary>
+        public static ItemDefinition CreateMeleeWeapon(string id, MeleeSwingProfile meleeSwing, Cost price, params StatModifier[] equipModifiers)
+        {
+            var item = CreateEquipment(id, EquipmentSlot.Weapon, price, equipModifiers);
+            item.meleeSwing = meleeSwing;
             return item;
         }
 

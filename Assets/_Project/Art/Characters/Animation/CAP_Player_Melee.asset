@@ -21,12 +21,14 @@ MonoBehaviour:
   - 0.30000004
   - 0.36666676
   - 0.3333334
+  - 0.95
   meleeClipSeconds:
   - 1.1
   - 1.1666667
   - 1.3000001
   - 1.1666667
   - 1.1666667
+  - 1.3666668
   deathCount: 6
   hitSeconds: 0.6333334
   bowLoadSeconds: 0.83

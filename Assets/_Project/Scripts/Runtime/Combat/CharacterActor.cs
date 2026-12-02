@@ -30,6 +30,11 @@ namespace ProjectNeo.Combat
         Vector3 pointAim;
         float pointStopRadius;
         Action pointImpact;
+        // 방향 근접 공격(COMBAT-23, 플레이어). 판정 때 모양 안의 적을 모두 때린다.
+        bool swingAttack;
+        MeleeSwing swing;
+        float recoilRemaining;
+        static readonly List<CharacterActor> swingTargets = new List<CharacterActor>();
         public Character Character { get; private set; }
         /// <summary>잡졸이면 그 정의. 영웅이면 null이다.</summary>
         public SoldierDefinition SoldierDefinition => soldierDefinition;
@@ -77,6 +82,12 @@ namespace ProjectNeo.Combat
         /// <summary>패리당해 경직된 중인지(COMBAT-22). 경직 중에는 공격하지 못하고, AI는 멈춰 선다.</summary>
         public bool IsStaggered => staggerRemaining > 0f;
         public float StaggerRemaining => staggerRemaining;
+        /// <summary>지금 판정을 기다리는 공격이 방향 근접 공격인지(COMBAT-23). 외형이 방향 동작을 고른다.</summary>
+        public bool IsSwinging => pendingImpact && swingAttack;
+        /// <summary>마지막으로 시작한 방향 근접 공격(COMBAT-23).</summary>
+        public MeleeSwing CurrentSwing => swing;
+        /// <summary>휘두르기가 벽에 튕겨 움찔하는 중인지(COMBAT-23). 그동안 공격하지 못한다.</summary>
+        public bool IsRecoiling => recoilRemaining > 0f;
         public bool IsOnLadder { get; private set; }
         /// <summary>적중 효과의 이동불가. 공격 경직과 별개이며 이동 처리만 읽는다.</summary>
         public bool IsMovementLocked { get; internal set; }
@@ -111,6 +122,8 @@ namespace ProjectNeo.Combat
         public event Action<IInterruptibleAction, float> ActionInterrupted;
         /// <summary>경직이 걸릴 때(COMBAT-22). 외형이 맞는 동작을 보인다.</summary>
         public event Action Staggered;
+        /// <summary>방향 근접 공격이 벽·성가퀴에 튕겼을 때(COMBAT-23).</summary>
+        public event Action SwingBounced;
         public event Action Died;
 
         public void RegisterInterruptible(IInterruptibleAction action)
@@ -216,6 +229,7 @@ namespace ProjectNeo.Combat
             if (Health == null || Health.IsDead) return;
             cooldown = Mathf.Max(0f, cooldown - Time.deltaTime);
             if (staggerRemaining > 0f) staggerRemaining = Mathf.Max(0f, staggerRemaining - Time.deltaTime);
+            if (recoilRemaining > 0f) recoilRemaining = Mathf.Max(0f, recoilRemaining - Time.deltaTime);
             if (!pendingImpact) return;
             impactRemaining -= Time.deltaTime;
             if (impactRemaining > 0f) return;
@@ -239,8 +253,69 @@ namespace ProjectNeo.Combat
             attackTarget = target;
             targetedAttack = target != null;
             ClearPointAttack();
+            swingAttack = false;
             AttackStarted?.Invoke();
             return true;
+        }
+
+        /// <summary>
+        /// 방향 근접 공격을 시작한다(COMBAT-23, 플레이어). 동작 속도 배율만큼 선딜레이와 공격 간격이 줄고,
+        /// 판정 때 그 방향 모양 안의 적을 모두 때린다. 근접 무기를 들었을 때만 된다.
+        /// </summary>
+        public bool TrySwing(MeleeSwing value)
+        {
+            if (IsOnLadder || Health == null || Health.IsDead || pendingImpact || cooldown > 0f || IsStaggered || IsRecoiling) return false;
+            if (Profile.AttackKind != AttackKind.Melee) return false;
+            float speed = Stats.GetValue(StatType.AttackSpeed);
+            if (speed <= 0f) return false;
+            float delay = Profile.ImpactDelay / value.Speed;
+            cooldown = Mathf.Max(1f / (speed * value.Speed), delay);
+            impactRemaining = delay;
+            pendingImpact = true;
+            attackTarget = null;
+            targetedAttack = false;
+            ClearPointAttack();
+            swing = value;
+            swingAttack = true;
+            AttackStarted?.Invoke();
+            return true;
+        }
+
+        /// <summary>이 방향 근접 공격이 <paramref name="target"/>에 닿는지(모양·길이·가림, COMBAT-23).</summary>
+        public bool SwingReaches(CharacterActor target, MeleeSwing value)
+        {
+            if (IsOnLadder || Health == null || Health.IsDead || !IsEnemy(target)) return false;
+            Vector3 toTarget = target.transform.position - transform.position;
+            Vector3 forward = transform.forward;
+            return MeleeSwingRules.InShape(forward.x, forward.z, toTarget.x, toTarget.z, value.HalfAngle)
+                && CombatPhysics.IsInRange(this, target, value.ReachMultiplier) && CombatPhysics.HasClearShot(this, target);
+        }
+
+        void ResolveSwing(MeleeSwing value)
+        {
+            if (value.BounceRecoilSeconds > 0f && MeleeSwingObstruction.IsBlocked(this, value))
+            {
+                recoilRemaining = value.BounceRecoilSeconds;
+                cooldown = Mathf.Max(cooldown, recoilRemaining);
+                SwingBounced?.Invoke();
+                return;
+            }
+            // 맞은 대상이 죽으면 활성 목록이 바뀌므로 먼저 모은다.
+            swingTargets.Clear();
+            foreach (CharacterActor target in activeActors)
+                if (SwingReaches(target, value)) swingTargets.Add(target);
+            float attack = Stats.GetValue(StatType.Attack);
+            foreach (CharacterActor target in swingTargets)
+            {
+                Vector3 toward = target.transform.position - transform.position;
+                toward.y = 0f;
+                Vector3 velocity = value.Velocity;
+                velocity.y = 0f;
+                float closing = toward.sqrMagnitude > 1e-6f ? Vector3.Dot(velocity, toward.normalized) : 0f;
+                float multiplier = value.DamageMultiplier * MeleeSwingRules.ApproachMultiplier(closing, value.ApproachFullSpeed, value.ApproachMaxBonus);
+                target.ReceiveDamage(DamageRules.Calculate(attack * multiplier, target.Stats.GetValue(StatType.Defense), Profile.MinimumDamage), this, melee: true);
+            }
+            swingTargets.Clear();
         }
 
         /// <summary>
@@ -260,6 +335,7 @@ namespace ProjectNeo.Combat
             pendingImpact = true;
             attackTarget = null;
             targetedAttack = false;
+            swingAttack = false;
             pointAttack = true;
             pointAim = aimPoint;
             pointStopRadius = Mathf.Max(0f, stopRadius);
@@ -314,6 +390,12 @@ namespace ProjectNeo.Combat
         void ResolveImpact()
         {
             if (pointAttack) { ResolvePointImpact(); return; }
+            if (swingAttack)
+            {
+                swingAttack = false;
+                ResolveSwing(swing);
+                return;
+            }
             // 입력 공격은 판정 시 전방 대상을 찾는다. AI의 지정 대상은 중간에 바꾸지 않는다.
             CharacterActor nearest = attackTarget;
             float nearestDistance = float.PositiveInfinity;
@@ -399,6 +481,7 @@ namespace ProjectNeo.Combat
         {
             pendingImpact = false;
             staggerRemaining = 0f;
+            recoilRemaining = 0f;
             SetCrouched(false);
             if (activeActors.Remove(this)) RegistryRevision++;
             foreach (Collider body in GetComponents<Collider>()) body.enabled = false;

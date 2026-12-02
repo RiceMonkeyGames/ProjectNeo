@@ -53,6 +53,12 @@ namespace ProjectNeo.Characters
         public CharacterActor Actor => actor;
         /// <summary>공격 키를 다른 부품(활, COMBAT-20)이 맡고 있으면 true를 돌려준다. 비어 있으면 늘 근접 공격이다.</summary>
         public System.Func<bool> AttackHandled { get; set; }
+        /// <summary>근접 공격을 다른 부품(방향 근접 공격, COMBAT-23)이 맡으면 true를 돌려준다. 비어 있으면 누르자마자 휘두른다.</summary>
+        public System.Func<bool> MeleeHandled { get; set; }
+        /// <summary>지난 이동의 수평 속도(m/s). 다가가며 친 근접 보너스(COMBAT-23)가 읽는다.</summary>
+        public Vector3 HorizontalVelocity => lastHorizontalVelocity;
+        /// <summary>이번 프레임의 마우스 시선 입력(화면 픽셀). 커서가 풀렸으면 0이다(COMBAT-23 방향 고르기).</summary>
+        public Vector2 LookDelta { get; private set; }
         /// <summary>사다리·대포·건설·낙하 등으로 이동이 멈춘 상태(COMBAT-06: 이때는 스킬도 쓰지 않는다).</summary>
         public bool IsMovementSuspended => movementSuspended;
 
@@ -150,14 +156,16 @@ namespace ProjectNeo.Characters
             bool captured = Cursor.lockState == CursorLockMode.Locked;
             if (!captured && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                 SetCaptured(true);
-            if (captured) view.Look(look.ReadValue<Vector2>());
+            LookDelta = captured ? look.ReadValue<Vector2>() : Vector2.zero;
+            if (captured) view.Look(LookDelta);
             if (captured && toggleView.WasPressedThisFrame() && view is FirstPersonCamera playerView) playerView.ToggleView();
             if (ProjectNeo.Siege.LadderTraveller.HandlePlayer(this, captured, move.ReadValue<Vector2>().y)) return;
             if (movementSuspended) return;
             SetLocomotion(captured && crouch.IsPressed(), captured && sprint.IsPressed());
             if (captured && jump.WasPressedThisFrame()) TryJump();
             Move(captured ? move.ReadValue<Vector2>() : Vector2.zero, view.Yaw, Time.deltaTime);
-            if (captured && attack.WasPressedThisFrame() && (AttackHandled == null || !AttackHandled())) actor.TryAttack();
+            if (captured && attack.WasPressedThisFrame() && (AttackHandled == null || !AttackHandled())
+                && (MeleeHandled == null || !MeleeHandled())) actor.TryAttack();
         }
 
         // 입력과 실제 이동을 나눠 PlayMode에서 같은 이동 경로를 검증한다.

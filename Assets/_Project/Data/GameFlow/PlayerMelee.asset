@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e16960823ccf1bd419d6dc2ebcd79d21, type: 3}
+  m_Name: PlayerMelee
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Combat.PlayerMeleeSettings
+  directionThreshold: 6
+  motionMemorySeconds: 0.15
+  readySeconds: 0.3
+  quickReleaseDamage: 0.8
+  approachFullSpeed: 6
+  approachMaxBonus: 0.3
+  defaultSwing: {fileID: 11400000, guid: 89b1406d1a88b2342b07b7d0846bb20d, type: 2}
+  sideHalfAngle: 70
+  sideReach: 1
+  overheadHalfAngle: 35
+  overheadReach: 1.05
+  thrustHalfAngle: 15
+  thrustReach: 1.3
+  bounceRecoilSeconds: 0.5
+  rightClip: 0
+  leftClip: 3
+  overheadClip: 2
+  thrustClip: 5
+  rightReadyPose: 0.13
+  leftReadyPose: 0.26
+  overheadReadyPose: 0.15
+  thrustReadyPose: 0.8

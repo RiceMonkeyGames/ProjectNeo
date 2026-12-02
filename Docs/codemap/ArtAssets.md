@@ -157,6 +157,7 @@ No preview images (clips, not prefabs).
 | Archer forward walk while drawing | `ExplosiveLLC/Warrior Pack Bundle 2 FREE/Archer Warrior Mecanim Animation Pack/Animations/` (`Archer@Walk`) |
 | Flyer hover | `Synty/AnimationBaseLocomotion` (`A_InAir_FallShort_Masc`) |
 | Player directional locomotion and jump (ART-14) | Player-only `AC_Player_Melee` / `AC_Player_Bow`: eight-direction Synty walks/runs, `A_Sprint_F_Masc`, idle/running/sprinting jump clips, `A_InAir_FallShort_Masc`, `A_Land_IdleSoft_Masc`. Existing combat clips remain on a copied upper-body mask. Source packs stay unchanged. |
+| Player thrust (COMBAT-23) | `Synty/AnimationSwordCombat` (`A_Attack_HeavyStab01_Sword`), appended as `Attack5` on `CAP_Player_Melee` by `PlayerMeleeSetup`. The other player directions keep the Kevin `HumanM@` attack clips in the row above. |
 
 ### UI (`FantasyHudStyle`, `HudStyleLook`; UI-05, UI-06, UI-10)
 
