@@ -1,9 +1,9 @@
 ---
 id: SIEGE-46
 title: Remaining Castle Kit Module Audit
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: 신용준
+branch: feature/siege-46
 area: SIEGE
 depends_on: [SIEGE-38, SIEGE-41]
 created: 2026-12-01
