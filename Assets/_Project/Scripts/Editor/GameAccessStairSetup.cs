@@ -9,12 +9,14 @@ namespace ProjectNeo.Editor
 {
     /// <summary>
     /// SIEGE-44: Game 북쪽 성벽 뒤(성 안쪽) 고정 계단 설정 에셋을 만들고 Game 성의 킷 꾸밈에 연결한다. 여러 번 실행해도 결과가 같다.
-    /// 자리는 성벽 줄의 칸 번호로 약 8칸(40m) 간격이고, 성문(29칸)은 비켜 그 동쪽 30칸에 둔다(성벽 뒤 땅을 재어 고름, 2026-11-30).
+    /// 자리는 성벽 줄의 칸 번호로 약 40m 간격이고, 성문 칸은 비켜 그 바로 동쪽 칸에 둔다(성벽 뒤 땅을 재어 고름, 2026-11-30).
+    /// FLOW-05: 7.5m 칸(28칸)에서는 5m 칸 시절 자리(5, 13, 21, 30, 38칸 가운데)와 같은 미터가 드는 칸으로 옮겼다(약 5~6칸 간격, 성문 19칸 동쪽 20칸).
+    /// 마지막 계단만 25칸·24칸은 아래 계단참이 언덕에 묻혀 땅과 길이 끊겨 23칸으로 당겼다(길찾기 시험으로 확인).
     /// </summary>
     public static class GameAccessStairSetup
     {
         public const string SettingsPath = "Assets/_Project/Data/GameFlow/Build/WallAccessStairs.asset";
-        public static readonly int[] Columns = { 5, 13, 21, 30, 38 };
+        public static readonly int[] Columns = { 3, 9, 14, 20, 23 };
 
         [MenuItem("ProjectNeo/Setup/Apply Wall Access Stairs To Game Scene (SIEGE-44)")]
         public static string ApplyToGameScene()

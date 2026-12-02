@@ -23,9 +23,9 @@ namespace ProjectNeo.Editor
     public static class Grid75Migration
     {
         public const float Cell = 7.5f, Storey = 5f;
-        // 성벽 한 칸 체력·비용은 5m 조각 값(100, 10골드)의 1.5배(7.5m 길이, 사용자 결정 2026-11-23).
-        public const float WallHealth = 150f;
-        public const int WallGold = 15;
+        // 성벽 한 칸 체력·비용은 밸런스 값(SIEGE-25, 7.5m 칸으로 돌아오며 1.5배: FLOW-05)을 따른다.
+        public const float WallHealth = PieceBalanceSetup.WallHealth;
+        public const int WallGold = PieceBalanceSetup.WallGold;
         // Q-59: 성벽·보루·계단·성문 칸은 3층(15m)까지. 성문 조각 자체는 땅 위 한 층이다.
         public const int WallMaxStorey = 3, GateMaxStorey = 1;
         // 한 층(5m)에서 떨어지면 3m 칸 시절 한 층(3m)과 같은 24 피해, 세 층(15m)은 84. 1m 넘는 낙하(사다리 중간)는 그대로 아프다.

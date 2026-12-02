@@ -23,13 +23,14 @@ MonoBehaviour:
   stages: {fileID: 11400000, guid: 557b8627ce19b34459d05845d341a04d, type: 2}
   enemyCatalog: {fileID: 11400000, guid: 9060b4fffc2fc234b841612a16a48da3, type: 2}
   retreatWhileWavesPending: 0
-  spawnCell: {x: 29, y: 19}
+  spawnCell: {x: 19, y: 13}
   outward: {x: 0, y: 1}
   columns: 10
   spacing: 2.5
   rowSpacing: 2.5
   retreatExitMargin: 5
   retreatArrivalDistance: 2
+  retreatOutwardDistance: 10
   morale: {fileID: 11400000, guid: 049c6238fd8ffa14692cba68aa640f29, type: 2}
   useConsumable:
     m_Name: UseConsumable

@@ -24,11 +24,16 @@ namespace ProjectNeo.Editor
         public const string BasinScenePath = "Assets/_Project/Scenes/Preview/FantasyKingdomBasin.unity";
         const string Data = "Assets/_Project/Data/GameFlow";
         const string Pieces = "Assets/_Project/Data/ConstructionPrototype/";
-        // 분지 초안과 같은 격자(SIEGE-40 문서): 42×12칸, 5m, 성벽은 맨 안쪽 줄, 29번 칸 성문탑, 0·41번 칸은 끝 탑 자리.
-        public const int Width = 42, Depth = 12, MaxLevels = 4, WallRow = 0, GateX = 29, BlockedSides = 1;
-        public const float Cell = 5f;
-        // 적 출현 가운데 칸: 성벽 바깥면(z 1칸)에서 90m 북쪽(18칸), 좌우는 StageSetup 간격.
-        public static readonly Vector2 SpawnCell = new Vector2(GateX, WallRow + 1 + 18);
+        // 분지 초안과 같은 띠(210m × 60m). FLOW-05(사용자 결정 2026-12-01): 7.5m 칸 28×8칸으로 돌아왔다(SIEGE-40은 5m 칸 42×12칸).
+        // 성벽은 맨 안쪽 줄, 19번 칸 성문탑(5m 칸 29번과 거의 같은 자리), 0·27번 칸은 끝 탑 자리.
+        public const int Width = 28, Depth = 8, MaxLevels = 4, WallRow = 0, GateX = 19, BlockedSides = 1;
+        public const float Cell = 7.5f;
+        // 적 출현 가운데 칸: 성벽 바깥면(z 1칸)에서 90m 북쪽(12칸).
+        public static readonly Vector2 SpawnCell = new Vector2(GateX, WallRow + 1 + 12);
+        // 좌우 출현 자리: 가운데에서 60m(8칸). 5m 칸 시절 StageSetup 간격(12칸)과 같은 미터다.
+        const float SideOffsetCells = 8f;
+        // 7.5m 칸 계단 방 값(SIEGE-35 시험 씬·GameCastleKitSetup과 같다).
+        const float RoomLandingDepth = 2f, RoomFlightWidth = 2.16f;
         // 분지 초안에서 옮겨 올 루트(그 씬의 맨 위 오브젝트 이름).
         static readonly string[] EnvironmentRoots = { "DemoWorld", "ApproachGround", "BasinMountains" };
         // 링 시절 Game 안뜰 꾸밈(GameCourtyardArtSetup). 분지에서는 데모 마을이 대신한다.
@@ -56,6 +61,7 @@ namespace ProjectNeo.Editor
             ("HeroHall", new Vector3(-12.02f, -7.96f, 53.96f), 212.3f),
         };
 
+        // 주의(2026-12-02): 분지 배경(DemoWorld 등)·끝 탑을 초안에서 다시 복사하므로, Game 씬에서 직접 옮긴 끝 탑과 그 옆에 놓은 돌(DemoWorld/Environment)이 사라진다.
         [MenuItem("ProjectNeo/Setup/Apply Basin To Game Scene (SIEGE-40)")]
         public static string Apply()
         {
@@ -81,49 +87,9 @@ namespace ProjectNeo.Editor
             ConstructionWorld draft = Find<ConstructionWorld>(basin);
             Transform geometry = world.transform.Find("Geometry");
 
-            // 1. 격자: Game 전용 격자 에셋의 값만 바꿔 GUID(저장·참조)를 지킨다.
-            var grid = world.Grid;
-            var gridData = new SerializedObject(grid);
-            gridData.FindProperty("width").intValue = Width;
-            gridData.FindProperty("depth").intValue = Depth;
-            gridData.FindProperty("cellSize").floatValue = Cell;
-            gridData.FindProperty("maxLevels").intValue = MaxLevels;
-            gridData.FindProperty("forbidValleys").boolValue = true;
-            gridData.FindProperty("groundStairsOnly").boolValue = true;
-            gridData.FindProperty("castleBehindSouthEdge").boolValue = true;
-            gridData.FindProperty("blockedSideCells").intValue = BlockedSides;
-            gridData.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(grid);
-
-            // 2. 성 자리와 시작 배치(공용 5m 조각 정의).
+            // 1~2. 격자, 성 자리, 시작 배치.
             world.transform.SetPositionAndRotation(draft.transform.position, draft.transform.rotation);
-            var wall = Required<BuildPieceDefinition>(Pieces + "Wall.asset");
-            var gate = Required<BuildPieceDefinition>(Pieces + "Gate.asset");
-            world.Configure(grid, geometry, geometry.GetComponent<Unity.AI.Navigation.NavMeshSurface>(), Seeds(wall, gate));
-            EditorUtility.SetDirty(world);
-            Transform ground = geometry.Find("Ground");
-            ground.localScale = new Vector3(Width * Cell, 1f, Depth * Cell);
-            ground.localPosition = new Vector3(Width * Cell * 0.5f, -0.5f, Depth * Cell * 0.5f);
-            ground.GetComponent<Renderer>().enabled = false;
-            var dresser = world.GetComponent<CastleKitDresser>();
-            if (dresser != null)
-            {
-                var dresserData = new SerializedObject(dresser);
-                dresserData.FindProperty("closedSideCells").intValue = BlockedSides;
-                dresserData.ApplyModifiedPropertiesWithoutUndo();
-                // 5m 칸 계단 방 값(5m 스파이크 기본값). 7.5m 칸 값(층참 2m, 계단 폭 2.16m)을 되돌린다.
-                var kit = (CastleKitSettings)dresserData.FindProperty("settings").objectReferenceValue;
-                if (kit != null)
-                {
-                    var kitData = new SerializedObject(kit);
-                    kitData.FindProperty("roomLandingDepth").floatValue = 1f;
-                    kitData.FindProperty("roomFlightWidth").floatValue = 1.46f;
-                    kitData.ApplyModifiedPropertiesWithoutUndo();
-                    EditorUtility.SetDirty(kit);
-                }
-                EditorUtility.SetDirty(dresser);
-            }
-            if (world.GetComponent<ConstructionEditPreview>() == null) world.gameObject.AddComponent<ConstructionEditPreview>();
+            ConfigureGrid(world, geometry);
 
             // 3. 링 시절 꾸밈을 걷어 내고, 분지 배경·끝 탑·기초를 옮긴다(길찾기에 들도록 Geometry 아래).
             foreach (string name in RingDecor)
@@ -157,6 +123,8 @@ namespace ProjectNeo.Editor
                 source.SetParent(geometry, true);
                 log.Add("moved " + name);
             }
+            Transform endTowers = geometry.Find("EndTowers");
+            if (endTowers != null) log.Add(AlignEndTowers(world.transform, endTowers, draft));
             log.Add("nav-excluded unreadable colliders x" + ExcludeUnreadableNavSources(geometry));
             log.Add(BuildApproachBridge(world.transform, geometry));
             // 다리가 원래 땅 높이를 잰 다음에 건설 줄의 보이는 풀을 판에 맞춰 누른다(BUG-north-plain-ground).
@@ -247,6 +215,141 @@ namespace ProjectNeo.Editor
             int renderers = game.GetRootGameObjects().Sum(root => root.GetComponentsInChildren<Renderer>(true).Length);
             log.Add("Game renderers=" + renderers);
             return string.Join("\n", log);
+        }
+
+        /// <summary>
+        /// FLOW-05: 이미 분지로 꾸민 Game 씬의 북쪽 성벽 격자만 지금 값(7.5m 칸 28×8칸)으로 다시 맞춘다. 분지 배경·마을·시설은 건드리지 않는다.
+        /// 격자·시작 배치·건설 판·킷 계단 방 값, 적 출현 칸, 동쪽 막이, 길찾기 범위, 고정 계단을 다시 쓴다. 여러 번 실행해도 결과가 같다.
+        /// </summary>
+        [MenuItem("ProjectNeo/Setup/Apply North Wall Grid To Game Scene (FLOW-05)")]
+        public static string ApplyGridToGameScene()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");
+            EditorSceneManager.SaveOpenScenes();
+            Scene game = EditorSceneManager.OpenScene(GameFlowSetup.GamePath, OpenSceneMode.Single);
+            ConstructionWorld world = Find<ConstructionWorld>(game);
+            Transform geometry = world.transform.Find("Geometry");
+            var log = new List<string>();
+            ConfigureGrid(world, geometry);
+            ApplySpawnCells();
+            // 끝 탑과 그 옆 돌은 사용자가 Game 씬에서 직접 맞춰 놓았다(2026-12-02). 여기서는 옮기지 않고, 동쪽 막이·길찾기 범위만 지금 탑 자리에 맞춘다.
+            // 초안 자리에서 다시 맞추려면 메뉴 "Align End Towers To North Wall Grid (FLOW-05)"를 따로 실행한다.
+            log.Add(SealBasinEast(world.transform, geometry));
+            log.Add(GameNavVolumeSetup.Apply(game));
+            log.Add(GameAccessStairSetup.Apply(game));
+            EditorSceneManager.MarkSceneDirty(game);
+            EditorSceneManager.SaveScene(game);
+            AssetDatabase.SaveAssets();
+            log.Add("grid " + Width + "x" + Depth + " cells of " + Cell + "m, gate column " + GateX);
+            return string.Join("\n", log);
+        }
+
+        /// <summary>
+        /// FLOW-05: 끝 탑(EndTowers 아래 탑들)을 성벽 줄 끝에 맞춘다. 분지 초안 씬의 탑 자리(성 기준 좌표)에서, 초안 격자의 성벽 끝과
+        /// 지금 격자의 성벽 끝이 벌어진 만큼만 x로 옮긴다(5m 칸 → 7.5m 칸이면 양쪽 2.5m씩 안쪽). 초안을 읽어 정하므로 다시 실행해도 같다.
+        /// </summary>
+        [MenuItem("ProjectNeo/Setup/Align End Towers To North Wall Grid (FLOW-05)")]
+        public static string AlignEndTowersInGameScene()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode first.");
+            if (!EditorUtility.DisplayDialog("Align End Towers", "끝 탑을 초안 자리 기준으로 다시 옮깁니다. Game 씬에서 직접 옮긴 탑 자리는 사라집니다.", "옮기기", "취소"))
+                return "cancelled";
+            EditorSceneManager.SaveOpenScenes();
+            Scene game = EditorSceneManager.OpenScene(GameFlowSetup.GamePath, OpenSceneMode.Single);
+            ConstructionWorld world = Find<ConstructionWorld>(game);
+            Transform geometry = world.transform.Find("Geometry");
+            string result = AlignEndTowers(world.transform, geometry) + "\n" + SealBasinEast(world.transform, geometry) + "\n" + GameNavVolumeSetup.Apply(game);
+            EditorSceneManager.MarkSceneDirty(game);
+            EditorSceneManager.SaveScene(game);
+            return result;
+        }
+
+        static string AlignEndTowers(Transform worldRoot, Transform geometry)
+        {
+            Transform towers = geometry.Find("EndTowers");
+            if (towers == null) return "end towers: none";
+            Scene basin = EditorSceneManager.OpenScene(BasinScenePath, OpenSceneMode.Additive);
+            try
+            {
+                return AlignEndTowers(worldRoot, towers, Find<ConstructionWorld>(basin));
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(basin, true);
+            }
+        }
+
+        static string AlignEndTowers(Transform worldRoot, Transform towers, ConstructionWorld draft)
+        {
+            // 전체 다시 만들기(Build)에서는 탑을 초안에서 막 옮겨 왔으므로 초안에 없고, 지금 자리가 곧 초안 자리다.
+            Transform draftTowers = draft.transform.Find("EndTowers");
+            float draftCell = draft.Grid.CellSize, draftWidth = draft.Grid.Width * draftCell;
+            int draftBlocked = draft.Grid.BlockedSideCells;
+            float westShift = BlockedSides * Cell - draftBlocked * draftCell;
+            float eastShift = (Width - BlockedSides) * Cell - (draft.Grid.Width - draftBlocked) * draftCell;
+            var moved = new List<string>();
+            foreach (Transform tower in towers)
+            {
+                Transform source = draftTowers != null ? draftTowers.Find(tower.name) : tower;
+                if (source == null) continue;
+                Transform frame = draftTowers != null ? draft.transform : worldRoot;
+                Vector3 local = frame.InverseTransformPoint(source.position);
+                // 탑 프리팹의 기준점은 탑에서 멀리 떨어져 있어 서·동은 보이는 몸통 가운데로 가른다.
+                Renderer[] parts = source.GetComponentsInChildren<Renderer>(true);
+                if (parts.Length == 0) continue;
+                Bounds body = parts[0].bounds;
+                foreach (Renderer part in parts) body.Encapsulate(part.bounds);
+                float shift = frame.InverseTransformPoint(body.center).x < draftWidth * 0.5f ? westShift : eastShift;
+                tower.position = worldRoot.TransformPoint(local + Vector3.right * shift);
+                EditorUtility.SetDirty(tower);
+                moved.Add(tower.name + " " + shift.ToString("+0.0;-0.0") + "m");
+            }
+            return "end towers: " + string.Join(", ", moved);
+        }
+
+        /// <summary>Game 전용 격자 에셋 값(GUID는 그대로), 시작 배치, 건설 판 크기, 킷 꾸밈의 닫힌 끝 칸·계단 방 값을 쓴다.</summary>
+        static void ConfigureGrid(ConstructionWorld world, Transform geometry)
+        {
+            var grid = world.Grid;
+            var gridData = new SerializedObject(grid);
+            gridData.FindProperty("width").intValue = Width;
+            gridData.FindProperty("depth").intValue = Depth;
+            gridData.FindProperty("cellSize").floatValue = Cell;
+            gridData.FindProperty("maxLevels").intValue = MaxLevels;
+            gridData.FindProperty("forbidValleys").boolValue = true;
+            gridData.FindProperty("groundStairsOnly").boolValue = true;
+            gridData.FindProperty("castleBehindSouthEdge").boolValue = true;
+            gridData.FindProperty("blockedSideCells").intValue = BlockedSides;
+            gridData.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(grid);
+
+            var wall = Required<BuildPieceDefinition>(Pieces + "Wall.asset");
+            var gate = Required<BuildPieceDefinition>(Pieces + "Gate.asset");
+            world.Configure(grid, geometry, geometry.GetComponent<Unity.AI.Navigation.NavMeshSurface>(), Seeds(wall, gate));
+            EditorUtility.SetDirty(world);
+            Transform ground = geometry.Find("Ground");
+            ground.localScale = new Vector3(Width * Cell, 1f, Depth * Cell);
+            ground.localPosition = new Vector3(Width * Cell * 0.5f, -0.5f, Depth * Cell * 0.5f);
+            ground.GetComponent<Renderer>().enabled = false;
+            var dresser = world.GetComponent<CastleKitDresser>();
+            if (dresser != null)
+            {
+                var dresserData = new SerializedObject(dresser);
+                dresserData.FindProperty("closedSideCells").intValue = BlockedSides;
+                dresserData.FindProperty("look").enumValueIndex = (int)CastleKitLook.Stretch;
+                dresserData.ApplyModifiedPropertiesWithoutUndo();
+                var kit = (CastleKitSettings)dresserData.FindProperty("settings").objectReferenceValue;
+                if (kit != null)
+                {
+                    var kitData = new SerializedObject(kit);
+                    kitData.FindProperty("roomLandingDepth").floatValue = RoomLandingDepth;
+                    kitData.FindProperty("roomFlightWidth").floatValue = RoomFlightWidth;
+                    kitData.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(kit);
+                }
+                EditorUtility.SetDirty(dresser);
+            }
+            if (world.GetComponent<ConstructionEditPreview>() == null) world.gameObject.AddComponent<ConstructionEditPreview>();
         }
 
         [MenuItem("ProjectNeo/Setup/Exclude Unreadable NavMesh Sources In Game Scene (BUG-curtain-navmesh-read)")]
@@ -589,7 +692,7 @@ namespace ProjectNeo.Editor
         const float WalkCell = 10f, WalkWallMargin = 8f, WalkMaxStep = 1f;
         const int WalkMinPieces = 4, WalkPointCount = 14;
 
-        /// <summary>시작 배치: 성벽 줄의 1~40번 칸, 29번 칸은 고정 성문 위에 고정 성벽 한 층(2층 성문탑).</summary>
+        /// <summary>시작 배치: 성벽 줄의 양 끝 탑 칸을 뺀 칸(1~26번), 성문 칸(19번)은 고정 성문 위에 고정 성벽 한 층(2층 성문탑).</summary>
         static InitialBuildPiece[] Seeds(BuildPieceDefinition wall, BuildPieceDefinition gate)
         {
             var seeds = new List<InitialBuildPiece>();
@@ -604,7 +707,7 @@ namespace ProjectNeo.Editor
         {
             var battle = AssetDatabase.LoadAssetAtPath<GameBattleSettings>(Data + "/Battle.asset");
             if (battle != null) SetVector2(battle, "spawnCell", SpawnCell);
-            (string asset, float offset)[] points = { ("SpawnLeft", -StageSetup.SideOffsetCells), ("SpawnCenter", 0f), ("SpawnRight", StageSetup.SideOffsetCells) };
+            (string asset, float offset)[] points = { ("SpawnLeft", -SideOffsetCells), ("SpawnCenter", 0f), ("SpawnRight", SideOffsetCells) };
             foreach ((string asset, float offset) in points)
             {
                 var point = AssetDatabase.LoadAssetAtPath<ProjectNeo.Stages.SpawnPointDefinition>(StageSetup.Folder + "/" + asset + ".asset");

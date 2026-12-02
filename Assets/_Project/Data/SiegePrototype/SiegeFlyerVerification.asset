@@ -107,8 +107,15 @@ MonoBehaviour:
   archerBlockedAvoidSeconds: 15
   ladderRaisedBonus: 8
   ladderDefenderPenalty: 6
+  ladderCarrySpeedMultiplier: 0.7
+  ladderSlotSpacing: 3
+  ladderSlotCrowdRadius: 9
+  ladderSlotCrowdPenalty: 6
+  ladderPickupRadius: 12
+  carriedLadderLength: 6.5
   retreatEdgeMargin: 1.5
   retreatTimeout: 20
+  retreatOutwardDistance: 10
   pushLadder:
     m_Name: PushLadder
     m_Type: 1
