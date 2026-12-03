@@ -1,9 +1,9 @@
 ---
 id: COMBAT-27
 title: Over-The-Shoulder Cannon View
-status: Waiting for Prerequisite
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-27
 area: COMBAT
 depends_on: [COMBAT-26]
 created: 2026-11-30
