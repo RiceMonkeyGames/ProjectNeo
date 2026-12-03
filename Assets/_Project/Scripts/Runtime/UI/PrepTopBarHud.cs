@@ -57,6 +57,12 @@ namespace ProjectNeo.UI
         /// <summary>골드 숫자를 따로 보여 준다(UI-06 A안). 자원 줄에는 재료만 남는다.</summary>
         public void ConfigureGold(TMP_Text gold) => goldLabel = gold;
 
+        // 자원 바는 같은 HUD의 시설 창보다 위에 그린다(UI-06). 나중에 HUD에 더한 안내(예: 수성 무기 조작 안내)가 뒤에 붙어도 맨 뒤로 되돌린다.
+        void Awake()
+        {
+            if (content != null) content.transform.SetAsLastSibling();
+        }
+
         bool Covered()
         {
             foreach (GameObject window in hideWhileOpen)

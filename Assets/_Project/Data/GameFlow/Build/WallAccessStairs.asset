@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 823878b2ef9e6064ebbf88b8fd874a00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Walls.WallAccessStairSettings
-  columns: 03000000090000000e0000001400000017000000i
+  columns: 03000000090000000f0000001400000019000000i
   wallRow: 0
   inwardFace: 2
   minFlightScale: 0.85

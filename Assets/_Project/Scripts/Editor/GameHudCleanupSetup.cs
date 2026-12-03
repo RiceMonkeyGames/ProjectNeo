@@ -50,6 +50,9 @@ namespace ProjectNeo.Editor
             var root = HudPlate.Node(hud.transform, "MountedWeaponControls");
             HudPlate.Place(root, new Vector2(0.5f, 0.5f), new Vector2(0f, -128f), new Vector2(150f, 68f), new Vector2(0.5f, 0.5f));
             root.localScale = Vector3.one * 0.8f;
+            // 준비 자원 바는 HUD 맨 뒤(시설 창보다 위)에 남아야 한다(UI-06). 조작 안내는 그 바로 앞에 끼운다.
+            Transform bar = hud.transform.Find(PrepHudSetup.BarName);
+            if (bar != null) root.SetSiblingIndex(bar.GetSiblingIndex());
             var layout = root.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.spacing = 6f;
