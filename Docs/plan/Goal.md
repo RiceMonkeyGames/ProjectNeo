@@ -8,7 +8,7 @@ Last Updated: 2026-11-20 11:03:04 (KST)
 
 **Deliver a complete siege defense roguelike where players scout upcoming enemy waves, prepare heroes, troops, equipment, and walls, defend the castle through direct player combat and unit commanding, and carry forward casualties and rewards into subsequent battles.** Upon run termination, unlocks and perk points persist, empowering players to challenge new runs with diverse strategic configurations.
 
-First-time players must intuitively grasp the game flow via in-game guidance, playing from start to run termination and restarting cleanly in a stable standalone executable. Release platforms, channels, dates, content scale, and final clear/boss rules remain **undecided**.
+First-time players must intuitively grasp the game flow via in-game guidance, playing from start to run termination and restarting cleanly in a stable standalone executable. Release platforms, channels, dates, and final clear/boss rules remain **undecided**. M4 content scale is set by Q-61 (2026-12-03, [Milestones](Milestones.md#m4-content-scale-q-61-user-decision-2026-12-03-team-review-pending)).
 
 ## Final Completion Criteria
 

@@ -32,6 +32,26 @@ flowchart LR
 - **M2 scope (Q-54, team decision 2026-11-19)**: Nothing is cut. Minimal skills (COMBAT-06, rules Q-62~Q-65 decided; acquisition Q-72/Q-73), perk injection and unlock point routing (META-02, Q-07) and scouting (PREP-07) all stay in M2; M2 closes after they are Done. Exception (user, 2026-11-20): PREP-07 is deferred until the outside-walls attack/foraging (farming) concept and no longer holds M2 open. Second meeting round (2026-11-19): run structure set to 7 fixed stages with one boss each and a post-ending harder loop (CONTENT-01, SIEGE-09, FLOW-03); the loop was replaced by Ascension levels on 2026-11-20 (Q-78); which of these must land before M2 closes is not decided.
 - **M1 → M2 Transition**: Requires full cohesion: player, squads, walls, enemies, morale, and win/loss operating in the same combat session and resetting cleanly between runs.
 
+## M4 Content Scale (Q-61, user decision 2026-12-03; team review pending)
+
+The user chose the middle option (B) of three (A small, B middle, C large). Counts are release targets for M4 production tasks, not hard caps; they cover the content a player can meet in a run, not prototype data.
+
+| Content | Now (2026-12-03) | M4 target |
+|---|---|---|
+| Stages | 7 | 7 (unchanged, Q-67) |
+| Run length | 40-50 min target | 40-50 min (unchanged, Q-67) |
+| Heroes | 4 | 12 |
+| Regular enemy types | 6 | 14 |
+| Elite enemies (COMBAT-25) | 0 | 5 |
+| Bosses | 7 placeholders | 10 (three stages pick one of two at random; see [MoraleAndWave](../design/MoraleAndWave.md)) |
+| Equipment items | 13 | 50 |
+| Consumables | 1 | 7 |
+| Active skills | 6 | 20 |
+| Perks | 20 (3 trees) | 40 |
+| Time to open every unlock | — | about 20 hours |
+
+Hero skills (unique per hero or a shared library) and elite rosters stay with Q-82.
+
 ## M2 Sub-Batches
 
 | Batch | Tasks | Completion Gate |
@@ -63,7 +83,7 @@ All D batch tasks are Done (2026-11-16 check against [Backlog-Done](../archive/B
 ## When to Detail M3 and Later
 
 - **M3**: Break down save targets, timing, versioning, failure handling, unlock and perk UI flows. Reserved tracking IDs `E-1~4` remain until M3 starts, while new M3+ tasks use domain IDs (`META-01`~, `CONTENT-01`~, `ART-01`~, `UI-01`~, `AUDIO-01`~).
-- **M4**: Agree on content counts, run length, bosses, target play time before creating production tasks.
+- **M4**: Content counts, run length, bosses and target play time are set (Q-61, see *M4 Content Scale* above); production tasks can now be created from them.
 - **M5**: Decide art/optimization approach from representative swap tests + profiling; do not add devices/languages automatically.
 - **M6**: Fix measurement conditions (hardware, headcounts, FPS, memory) and defect priorities.
 - **M7**: Build store/installer/save/permission/credits checklist once distribution channel is chosen.
