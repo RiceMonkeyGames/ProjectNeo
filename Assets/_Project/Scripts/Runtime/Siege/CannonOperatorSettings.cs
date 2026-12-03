@@ -20,6 +20,9 @@ namespace ProjectNeo.Siege
         [SerializeField] Color blockedColor = new Color(1f, 0.35f, 0.3f);
         [SerializeField, Min(0f)] float readyPulseSeconds = 0.3f;
         [SerializeField, Min(1f)] float readyPulseScale = 1.8f;
+        // 3인칭 대포 시점(COMBAT-27, 사용자 2026-12-03 B안): 대포 바닥에서 2.4m 위 기준점의 가운데 뒤 4m.
+        [SerializeField, Min(0.1f)] float viewDistance = 4f;
+        [SerializeField, Min(0f)] float viewHeight = 2.4f;
 
         public InputAction Interact => interact;
         public InputAction Leave => leave;
@@ -42,12 +45,20 @@ namespace ProjectNeo.Siege
         /// <summary>장전이 끝난 순간 조준선이 커지는 배율.</summary>
         public float ReadyPulseScale => readyPulseScale;
 
+        /// <summary>3인칭 대포 시점에서 기준점부터 카메라까지의 거리.</summary>
+        public float ViewDistance => viewDistance;
+        /// <summary>3인칭 대포 시점의 기준점 높이(대포 바닥에서).</summary>
+        public float ViewHeight => viewHeight;
+
         public Color ColorFor(CannonAimState state) =>
             state == CannonAimState.Ready ? readyColor : state == CannonAimState.Reloading ? reloadingColor : blockedColor;
 
-        public static CannonOperatorSettings Create(float interactDistance = 3f, float interactHalfAngle = 60f)
+        public static CannonOperatorSettings Create(float interactDistance = 3f, float interactHalfAngle = 60f,
+            float viewDistance = 4f, float viewHeight = 2.4f)
         {
             var value = CreateInstance<CannonOperatorSettings>();
+            value.viewDistance = Mathf.Max(0.1f, viewDistance);
+            value.viewHeight = Mathf.Max(0f, viewHeight);
             value.interactDistance = Mathf.Max(0.1f, interactDistance);
             value.interactHalfAngle = Mathf.Clamp(interactHalfAngle, 0f, 180f);
             return value;

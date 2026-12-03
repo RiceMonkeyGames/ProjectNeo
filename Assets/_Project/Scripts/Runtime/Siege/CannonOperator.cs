@@ -12,6 +12,7 @@ namespace ProjectNeo.Siege
     /// 플레이어의 대포 직접 조작(Q-21). 플레이어 오브젝트에 붙는다.
     /// 전투 중 가까운 대포 앞에서 F로 타고, F나 Esc로 내린다. 탄 동안 걷기·근접 공격을 멈추고,
     /// 마우스로 회전 범위 안에서 조준해 좌클릭으로 조준선이 가리킨 땅에 흩어짐 없이 쏜다.
+    /// 3인칭이면 대포 가운데 뒤에서 보고, 1인칭이면 그대로 본다(COMBAT-27).
     /// </summary>
     [RequireComponent(typeof(CharacterActor))]
     public sealed class CannonOperator : MonoBehaviour
@@ -154,10 +155,9 @@ namespace ProjectNeo.Siege
             // 철거·파괴·받침 붕괴로 무기가 사라지는 순간 바로 내린다.
             cannon.Weapon.Removed += OnWeaponRemoved;
             input?.SetMovementSuspended(true);
-            // 대포 어깨 너머 시점은 COMBAT-27. 그때까지 조작 중에는 1인칭으로 본다.
             if (view != null)
             {
-                view.ForceFirstPerson = true;
+                view.SetCannonView(cannon.transform, settings.ViewDistance, settings.ViewHeight);
                 view.SetOrientation(ClampedYaw(view.Yaw), view.Pitch);
             }
             RefreshAim();
@@ -174,7 +174,7 @@ namespace ProjectNeo.Siege
             if (!ReferenceEquals(cannon.Weapon, null)) cannon.Weapon.Removed -= OnWeaponRemoved;
             if (cannon != null) cannon.SetManned(false);
             input?.SetMovementSuspended(false);
-            if (view != null) view.ForceFirstPerson = false;
+            if (view != null) view.SetCannonView(null);
             Message = string.Empty;
             AimState = CannonAimState.NoTarget;
             MannedChanged?.Invoke(null);
@@ -212,14 +212,16 @@ namespace ProjectNeo.Siege
         {
             point = default;
             if (viewCamera == null) return false;
-            Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            // 3인칭 대포 시점에서는 대포 위 기준점부터 잰다. 카메라와 대포 사이의 벽·사람은 겨누지 않는다.
+            Ray ray = PlayerAimRay.From(viewCamera);
             int count = Physics.RaycastNonAlloc(ray, hits, settings.AimDistance, ~0, QueryTriggerInteraction.Ignore);
             float nearest = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
                 Collider collider = hits[i].collider;
                 if (hits[i].distance >= nearest || collider.gameObject.scene != gameObject.scene
-                    || collider.transform.IsChildOf(transform) || ShotCover.Passes(collider, CombatTeam.Allied)) continue;
+                    || collider.transform.IsChildOf(transform) || collider.transform.IsChildOf(Manned.transform)
+                    || ShotCover.Passes(collider, CombatTeam.Allied)) continue;
                 nearest = hits[i].distance;
                 point = hits[i].point;
             }
