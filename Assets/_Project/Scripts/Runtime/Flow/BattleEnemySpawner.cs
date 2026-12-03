@@ -91,36 +91,53 @@ namespace ProjectNeo.Flow
                     int inRow = Mathf.Min(settings.Columns, group.Count - i / settings.Columns * settings.Columns);
                     Vector3 position = origin + right * ((i % settings.Columns - (inRow - 1) * 0.5f) * settings.Spacing)
                         + outward * ((row + i / settings.Columns) * settings.RowSpacing);
-                    GameObject unit = Object.Instantiate(group.Prefab, parent);
-                    unit.name = group.Prefab.name + "_" + spawnedCount++;
-                    unit.transform.SetPositionAndRotation(position, Quaternion.LookRotation(-outward));
-                    var brain = unit.GetComponent<SiegeAttacker>();
-                    if (brain == null) { Debug.LogError("Battle enemy needs a SiegeAttacker", unit); Object.Destroy(unit); continue; }
-                    // 나는 적은 발판이 무너져도 떨어지지 않으므로 낙하 부품을 붙이지 않는다.
-                    if (brain.UsesFallController)
-                    {
-                        var fall = unit.GetComponent<UnitFallController>();
-                        if (fall == null) fall = unit.AddComponent<UnitFallController>();
-                        fall.Configure(world, fallSettings);
-                    }
-                    brain.Bind(world, ladders, settings.Outward, settings.Siege);
-                    // 사다리 적은 저마다 사다리 하나를 들고 나온다(SIEGE-37, 사용자 2026-11-28).
-                    if (brain is SiegeAttackerBrain siegeBrain && siegeBrain.Role == SiegeAttackerRole.Ladder)
-                    {
-                        SiegeLadder carried = CreateLadder(unit.name);
-                        if (carried != null) siegeBrain.GiveLadder(carried);
-                    }
+                    SiegeAttacker brain = CreateUnit(group.Prefab, position, Quaternion.LookRotation(-outward),
+                        group.IsBoss ? group.Boss.Id : null);
+                    if (brain == null) continue;
                     // 보스(SIEGE-09)는 보스 부품을 붙이고 보스 ID로 센다. 정의 연결은 전투가 웨이브를 다 만든 뒤 한다.
-                    if (group.IsBoss)
-                    {
-                        unit.name = group.Boss.Id + "_" + (spawnedCount - 1);
-                        result.Add(new Spawned(brain, group.EnemyId, groupIndex, unit.AddComponent<BossUnit>()));
-                    }
+                    if (group.IsBoss) result.Add(new Spawned(brain, group.EnemyId, groupIndex, brain.gameObject.AddComponent<BossUnit>()));
                     else result.Add(new Spawned(brain, group.EnemyId, groupIndex));
                 }
                 rows[group.Cell] = row + (group.Count + settings.Columns - 1) / settings.Columns;
             }
             return result;
+        }
+
+        /// <summary>
+        /// 적 한 명을 지정한 자리에 꺼진 채 만든다(CONTENT-02 소환형 보스). 켜기와 전투 등록은 부른 쪽이 한다.
+        /// 프리팹이 없거나 켜져 있으면 null.
+        /// </summary>
+        public SiegeAttacker SpawnAt(EnemyDefinition enemy, Vector3 position, Quaternion rotation)
+        {
+            GameObject prefab = enemy != null ? enemy.Prefab : null;
+            if (prefab == null) return null;
+            if (prefab.activeSelf) { Debug.LogError("Battle enemy prefab must be inactive: " + prefab.name, logContext); return null; }
+            return CreateUnit(prefab, position, rotation, null);
+        }
+
+        // 적 프리팹 하나를 만들어 성·사다리에 묶는다. 이름 앞부분은 보스면 보스 ID, 아니면 프리팹 이름이다.
+        SiegeAttacker CreateUnit(GameObject prefab, Vector3 position, Quaternion rotation, string bossId)
+        {
+            GameObject unit = Object.Instantiate(prefab, parent);
+            unit.name = (bossId ?? prefab.name) + "_" + spawnedCount++;
+            unit.transform.SetPositionAndRotation(position, rotation);
+            var brain = unit.GetComponent<SiegeAttacker>();
+            if (brain == null) { Debug.LogError("Battle enemy needs a SiegeAttacker", unit); Object.Destroy(unit); return null; }
+            // 나는 적은 발판이 무너져도 떨어지지 않으므로 낙하 부품을 붙이지 않는다.
+            if (brain.UsesFallController)
+            {
+                var fall = unit.GetComponent<UnitFallController>();
+                if (fall == null) fall = unit.AddComponent<UnitFallController>();
+                fall.Configure(world, fallSettings);
+            }
+            brain.Bind(world, ladders, settings.Outward, settings.Siege);
+            // 사다리 적은 저마다 사다리 하나를 들고 나온다(SIEGE-37, 사용자 2026-11-28).
+            if (brain is SiegeAttackerBrain siegeBrain && siegeBrain.Role == SiegeAttackerRole.Ladder)
+            {
+                SiegeLadder carried = CreateLadder(unit.name);
+                if (carried != null) siegeBrain.GiveLadder(carried);
+            }
+            return brain;
         }
     }
 }

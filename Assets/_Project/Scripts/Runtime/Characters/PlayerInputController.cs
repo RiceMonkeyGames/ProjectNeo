@@ -173,7 +173,8 @@ namespace ProjectNeo.Characters
         {
             if (movementSuspended || actor.Health == null || actor.Health.IsDead) return;
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            Vector2 clamped = Vector2.ClampMagnitude(input, 1f);
+            // 넉백 뒤 이동불가(CONTENT-02 돌격형 보스) 동안은 걸어서 움직이지 못한다. 중력·회전은 그대로다.
+            Vector2 clamped = actor.IsMovementLocked ? Vector2.zero : Vector2.ClampMagnitude(input, 1f);
             Vector3 horizontal = transform.rotation * new Vector3(clamped.x, 0f, clamped.y);
             // 땅에 있으면 아래로 살짝 눌러 붙인다. 0으로 두면 울퉁불퉁한 땅·내리막(분지 데모 마을, SIEGE-40)에서 발이 떠
             // isGrounded가 깜빡이고 점프가 막힌다.

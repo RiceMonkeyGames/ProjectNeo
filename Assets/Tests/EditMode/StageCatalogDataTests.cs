@@ -87,5 +87,41 @@ namespace ProjectNeo.Tests
             }
             Assert.AreEqual(4, roles.Count, "siege, duelist, commander and artillery are all covered (Q-74)");
         }
+
+        [Test]
+        public void ProjectStages_TwoFourAndSixHaveAlternateBosses_TenInTotal()
+        {
+            // CONTENT-02 (user, 2026-12-03): stages 2, 4 and 6 pick one of two bosses; ten distinct bosses in total.
+            StageCatalog catalog = LoadCatalog();
+            var ids = new System.Collections.Generic.HashSet<string>();
+            var expected = new System.Collections.Generic.Dictionary<int, BossRole>
+                { { 2, BossRole.Charger }, { 4, BossRole.Summoner }, { 6, BossRole.Controller } };
+            for (int number = 1; number <= catalog.Stages.Count; number++)
+            {
+                StageDefinition stage = catalog.StageFor(number);
+                string at = stage.DisplayName + ": ";
+                for (int w = 0; w < stage.Waves.Count - 1; w++)
+                    Assert.IsNull(stage.Waves[w].alternateBoss, at + "only the last wave holds a boss candidate");
+                StageWave last = stage.Waves[stage.Waves.Count - 1];
+                ids.Add(last.boss.Id);
+                if (!expected.TryGetValue(number, out BossRole role))
+                {
+                    Assert.IsNull(last.alternateBoss, at + "fixed boss stage");
+                    continue;
+                }
+                BossDefinition alternate = last.alternateBoss;
+                Assert.IsNotNull(alternate, at + "needs a second candidate (run ProjectNeo/Setup/Create Alternate Stage Bosses)");
+                Assert.AreEqual(role, alternate.Role, at + "alternate role");
+                Assert.IsNotNull(alternate.BasePrefab, at + "alternate without a base prefab");
+                Assert.IsTrue(alternate.Id.StartsWith("boss_"));
+                Assert.Greater(alternate.RewardGold, 0, at + "alternate reward gold");
+                Assert.IsTrue(ids.Add(alternate.Id), at + "alternate must differ from every other boss");
+                if (role == BossRole.Summoner) Assert.IsNotNull(alternate.SummonEnemy, at + "summoner needs an enemy to call");
+                EncounterPlan plan = EncounterPlan.FromStage(stage, UnityEngine.Vector2.zero, alternateBoss: true);
+                EncounterWave wave = plan.Waves[plan.Waves.Count - 1];
+                Assert.AreSame(alternate, wave.Groups[wave.Groups.Count - 1].Boss, at + "the plan spawns the alternate when picked");
+            }
+            Assert.AreEqual(10, ids.Count, "ten bosses in total (Q-61)");
+        }
     }
 }

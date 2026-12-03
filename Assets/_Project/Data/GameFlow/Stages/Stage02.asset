@@ -32,6 +32,7 @@ MonoBehaviour:
       spawnPoint: {fileID: 11400000, guid: d13308c69f3255f49b5893f11abed6f2, type: 2}
       hidden: 0
     boss: {fileID: 0}
+    alternateBoss: {fileID: 0}
     bossSpawnPoint: {fileID: 0}
   - startSeconds: 40
     groups:
@@ -51,6 +52,7 @@ MonoBehaviour:
       spawnPoint: {fileID: 11400000, guid: c2aeb97d7dde3624ab98da0ea541ed38, type: 2}
       hidden: 0
     boss: {fileID: 0}
+    alternateBoss: {fileID: 0}
     bossSpawnPoint: {fileID: 0}
   - startSeconds: 80
     groups:
@@ -65,4 +67,5 @@ MonoBehaviour:
       spawnPoint: {fileID: 11400000, guid: c2aeb97d7dde3624ab98da0ea541ed38, type: 2}
       hidden: 0
     boss: {fileID: 11400000, guid: cafe1c5163b8b7c49a3b47cb97b8b1c2, type: 2}
+    alternateBoss: {fileID: 11400000, guid: cd37a5f8eabbe834c9e82c8881914e25, type: 2}
     bossSpawnPoint: {fileID: 11400000, guid: d13308c69f3255f49b5893f11abed6f2, type: 2}

@@ -111,8 +111,11 @@ namespace ProjectNeo.Stages
             return timings;
         }
 
-        /// <summary>스테이지 에셋으로 만든다. 프리팹이 없거나 수가 0인 무리와 빈 웨이브는 뺀다.</summary>
-        public static EncounterPlan FromStage(StageDefinition stage, Vector2 defaultCell)
+        /// <summary>
+        /// 스테이지 에셋으로 만든다. 프리팹이 없거나 수가 0인 무리와 빈 웨이브는 뺀다.
+        /// <paramref name="alternateBoss"/>면 두 번째 보스 후보가 있는 웨이브는 그 후보를 쓴다(CONTENT-02).
+        /// </summary>
+        public static EncounterPlan FromStage(StageDefinition stage, Vector2 defaultCell, bool alternateBoss = false)
         {
             var waves = new List<EncounterWave>();
             if (stage != null)
@@ -129,8 +132,9 @@ namespace ProjectNeo.Stages
                                 : new EncounterGroup(group.enemyPrefab, group.count, cell, group.hidden));
                         }
                     // 보스는 그 웨이브의 마지막 무리로 둔다(SIEGE-09). 바탕 프리팹이 없으면 뺀다.
-                    if (wave.boss != null && wave.boss.BasePrefab != null)
-                        groups.Add(EncounterGroup.ForBoss(wave.boss,
+                    BossDefinition boss = BossRules.Choose(wave.boss, wave.alternateBoss, alternateBoss);
+                    if (boss != null && boss.BasePrefab != null)
+                        groups.Add(EncounterGroup.ForBoss(boss,
                             wave.bossSpawnPoint != null ? wave.bossSpawnPoint.Cell : defaultCell));
                     if (groups.Count > 0) waves.Add(new EncounterWave(wave.startSeconds, groups));
                 }
