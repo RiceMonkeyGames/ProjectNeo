@@ -5,7 +5,7 @@ namespace ProjectNeo.Characters
 {
     /// <summary>
     /// 플레이어 카메라. 기본은 1인칭이고, <see cref="AllowThirdPerson"/>을 켠 씬(Game)에서는 고른 시점(COMBAT-26)에 따라
-    /// 오른쪽 어깨 뒤 3인칭도 그린다. 대포를 조작하는 동안은 1인칭을 쓴다(<see cref="ForceFirstPerson"/>, COMBAT-27 전까지).
+    /// 오른쪽 어깨 뒤 3인칭도 그린다. 3인칭으로 대포를 조작하는 동안은 대포 가운데 뒤에서 본다(<see cref="SetCannonView"/>, COMBAT-27).
     /// </summary>
     public sealed class FirstPersonCamera : PlayerViewCamera
     {
@@ -24,16 +24,31 @@ namespace ProjectNeo.Characters
         public float Pitch => pitch;
         /// <summary>이 카메라가 3인칭을 쓸 수 있는가. 꺼져 있으면 늘 1인칭이다.</summary>
         public bool AllowThirdPerson { get; set; }
-        /// <summary>고른 시점과 상관없이 1인칭으로 본다(대포 조작).</summary>
+        /// <summary>고른 시점과 상관없이 1인칭으로 본다(1인칭 조준을 직접 검사하는 테스트용).</summary>
         public bool ForceFirstPerson { get; set; }
         public bool IsThirdPerson => AllowThirdPerson && !ForceFirstPerson
             && PlayerViewPreference.Mode == PlayerViewMode.ThirdPerson;
-        /// <summary>플레이어의 눈 자리. 3인칭 카메라와 조준선의 기준점이다.</summary>
-        public Vector3 Pivot => target.position + Vector3.up * eyeHeight;
+        /// <summary>3인칭 카메라와 조준선의 기준점. 보통은 플레이어의 눈 자리이고, 대포 시점에서는 대포 위다.</summary>
+        public Vector3 Pivot => IsCannonView ? cannonAnchor.position + Vector3.up * cannonHeight : EyePoint;
+        /// <summary>3인칭으로 대포를 조작하며 대포 뒤에서 보고 있는가(COMBAT-27).</summary>
+        public bool IsCannonView => IsThirdPerson && cannonAnchor != null;
+        Transform cannonAnchor;
+        float cannonDistance, cannonHeight;
         /// <summary>머리 없는 1인칭 몸을 보여 주는가. 1인칭이거나, 3인칭이 벽에 밀려 몸 안까지 들어왔을 때다.</summary>
         public bool HidesHead { get; private set; }
         float thirdPersonDistance;
-        bool bodyApplied, wasThirdPerson;
+        bool bodyApplied, wasThirdPerson, wasCannonView;
+
+        /// <summary>
+        /// 대포를 탄 동안 3인칭이면 대포 가운데 뒤에서 본다. 기준점은 대포 바닥에서 height 위이고, 카메라는 거기서 distance 뒤다.
+        /// 1인칭은 그대로다. null을 넘기면 평소 시점으로 돌아간다.
+        /// </summary>
+        public void SetCannonView(Transform anchor, float distance = 0f, float height = 0f)
+        {
+            cannonAnchor = anchor;
+            cannonDistance = Mathf.Max(0.1f, distance);
+            cannonHeight = Mathf.Max(0f, height);
+        }
 
         /// <summary>1인칭과 3인칭을 바꾸고 기억한다. 지금 바꿀 수 없으면 false.</summary>
         public bool ToggleView()
@@ -170,6 +185,7 @@ namespace ProjectNeo.Characters
                 float duration = settings.CrouchViewTransitionSeconds;
                 float progress = duration > 0f ? Mathf.Clamp01(transitionElapsed / duration) : 1f;
                 eyeHeight = Mathf.Lerp(startEyeHeight, targetEyeHeight, Mathf.SmoothStep(0f, 1f, progress));
+                if (IsCannonView) { FollowCannon(deltaTime); return; }
                 if (IsThirdPerson) { FollowThirdPerson(deltaTime); return; }
                 wasThirdPerson = false;
                 SetHeadHidden(true);
@@ -188,15 +204,30 @@ namespace ProjectNeo.Characters
             float offset = settings.ThirdPersonShoulderOffset;
             Vector3 side = rotation * Vector3.right * Mathf.Sign(offset);
             Vector3 shoulder = Pivot + side * Clearance(Pivot, side, Mathf.Abs(offset));
+            PlaceBehind(shoulder, rotation, settings.ThirdPersonDistance, false, deltaTime);
+        }
+
+        // 대포 시점(COMBAT-27): 어깨 옆으로 비키지 않고 대포 위 기준점에서 바로 뒤로 물러난다.
+        void FollowCannon(float deltaTime) =>
+            PlaceBehind(Pivot, Quaternion.Euler(pitch, yaw, 0f), cannonDistance, true, deltaTime);
+
+        void PlaceBehind(Vector3 origin, Quaternion rotation, float distance, bool cannon, float deltaTime)
+        {
             Vector3 back = rotation * Vector3.back;
-            float allowed = Clearance(shoulder, back, settings.ThirdPersonDistance);
-            // 시점을 막 바꿨거나 화면이 다시 켜졌으면 바로 제자리에 둔다.
-            thirdPersonDistance = wasThirdPerson
+            float allowed = Clearance(origin, back, distance);
+            // 시점을 막 바꿨거나(대포를 타고 내린 순간 포함) 화면이 다시 켜졌으면 바로 제자리에 둔다.
+            thirdPersonDistance = wasThirdPerson && wasCannonView == cannon
                 ? ThirdPersonViewRules.NextDistance(thirdPersonDistance, allowed, settings.ThirdPersonReturnSpeed, deltaTime) : allowed;
             wasThirdPerson = true;
-            transform.SetPositionAndRotation(shoulder + back * thirdPersonDistance, rotation);
-            SetHeadHidden(thirdPersonDistance < settings.ThirdPersonBodyHideDistance);
+            wasCannonView = cannon;
+            Vector3 position = origin + back * thirdPersonDistance;
+            transform.SetPositionAndRotation(position, rotation);
+            // 대포 시점은 기준점이 머리 위라, 카메라가 실제로 몸 가까이 왔을 때만 머리를 숨긴다.
+            float bodyDistance = cannon ? Vector3.Distance(position, EyePoint) : thirdPersonDistance;
+            SetHeadHidden(bodyDistance < settings.ThirdPersonBodyHideDistance);
         }
+
+        Vector3 EyePoint => target.position + Vector3.up * eyeHeight;
 
         float Clearance(Vector3 origin, Vector3 direction, float distance)
         {

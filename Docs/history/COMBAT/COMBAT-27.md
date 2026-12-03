@@ -1,0 +1,11 @@
+# COMBAT-27 | 2026-12-03 | COMBAT - Over-The-Shoulder Cannon View
+
+> Purpose: Task record. | Parent: [history/README](../README.md) | Related: [Q-85](../Q/Q-85.md), [COMBAT-26](COMBAT-26.md), [Combat](../../design/Combat.md), [WallsAndSiege codemap](../../codemap/WallsAndSiege.md)
+
+- Owner: SeongminHwang.
+- Decision (user, 2026-12-03, from a mockup of three options): option B, the camera centered behind the cannon, 4m back from a point 2.4m above the cannon base (not chosen: A, close right shoulder at 2.5m / 2.0m / 0.5m right; C, high view at 4.5m / 3.5m).
+- Implementation: no scene, prefab or asset change. `FirstPersonCamera.SetCannonView` takes the manned cannon and the distance and height from `CannonOperatorSettings` (`ViewDistance` 4, `ViewHeight` 2.4, code defaults). In third person the camera sits on the view line behind that pivot, follows the clamped aim, and is pulled in by walls like the normal third-person view; first person is unchanged. `CannonOperator` no longer forces first person. The crosshair ray uses `PlayerAimRay`, so it starts at the cannon pivot and never aims at things between the camera and the cannon, and it skips the manned weapon's own colliders.
+- Agent choices to review: `Y` still switches views while manning (first person, then back to the cannon view); the head is hidden only when the camera actually comes within 0.8m of the player's eyes; the player is not moved when manning, so the body can cover part of the cannon depending on where the player stood.
+- Tests: new `GameCannonPlayTests.MannedCannon_ThirdPersonViewsFromBehind_FirstPersonStays_AndLeavingRestores` (camera position, aim ray, `Y` toggle while manning, leaving restores, first person unchanged). `GameCannonPlayTests` tear-down resets the shared view setting to third person.
+- Checked by a capture in Play Mode (Game scene, cannon on a bastion facing outward): camera 4.0m behind, crosshair and reload state shown, the player in the lower middle of the screen.
+- Verification: code rules passed; full suite passed (EditMode 1208, PlayMode 471; the PlayMode run outlasted the wrapper's 180s wait and its finished result was read from `unity command test status`). Physical-input play and standalone build were not checked.

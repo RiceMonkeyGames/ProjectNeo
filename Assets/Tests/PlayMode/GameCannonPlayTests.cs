@@ -42,6 +42,7 @@ namespace ProjectNeo.Tests
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
             GameSession.Reset(); Time.captureDeltaTime = capture;
+            PlayerViewPreference.Set(PlayerViewMode.ThirdPerson); // 공용 시점 저장을 기본값으로 되돌린다.
         }
 
         // 적이 오는 바깥쪽을 향하도록 가장 바깥 성벽 앞에 보루를 짓고 실제 대포를 단다(SIEGE-11: 무기는 보루에만).
@@ -115,6 +116,74 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(ballista.IsManned);
             weapon.ReceiveDamage(weapon.Health.Maximum);
             Assert.IsTrue(weapon.IsRemoved);
+        }
+
+        [UnityTest]
+        public IEnumerator MannedCannon_ThirdPersonViewsFromBehind_FirstPersonStays_AndLeavingRestores()
+        {
+            PlayerViewPreference.Set(PlayerViewMode.ThirdPerson);
+            PlacedSiegeWeapon weapon = MountFacingOutward();
+            var cannon = weapon.GetComponent<CannonModule>();
+            var input = Object.FindAnyObjectByType<PlayerInputController>();
+            var op = input.GetComponent<CannonOperator>();
+            var view = Object.FindAnyObjectByType<FirstPersonCamera>();
+            Assert.AreEqual(4f, op.Settings.ViewDistance, "사용자 B안: 대포 가운데 뒤 4m");
+            Assert.AreEqual(2.4f, op.Settings.ViewHeight, 0.001f, "사용자 B안: 대포 바닥에서 2.4m 위");
+            for (int i = 0; i < 600 && (world.IsRebuilding || world.RebuildPending); i++) yield return null;
+            Assert.IsTrue(battle.TryStartBattle());
+            yield return null;
+
+            var motor = input.GetComponent<CharacterController>();
+            motor.enabled = false;
+            input.transform.position = cannon.transform.position - cannon.Facing * 1.2f + Vector3.up * 0.05f;
+            motor.enabled = true;
+            float yaw = Mathf.Atan2(cannon.Facing.x, cannon.Facing.z) * Mathf.Rad2Deg;
+            view.SetOrientation(yaw, 10f);
+            Physics.SyncTransforms();
+            yield return null; yield return null;
+
+            // 3인칭: 대포 위 기준점의 가운데 바로 뒤에서 본다. 벽이 있으면 당겨질 수 있으니 4m 이하만 본다.
+            Assert.IsTrue(op.TryMan(cannon));
+            yield return null;
+            Assert.IsTrue(view.IsCannonView);
+            Vector3 pivot = cannon.transform.position + Vector3.up * op.Settings.ViewHeight;
+            Assert.Less((view.Pivot - pivot).magnitude, 0.001f);
+            Vector3 offset = view.transform.position - pivot;
+            Assert.Less(Vector3.Cross(offset, view.transform.forward).magnitude, 0.01f, "어깨 옆이 아니라 가운데 뒤");
+            Assert.LessOrEqual(Vector3.Dot(offset, view.transform.forward), 0.001f);
+            Assert.LessOrEqual(offset.magnitude, op.Settings.ViewDistance + 0.01f);
+            Ray aim = PlayerAimRay.From(view.GetComponent<Camera>());
+            Assert.Less(Vector3.Cross(pivot - aim.origin, aim.direction).magnitude, 0.01f, "조준선은 대포 위 기준점을 지난다.");
+            Assert.LessOrEqual(Vector3.Dot(pivot - aim.origin, aim.direction), 0.01f, "조준선은 기준점에서 시작한다.");
+
+            // 탄 채로 Y를 누르면 1인칭으로 바뀌고, 다시 누르면 대포 뒤로 돌아온다.
+            Assert.IsTrue(view.ToggleView());
+            yield return null;
+            Assert.IsFalse(view.IsCannonView);
+            Assert.IsTrue(view.HidesHead);
+            Assert.IsTrue(view.ToggleView());
+            yield return null;
+            Assert.IsTrue(view.IsCannonView);
+
+            // 내리면 원래 3인칭(어깨 너머)으로 돌아간다.
+            op.Leave();
+            yield return null;
+            Assert.IsTrue(view.IsThirdPerson);
+            Assert.IsFalse(view.IsCannonView);
+            Assert.Less((view.Pivot - (input.transform.position + Vector3.up * input.EyeHeight)).magnitude, 0.01f);
+
+            // 1인칭으로 타면 1인칭 그대로이고, 내려도 1인칭이다.
+            PlayerViewPreference.Set(PlayerViewMode.FirstPerson);
+            view.SetOrientation(yaw, 10f);
+            yield return null;
+            Assert.IsTrue(op.TryMan(cannon));
+            yield return null;
+            Assert.IsFalse(view.IsThirdPerson);
+            Assert.IsFalse(view.IsCannonView);
+            Assert.IsTrue(view.HidesHead);
+            op.Leave();
+            yield return null;
+            Assert.IsFalse(view.IsThirdPerson);
         }
 
         [UnityTest]
