@@ -1,9 +1,9 @@
 ---
 id: COMBAT-24
 title: Boss Directional Attack & Guard
-status: Waiting for Prerequisite
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/combat-24
 area: COMBAT
 depends_on: [COMBAT-23, CONTENT-02]
 created: 2026-11-30
