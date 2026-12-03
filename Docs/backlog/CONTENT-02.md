@@ -1,9 +1,9 @@
 ---
 id: CONTENT-02
 title: Production Bosses
-status: Waiting for Prerequisite
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/content-02
 area: CONTENT
 depends_on: [SIEGE-09, Q-61]
 created: 2026-11-19
