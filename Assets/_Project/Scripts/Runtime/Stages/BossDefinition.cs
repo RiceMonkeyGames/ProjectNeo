@@ -46,6 +46,49 @@ namespace ProjectNeo.Stages
         [Tooltip("지휘형이 죽으면 같은 웨이브의 남은 적 공격력 비율(0.2 = -20%). 남은 전투 동안 유지된다.")]
         [SerializeField, Min(0f)] float deathAttackPenalty;
 
+        [Header("돌격형 (CONTENT-02)")]
+        [Tooltip("돌격을 시작하는 대상과의 최소·최대 거리(m).")]
+        [SerializeField, Min(0f)] float chargeMinRange = 6f;
+        [SerializeField, Min(0f)] float chargeMaxRange = 12f;
+        [Tooltip("돌격 전 웅크리는 예고 시간(초).")]
+        [SerializeField, Min(0f)] float chargeWindupSeconds = 1f;
+        [SerializeField, Min(0.1f)] float chargeSpeed = 14f;
+        [Tooltip("한 번 돌격하는 최대 거리(m).")]
+        [SerializeField, Min(0f)] float chargeDistance = 12f;
+        [Tooltip("돌격에 맞은 대상이 받는 피해 = 공격력 × 이 배율.")]
+        [SerializeField, Min(0f)] float chargeDamageMultiplier = 1.5f;
+        [SerializeField, Min(0f)] float chargeKnockback = 3f;
+        [SerializeField, Min(0f)] float chargeKnockbackSeconds = 0.25f;
+        [Tooltip("밀려난 뒤 움직이지 못하는 시간(초).")]
+        [SerializeField, Min(0f)] float chargeImmobilizeSeconds = 0.8f;
+        [SerializeField, Min(0f)] float chargeCooldown = 10f;
+        [Tooltip("돌격 중 부딪힌 것으로 보는 반경(m).")]
+        [SerializeField, Min(0.1f)] float chargeHitRadius = 1.2f;
+
+        [Header("소환형 (CONTENT-02)")]
+        [Tooltip("불러낼 일반 적 종류.")]
+        [SerializeField] EnemyDefinition summonEnemy;
+        [Tooltip("소환 주기(초). 전장에 나온 뒤 이 시간이 지나면 첫 소환을 한다.")]
+        [SerializeField, Min(0.1f)] float summonInterval = 15f;
+        [Tooltip("주문 시전 예고 시간(초).")]
+        [SerializeField, Min(0f)] float summonCastSeconds = 1.5f;
+        [SerializeField, Min(0)] int summonCount = 3;
+        [SerializeField, Min(0f)] float summonRadius = 4f;
+        [Tooltip("동시에 살아 있을 수 있는 소환된 적 수.")]
+        [SerializeField, Min(0)] int summonMaxAlive = 6;
+
+        [Header("제압형 (CONTENT-02)")]
+        [Tooltip("성벽 위 아군을 찾는 거리(m).")]
+        [SerializeField, Min(0f)] float freezeRange = 25f;
+        [SerializeField, Min(0.1f)] float freezeRadius = 4f;
+        [Tooltip("땅에 원을 보이는 예고 시간(초).")]
+        [SerializeField, Min(0f)] float freezeTellSeconds = 1.5f;
+        [Tooltip("병사·영웅이 굳는 시간(초). 플레이어는 같은 시간 동안 느려진다.")]
+        [SerializeField, Min(0f)] float freezeSeconds = 2.5f;
+        [SerializeField, Min(0f)] float freezeCooldown = 14f;
+        [Tooltip("원 안에 있던 플레이어의 이동 속도 감소 비율(0.5 = -50%).")]
+        [SerializeField, Range(0f, 1f)] float freezePlayerSlow = 0.5f;
+
         [Header("처치 보상")]
         [SerializeField, Min(0)] int rewardGold;
         [SerializeField] BossMaterialReward[] rewardMaterials = new BossMaterialReward[0];
@@ -72,6 +115,29 @@ namespace ProjectNeo.Stages
         public float DeathAttackPenalty => deathAttackPenalty;
         public int RewardGold => rewardGold;
         public IReadOnlyList<BossMaterialReward> RewardMaterials => rewardMaterials;
+        public float ChargeMinRange => chargeMinRange;
+        public float ChargeMaxRange => chargeMaxRange;
+        public float ChargeWindupSeconds => chargeWindupSeconds;
+        public float ChargeSpeed => chargeSpeed;
+        public float ChargeDistance => chargeDistance;
+        public float ChargeDamageMultiplier => chargeDamageMultiplier;
+        public float ChargeKnockback => chargeKnockback;
+        public float ChargeKnockbackSeconds => chargeKnockbackSeconds;
+        public float ChargeImmobilizeSeconds => chargeImmobilizeSeconds;
+        public float ChargeCooldown => chargeCooldown;
+        public float ChargeHitRadius => chargeHitRadius;
+        public EnemyDefinition SummonEnemy => summonEnemy;
+        public float SummonInterval => summonInterval;
+        public float SummonCastSeconds => summonCastSeconds;
+        public int SummonCount => summonCount;
+        public float SummonRadius => summonRadius;
+        public int SummonMaxAlive => summonMaxAlive;
+        public float FreezeRange => freezeRange;
+        public float FreezeRadius => freezeRadius;
+        public float FreezeTellSeconds => freezeTellSeconds;
+        public float FreezeSeconds => freezeSeconds;
+        public float FreezeCooldown => freezeCooldown;
+        public float FreezePlayerSlow => freezePlayerSlow;
         /// <summary>결투형만 플레이어·영웅을 먼저 노린다.</summary>
         public bool PrefersHeroes => role == BossRole.Duelist;
         /// <summary>지휘형이고 반경이 있으면 강화를 건다.</summary>
@@ -114,6 +180,35 @@ namespace ProjectNeo.Stages
         public BossDefinition WithStaggerPower(float power)
         {
             staggerPower = Mathf.Max(0f, power);
+            return this;
+        }
+
+        /// <summary>돌격형 값을 정한다(테스트·설정 도구용, CONTENT-02).</summary>
+        public BossDefinition WithCharge(float minRange, float maxRange, float windupSeconds, float speed, float distance,
+            float damageMultiplier, float knockback, float knockbackSeconds, float immobilizeSeconds, float cooldown)
+        {
+            chargeMinRange = Mathf.Max(0f, minRange); chargeMaxRange = Mathf.Max(chargeMinRange, maxRange);
+            chargeWindupSeconds = Mathf.Max(0f, windupSeconds); chargeSpeed = Mathf.Max(0.1f, speed);
+            chargeDistance = Mathf.Max(0f, distance); chargeDamageMultiplier = Mathf.Max(0f, damageMultiplier);
+            chargeKnockback = Mathf.Max(0f, knockback); chargeKnockbackSeconds = Mathf.Max(0f, knockbackSeconds);
+            chargeImmobilizeSeconds = Mathf.Max(0f, immobilizeSeconds); chargeCooldown = Mathf.Max(0f, cooldown);
+            return this;
+        }
+
+        /// <summary>소환형 값을 정한다(테스트·설정 도구용, CONTENT-02).</summary>
+        public BossDefinition WithSummon(EnemyDefinition enemy, float interval, float castSeconds, int count, float radius, int maxAlive)
+        {
+            summonEnemy = enemy; summonInterval = Mathf.Max(0.1f, interval); summonCastSeconds = Mathf.Max(0f, castSeconds);
+            summonCount = Mathf.Max(0, count); summonRadius = Mathf.Max(0f, radius); summonMaxAlive = Mathf.Max(0, maxAlive);
+            return this;
+        }
+
+        /// <summary>제압형 값을 정한다(테스트·설정 도구용, CONTENT-02).</summary>
+        public BossDefinition WithFreeze(float range, float radius, float tellSeconds, float seconds, float cooldown, float playerSlow)
+        {
+            freezeRange = Mathf.Max(0f, range); freezeRadius = Mathf.Max(0.1f, radius);
+            freezeTellSeconds = Mathf.Max(0f, tellSeconds); freezeSeconds = Mathf.Max(0f, seconds);
+            freezeCooldown = Mathf.Max(0f, cooldown); freezePlayerSlow = Mathf.Clamp01(playerSlow);
             return this;
         }
 

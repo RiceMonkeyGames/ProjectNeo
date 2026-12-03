@@ -30,6 +30,8 @@ namespace ProjectNeo.Stages
         public StageWaveGroup[] groups;
         [Tooltip("이 웨이브와 함께 나오는 보스(SIEGE-09). 스테이지마다 마지막 웨이브에 하나만 둔다. 비우면 보스가 없다.")]
         public BossDefinition boss;
+        [Tooltip("두 번째 보스 후보(CONTENT-02). 있으면 런 시작 때 boss와 50:50으로 하나를 고른다. 비우면 boss만 나온다.")]
+        public BossDefinition alternateBoss;
         [Tooltip("보스가 나오는 지점. 비우면 전투 설정의 기본 스폰 칸을 쓴다.")]
         public SpawnPointDefinition bossSpawnPoint;
     }

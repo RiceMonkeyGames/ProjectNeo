@@ -535,12 +535,31 @@ namespace ProjectNeo.Flow
                     foreach (SiegeAttacker unit in groupUnits[first + i])
                     {
                         var boss = unit != null ? unit.GetComponent<BossUnit>() : null;
-                        if (boss != null) boss.Setup(wave.Groups[i].Boss, () => enemies, units);
-                    }
+                        if (boss == null) continue;
+                        boss.Setup(wave.Groups[i].Boss, () => enemies, units);
+                        boss.SummonHandler = SpawnSummon;                    }
                 }
                 waveUnits.Add(units);
             }
             RefreshIntel();
+        }
+
+        /// <summary>
+        /// 전투 중 소환형 보스가 부른 적을 바로 전장에 내보낸다(CONTENT-02). 승리 판정·후퇴에는 들지만,
+        /// 적 ID를 붙이지 않으므로 처치 골드·재료·점수와 적 목록 미리보기에는 들지 않는다. 전투 중이 아니면 null.
+        /// </summary>
+        public SiegeAttacker SpawnSummon(EnemyDefinition enemy, Vector3 position)
+        {
+            if (!battleRunning || spawner == null || enemy == null) return null;
+            Vector3 outward = world.transform.TransformDirection(new Vector3(settings.Outward.x, 0f, settings.Outward.y));
+            Quaternion facing = outward.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(-outward.normalized) : Quaternion.identity;
+            SiegeAttacker unit = spawner.SpawnAt(enemy, position, facing);
+            if (unit == null) return null;
+            enemies.Add(unit);
+            unit.gameObject.SetActive(true);
+            ApplyAscension(unit, false);
+            IsRetreating = false;
+            return unit;
         }
 
         // 무리마다 남은 적(죽지 않았고 떠나지 않은 적)을 센다. 만들지 못한 적은 처음부터 남은 수에 들지 않는다.
@@ -564,7 +583,9 @@ namespace ProjectNeo.Flow
         {
             int stageNumber = flow != null && flow.Run != null ? flow.Run.StageNumber : 1;
             EncounterPlan custom = EncounterSourceOverride?.Invoke(settings, stageNumber);
-            EncounterPlan plan = custom ?? DefaultEncounter(settings, stageNumber);
+            // 두 후보가 있는 스테이지는 런 시드로 고른 보스를 쓴다(CONTENT-02). 미리보기도 같은 편성을 읽는다.
+            bool alternateBoss = RunLink.State != null && RunLink.State.UsesAlternateBoss(stageNumber);
+            EncounterPlan plan = custom ?? DefaultEncounter(settings, stageNumber, alternateBoss);
             // 승천의 적 수 증가(FLOW-03). 단계 0이면 수가 그대로라 같은 편성이 나온다.
             AscensionEffects ascension = RunLink.State != null ? RunLink.State.Ascension : AscensionEffects.None;
             return ascension.Level > 0 ? plan.WithCounts(ascension.EnemyCount) : plan;
@@ -591,11 +612,14 @@ namespace ProjectNeo.Flow
         /// </summary>
         public static System.Func<GameBattleSettings, int, EncounterPlan> EncounterSourceOverride { get; set; }
 
-        /// <summary>기본 편성: 스테이지 목록이 있으면 그 스테이지의 웨이브, 없으면 단일 적 목록.</summary>
-        public static EncounterPlan DefaultEncounter(GameBattleSettings config, int stageNumber)
+        /// <summary>
+        /// 기본 편성: 스테이지 목록이 있으면 그 스테이지의 웨이브, 없으면 단일 적 목록.
+        /// <paramref name="alternateBoss"/>면 두 번째 보스 후보를 쓴다(CONTENT-02).
+        /// </summary>
+        public static EncounterPlan DefaultEncounter(GameBattleSettings config, int stageNumber, bool alternateBoss = false)
         {
             StageDefinition stage = config.Stages != null ? config.Stages.StageFor(stageNumber) : null;
-            return stage != null ? EncounterPlan.FromStage(stage, config.SpawnCell) : SingleWaveEncounter(config);
+            return stage != null ? EncounterPlan.FromStage(stage, config.SpawnCell, alternateBoss) : SingleWaveEncounter(config);
         }
 
         /// <summary>전투 설정의 단일 적 목록을 전투 시작과 함께 나오는 웨이브 하나로 만든 편성.</summary>

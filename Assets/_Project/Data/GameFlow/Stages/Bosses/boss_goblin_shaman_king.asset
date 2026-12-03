@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 413722587309a484b8fd020c8a638655, type: 3}
+  m_Name: boss_goblin_shaman_king
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Stages.BossDefinition
+  id: boss_goblin_shaman_king
+  displayName: "\uACE0\uBE14\uB9B0 \uC8FC\uC220\uC655"
+  role: 5
+  baseEnemy: {fileID: 11400000, guid: b59820773b355ba448b981ab8e3ddd4d, type: 2}
+  visualScale: 1.5
+  maxHealth: 550
+  attack: 21
+  defense: 5
+  attackRange: 0
+  aimSpread: 0
+  moveSpeedMultiplier: 1
+  staggerPower: 0
+  structureDamageMultiplier: 1
+  heroPreference: 3
+  auraRadius: 0
+  auraAttackPercent: 0
+  auraDefenseFlat: 0
+  deathAttackPenalty: 0
+  chargeMinRange: 6
+  chargeMaxRange: 12
+  chargeWindupSeconds: 1
+  chargeSpeed: 14
+  chargeDistance: 12
+  chargeDamageMultiplier: 1.5
+  chargeKnockback: 3
+  chargeKnockbackSeconds: 0.25
+  chargeImmobilizeSeconds: 0.8
+  chargeCooldown: 10
+  chargeHitRadius: 1.2
+  summonEnemy: {fileID: 11400000, guid: b59820773b355ba448b981ab8e3ddd4d, type: 2}
+  summonInterval: 15
+  summonCastSeconds: 1.5
+  summonCount: 3
+  summonRadius: 4
+  summonMaxAlive: 6
+  freezeRange: 25
+  freezeRadius: 4
+  freezeTellSeconds: 1.5
+  freezeSeconds: 2.5
+  freezeCooldown: 14
+  freezePlayerSlow: 0.5
+  rewardGold: 60
+  rewardMaterials:
+  - material: {fileID: 11400000, guid: cdd41863a6a8f3948aa7d84955344348, type: 2}
+    amount: 3

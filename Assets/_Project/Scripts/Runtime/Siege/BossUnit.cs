@@ -34,7 +34,11 @@ namespace ProjectNeo.Siege
         public int BuffedCount => buffed.Count;
         /// <summary>죽어서 같은 웨이브에 약화를 걸었는지(지휘형).</summary>
         public bool PenaltyApplied => penaltyApplied;
-        /// <summary>보스가 죽었을 때 한 번 알린다.</summary>
+        /// <summary>
+        /// 소환형이 적을 부를 때 쓰는 전투 쪽 함수(CONTENT-02): 적 종류와 자리를 받아 전장에 나온 적을 돌려준다.
+        /// 전투가 보스를 준비할 때 넣는다. 없으면 소환하지 않는다.
+        /// </summary>
+        public Func<EnemyDefinition, Vector3, SiegeAttacker> SummonHandler { get; set; }        /// <summary>보스가 죽었을 때 한 번 알린다.</summary>
         public event Action<BossUnit> Died;
 
         /// <summary>
@@ -56,6 +60,18 @@ namespace ProjectNeo.Siege
             Transform visual = transform.Find("Visual");
             if (visual != null) visual.localScale *= definition.VisualScale;
             ConfigureTargeting();
+            AddRoleBehavior();
+        }
+
+        // 새 역할(CONTENT-02)은 따로 된 부품이 맡는다. 보스가 꺼진 채 만들어지므로 웨이브가 나올 때 같이 깨어난다.
+        void AddRoleBehavior()
+        {
+            switch (Definition.Role)
+            {
+                case BossRole.Charger: if (GetComponent<BossCharger>() == null) gameObject.AddComponent<BossCharger>(); break;
+                case BossRole.Summoner: if (GetComponent<BossSummoner>() == null) gameObject.AddComponent<BossSummoner>(); break;
+                case BossRole.Controller: if (GetComponent<BossFreezeCaster>() == null) gameObject.AddComponent<BossFreezeCaster>(); break;
+            }
         }
 
         /// <summary>보스 능력치를 붙이고 체력을 채운다. 여러 번 불러도 한 번만 붙는다.</summary>

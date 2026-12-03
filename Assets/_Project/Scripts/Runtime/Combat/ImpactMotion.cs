@@ -11,6 +11,7 @@ namespace ProjectNeo.Combat
     {
         CharacterActor actor;
         NavMeshAgent agent;
+        CharacterController motor;
         Vector3 direction;
         float pushElapsed, pushDuration, pushDistance, moved;
         public float Remaining { get; private set; }
@@ -22,6 +23,7 @@ namespace ProjectNeo.Combat
         {
             actor = GetComponent<CharacterActor>();
             agent = GetComponent<NavMeshAgent>();
+            motor = GetComponent<CharacterController>();
         }
 
         public bool Apply(Vector3 incoming, float distance, float duration, float immobilize)
@@ -80,6 +82,8 @@ namespace ProjectNeo.Combat
                 if (agent.Raycast(destination, out NavMeshHit hit)) destination = hit.position;
                 agent.Move(destination - transform.position);
             }
+            // 플레이어처럼 CharacterController로 움직이는 몸은 그 이동으로 민다(CONTENT-02). 위치를 직접 바꾸면 다음 이동에 덮인다.
+            else if (motor != null && motor.enabled) motor.Move(destination - transform.position);
             else transform.position = destination;
         }
 
