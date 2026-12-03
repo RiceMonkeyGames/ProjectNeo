@@ -120,7 +120,7 @@ Licensed third-party assets (Synty packs, paid Asset Store content) live in the 
 |---|---|
 | `CharacterActor.cs`, `UnitCombatAI.cs` | Combat core junction; managed by primary owner. Others use adapters or rule helpers. |
 | `CombatProfile`, Hero/Grunt defs, `StatType` | Serialized data contracts; coordinate field/enum edits beforehand and audit dependent assets. |
-| Shared prefabs, Integration scenes, NavMesh | Explicit owner per task. Never text-merge conflicting asset files. |
+| Shared prefabs, Integration scenes, NavMesh | Explicit owner per task. Never text-merge conflicting asset files. After a merge that ran UnityYAMLMerge (`.gitattributes` `merge=unityyamlmerge`) on a scene or prefab, open and save that file in the Editor before committing the merge: the merge tool writes override paths such as `m_Materials.Array.data[0]` without the quotes the Editor writes, so the next ordinary save would otherwise rewrite about 22,000 lines of `Game.unity` (`BUG-scene-yaml-quotes`). |
 | `.asmdef`, `Packages/`, `ProjectSettings/`, Build lists | Managed by integration lead; inspect diffs on auto-modified settings. |
 | `Docs/backlog/<TASK-ID>.md`, `Docs/history/<PREFIX>/<TASK-ID>.md` | Isolated one file per task; never edit another assignee's `In Progress` file. |
 | `Docs/` shared files (`INDEX.md`, `plan/`, `design/`, `codemap/`) | Keep changes scoped to affected leaf files; do not edit frozen/static stubs (`Backlog.md`, `archive/Backlog-Done.md`, `history/README.md`) or append per-task logs to `plan/Status.md`. |
