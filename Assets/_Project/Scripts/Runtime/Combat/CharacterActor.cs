@@ -208,6 +208,7 @@ namespace ProjectNeo.Combat
         {
             if (activeActors.Remove(this)) RegistryRevision++;
             pendingImpact = false;
+            DirectedAttack = null;
             SetCrouched(false);
         }
 
@@ -237,7 +238,7 @@ namespace ProjectNeo.Combat
             resolvingImpact = true;
             pendingImpact = false;
             try { ResolveImpact(); }
-            finally { resolvingImpact = false; }
+            finally { resolvingImpact = false; DirectedAttack = null; }
         }
 
         public bool TryAttack(CharacterActor target = null)
@@ -247,6 +248,7 @@ namespace ProjectNeo.Combat
             if (Profile.AttackKind == AttackKind.Projectile && Profile.ProjectilePrefab == null) return false;
             float speed = Stats.GetValue(StatType.AttackSpeed);
             if (speed <= 0f) return false;
+            if (target != null && AttackGate != null && !AttackGate.Allows(target)) return false;
             cooldown = Mathf.Max(1f / speed, Profile.ImpactDelay);
             impactRemaining = Profile.ImpactDelay;
             pendingImpact = true;
@@ -393,7 +395,9 @@ namespace ProjectNeo.Combat
             if (swingAttack)
             {
                 swingAttack = false;
-                ResolveSwing(swing);
+                ResolvingSwing = true;
+                try { ResolveSwing(swing); }
+                finally { ResolvingSwing = false; }
                 return;
             }
             // 입력 공격은 판정 시 전방 대상을 찾는다. AI의 지정 대상은 중간에 바꾸지 않는다.
@@ -428,8 +432,23 @@ namespace ProjectNeo.Combat
             attackTarget = null;
         }
 
-        /// <summary>받는 피해를 먼저 거르는 방어(COMBAT-21, 플레이어 방패). 없으면 null.</summary>
+        /// <summary>받는 피해를 먼저 거르는 방어(COMBAT-21 플레이어 방패, COMBAT-24 보스 방향 막기). 없으면 null.</summary>
         public IDamageGuard Guard { get; set; }
+
+        /// <summary>대상을 정한 공격을 시작하기 직전에 묻는 관문(COMBAT-24 보스 준비 자세). 없으면 null.</summary>
+        public IAttackGate AttackGate { get; set; }
+
+        /// <summary>
+        /// 판정을 기다리는 공격의 방향(COMBAT-24, 공격자 기준). 방향 공격이 아니면 null이고 판정이 끝나면 비워진다.
+        /// 플레이어 방패는 이 방향과 막는 방향이 맞아야 막는다.
+        /// </summary>
+        public MeleeDirection? DirectedAttack { get; set; }
+
+        /// <summary>들고 준비 중인 방향 근접 공격(COMBAT-23·24, 플레이어). 준비 중이 아니면 null. 보스가 읽는다.</summary>
+        public MeleeDirection? ReadiedSwing { get; set; }
+
+        /// <summary>방향 근접 공격(<see cref="TrySwing"/>)의 판정 중인지. 이때 <see cref="CurrentSwing"/>이 맞힌 공격이다.</summary>
+        public bool ResolvingSwing { get; private set; }
 
         /// <param name="melee">근접 공격의 타격인지. 플레이어 방패는 근접 공격만 패리한다(COMBAT-22).</param>
         public void ReceiveDamage(float damage, CharacterActor attacker = null, bool melee = false)
@@ -459,6 +478,7 @@ namespace ProjectNeo.Combat
             if (IsBoss || Health == null || Health.IsDead || seconds <= 0f) return false;
             staggerRemaining = Mathf.Max(staggerRemaining, seconds);
             pendingImpact = false;
+            DirectedAttack = null;
             attackTarget = null;
             ClearPointAttack();
             Staggered?.Invoke();
@@ -480,6 +500,8 @@ namespace ProjectNeo.Combat
         void OnDied()
         {
             pendingImpact = false;
+            DirectedAttack = null;
+            ReadiedSwing = null;
             staggerRemaining = 0f;
             recoilRemaining = 0f;
             SetCrouched(false);

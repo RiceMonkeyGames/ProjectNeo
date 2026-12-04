@@ -80,6 +80,7 @@ SIEGE-47: `SiegeWeaponArtSetup.cs`, menu `ProjectNeo/Setup/Apply Cannon and Moun
 - `CharacterModelSetup.cs` (`ART-03`, `ART-04`): Menu `ProjectNeo/Setup/Apply Character Models`. Puts Synty models and hand weapons under unit prefab `Visual`, converts materials to URP copies, regenerates the four `AC_Unit_*` controllers, `AM_UpperBody` mask and `CAP_Unit_*` animation profiles (measures melee weapon contact from the right-hand speed peak), and configures `CharacterModelAnimator`. Re-runnable; rerun after any menu that regenerates unit prefabs. Details: [PrototypeScenes](PrototypeScenes.md).
 - `PlayerGuardSetup.cs` (`COMBAT-21`): Menu `ProjectNeo/Setup/Create Player Guard (COMBAT-21)`. Idempotent; scenes untouched. `CharacterModelSetup.AddPlayerBlockStates` adds states to the existing melee controller without recreating it, and `Fix Player Weapon Scale (COMBAT-21)` only rescales the player sword. Tests: `PlayerGuardRulesTests` (EditMode), `GamePlayerGuardPlayTests` (PlayMode).
 - `PlayerMeleeSetup.cs` (`COMBAT-23`): Menu `ProjectNeo/Setup/Create Player Melee (COMBAT-23)`. Creates `Data/GameFlow/PlayerMelee.asset` and `Data/GameFlow/MeleeSwing_Sword.asset`, links RunStart and the swords (`item_iron_sword`, `item_steel_sword`) to them, adds an `ActionSpeed` parameter and speed on every Attack state of `AC_Player_Melee`, and appends an Attack5 thrust state to `CAP_Player_Melee` (Synty `A_Attack_HeavyStab01_Sword`, full clip, contact 0.95 s). Tests: EditMode `MeleeDirectionRulesTests`; PlayMode `MeleeSwingPlayTests`, `GamePlayerMeleePlayTests`.
+- `DirectionalBossSetup.cs` (`COMBAT-24`): Menu `ProjectNeo/Setup/Enable Boss Directional Combat (COMBAT-24)`. Turns on `directionalCombat` for boss_duelist, boss_war_captain, boss_warlord and boss_troll_brute only.
 - `AudioSetup.cs` (`AUDIO-01`): Menu `ProjectNeo/Setup/Audio Foundation (AUDIO-01)`. Idempotently builds `Audio/ProjectNeoMixer.mixer` and `Resources/Audio/AudioDirectorConfig.asset` (internal mixer API by reflection). See [Audio](Audio.md).
 - `BuildScript.cs`: Windows standalone build script (`Builds/Windows/ProjectNeo.exe`).
 
@@ -134,6 +135,7 @@ SIEGE-47: `SiegeWeaponArtSetup.cs`, menu `ProjectNeo/Setup/Apply Cannon and Moun
 - `AudioSettingsTests.cs` (`AUDIO-01`): volume-to-dB math, settings sanitize and JSON round trip, store defaults and broken-file handling.
 - `AudioPlaybackRulesTests.cs` (`AUDIO-01`): cue clip pick without repeats, jitter, cooldown gate, voice cap and priority/distance stealing.
 - `MeleeDirectionRulesTests.cs` (`COMBAT-23`): direction pick from mouse motion (larger axis wins, up = Overhead, down = Thrust, below the threshold keeps the previous direction).
+- `DirectionalCombatRulesTests.cs` (`COMBAT-24`, 8 tests): direction mirroring and block rules, guard arc, random direction, guard roll and guarded damage, plus a project asset check that only the four directional bosses are on.
 
 ## PlayMode Tests (`Assets/Tests/PlayMode/`)
 
@@ -175,4 +177,5 @@ SIEGE-47: `SiegeWeaponArtSetup.cs`, menu `ProjectNeo/Setup/Apply Cannon and Moun
 - `GameTowerPlayTests.cs` (`SIEGE-24`, Game scene): 2-tier in-line placement replacing two wall cells with per-storey cost, rejects inside the wall, on open ground and without gold, roof buff with a run-save round trip, and a collapsed tower leaving a gap in the wall line that can be rebuilt.
 - `MeleeSwingPlayTests.cs` (`COMBAT-23`): side swings hit every enemy inside the shape, thrust is narrower and reaches farther, a wall or merlon bounces the swing with no damage, and an enemy in front of a wall is still hit.
 - `GamePlayerMeleePlayTests.cs` (`COMBAT-23`, Game scene): hold and release, guard drops the ready pose, a bow in hand hands left click to the bow. The explicit capture `Capture_ReadyPoseAndIndicator` writes `Screenshots/COMBAT-23-*.png`.
+- `GameBossDuelPlayTests.cs` (`COMBAT-24`, Game scene, 3 tests): guard direction from the mouse and the HUD arc; boss readied pose then a directional hit checked against the guard side; boss reads and guards, and feints.
 - `UnitScaleBenchmark.cs` & `UnitAIQueryBenchmark.cs`: Explicit `[Explicit]` performance benchmarks (excluded from standard runs).

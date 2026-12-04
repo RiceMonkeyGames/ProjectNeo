@@ -89,6 +89,18 @@ namespace ProjectNeo.Stages
         [Tooltip("원 안에 있던 플레이어의 이동 속도 감소 비율(0.5 = -50%).")]
         [SerializeField, Range(0f, 1f)] float freezePlayerSlow = 0.5f;
 
+        [Header("방향 전투 (COMBAT-24, 근접 보스만)")]
+        [Tooltip("켜면 플레이어에게 방향 공격을 하고(준비 자세 → 그 방향으로 친다) 플레이어의 준비 방향을 읽어 막는다.")]
+        [SerializeField] bool directionalCombat;
+        [Tooltip("공격 전에 준비 자세를 보이는 시간(초). 플레이어는 이 동안 보고 막는 방향을 맞춘다.")]
+        [SerializeField, Min(0f)] float duelReadySeconds = 0.8f;
+        [Tooltip("플레이어가 공격을 준비한 뒤 보스가 그 방향을 읽기까지 걸리는 시간(초).")]
+        [SerializeField, Min(0f)] float duelReadSeconds = 0.4f;
+        [Tooltip("읽은 방향을 막을 확률(0.5 = 50%).")]
+        [SerializeField, Range(0f, 1f)] float duelGuardChance = 0.5f;
+        [Tooltip("막은 방향으로 들어온 공격의 피해 감소율(0.8 = -80%).")]
+        [SerializeField, Range(0f, 1f)] float duelGuardReduction = 0.8f;
+
         [Header("처치 보상")]
         [SerializeField, Min(0)] int rewardGold;
         [SerializeField] BossMaterialReward[] rewardMaterials = new BossMaterialReward[0];
@@ -138,6 +150,12 @@ namespace ProjectNeo.Stages
         public float FreezeSeconds => freezeSeconds;
         public float FreezeCooldown => freezeCooldown;
         public float FreezePlayerSlow => freezePlayerSlow;
+        /// <summary>플레이어와 방향 공격·방향 막기를 하는지(COMBAT-24).</summary>
+        public bool DirectionalCombat => directionalCombat;
+        public float DuelReadySeconds => duelReadySeconds;
+        public float DuelReadSeconds => duelReadSeconds;
+        public float DuelGuardChance => duelGuardChance;
+        public float DuelGuardReduction => duelGuardReduction;
         /// <summary>결투형만 플레이어·영웅을 먼저 노린다.</summary>
         public bool PrefersHeroes => role == BossRole.Duelist;
         /// <summary>지휘형이고 반경이 있으면 강화를 건다.</summary>
@@ -209,6 +227,16 @@ namespace ProjectNeo.Stages
             freezeRange = Mathf.Max(0f, range); freezeRadius = Mathf.Max(0.1f, radius);
             freezeTellSeconds = Mathf.Max(0f, tellSeconds); freezeSeconds = Mathf.Max(0f, seconds);
             freezeCooldown = Mathf.Max(0f, cooldown); freezePlayerSlow = Mathf.Clamp01(playerSlow);
+            return this;
+        }
+
+        /// <summary>방향 전투를 켜고 끈다(테스트·설정 도구용, COMBAT-24).</summary>
+        public BossDefinition WithDirectionalCombat(bool enabled, float readySeconds = 0.8f, float readSeconds = 0.4f,
+            float guardChance = 0.5f, float guardReduction = 0.8f)
+        {
+            directionalCombat = enabled;
+            duelReadySeconds = Mathf.Max(0f, readySeconds); duelReadSeconds = Mathf.Max(0f, readSeconds);
+            duelGuardChance = Mathf.Clamp01(guardChance); duelGuardReduction = Mathf.Clamp01(guardReduction);
             return this;
         }
 

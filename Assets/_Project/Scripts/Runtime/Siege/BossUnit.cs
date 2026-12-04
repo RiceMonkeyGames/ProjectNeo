@@ -38,7 +38,8 @@ namespace ProjectNeo.Siege
         /// 소환형이 적을 부를 때 쓰는 전투 쪽 함수(CONTENT-02): 적 종류와 자리를 받아 전장에 나온 적을 돌려준다.
         /// 전투가 보스를 준비할 때 넣는다. 없으면 소환하지 않는다.
         /// </summary>
-        public Func<EnemyDefinition, Vector3, SiegeAttacker> SummonHandler { get; set; }        /// <summary>보스가 죽었을 때 한 번 알린다.</summary>
+        public Func<EnemyDefinition, Vector3, SiegeAttacker> SummonHandler { get; set; }
+        /// <summary>보스가 죽었을 때 한 번 알린다.</summary>
         public event Action<BossUnit> Died;
 
         /// <summary>
@@ -72,6 +73,8 @@ namespace ProjectNeo.Siege
                 case BossRole.Summoner: if (GetComponent<BossSummoner>() == null) gameObject.AddComponent<BossSummoner>(); break;
                 case BossRole.Controller: if (GetComponent<BossFreezeCaster>() == null) gameObject.AddComponent<BossFreezeCaster>(); break;
             }
+            // 방향 전투(COMBAT-24)는 역할과 따로 켠다. 근접 보스만 켠다.
+            if (Definition.DirectionalCombat && GetComponent<BossDuelStance>() == null) gameObject.AddComponent<BossDuelStance>();
         }
 
         /// <summary>보스 능력치를 붙이고 체력을 채운다. 여러 번 불러도 한 번만 붙는다.</summary>
