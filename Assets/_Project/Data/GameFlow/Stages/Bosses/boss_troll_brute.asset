@@ -53,6 +53,11 @@ MonoBehaviour:
   freezeSeconds: 2.5
   freezeCooldown: 14
   freezePlayerSlow: 0.5
+  directionalCombat: 1
+  duelReadySeconds: 0.8
+  duelReadSeconds: 0.4
+  duelGuardChance: 0.5
+  duelGuardReduction: 0.8
   rewardGold: 40
   rewardMaterials:
   - material: {fileID: 11400000, guid: d8a422bc2c200bc4098f7e97952c696e, type: 2}

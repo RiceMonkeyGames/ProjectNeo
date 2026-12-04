@@ -82,6 +82,7 @@ namespace ProjectNeo.Flow
             IsReady = false;
             releaseQueued = false;
             HeldSeconds = 0f;
+            player.ReadiedSwing = null;
             if (model != null) model.CancelMeleeReady();
         }
 
@@ -122,6 +123,7 @@ namespace ProjectNeo.Flow
             IsReady = true;
             releaseQueued = false;
             HeldSeconds = 0f;
+            player.ReadiedSwing = ReadyDirection;
             if (model != null) model.HoldMeleeReady(settings.Clip(ReadyDirection), settings.ReadyPose(ReadyDirection));
             return true;
         }
@@ -134,6 +136,7 @@ namespace ProjectNeo.Flow
             IsReady = false;
             releaseQueued = false;
             HeldSeconds = 0f;
+            player.ReadiedSwing = null;
             if (!player.TrySwing(swing) && model != null) model.CancelMeleeReady();
         }
     }
