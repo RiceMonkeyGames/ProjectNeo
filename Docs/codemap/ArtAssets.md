@@ -34,6 +34,7 @@ All paths are under `Assets/ThirdParty/`.
 | Weapons and projectiles | Pack of the unit's model; `PolygonFantasyKingdom` for generic bows and arrows | — |
 | Animation | `Synty/AnimationBaseLocomotion`, `Kevin Iglesias/Human Animations` | `ExplosiveLLC` (archer walk only) |
 | UI | `Synty/InterfaceFantasyWarriorHUD` | — |
+| Audio (Q-83, not applied yet) | Free CC0/royalty-free packs added to the submodule; see [Audio](Audio.md#asset-sourcing-q-83) | Asset Store packs where free ones fall short |
 | Environment (not applied yet) | — | `PolygonNature`, `PolygonNatureBiomes` |
 
 Other packs in the submodule (modern, sci-fi, zombie, seasonal and so on) are outside the game's style and are not used without a new decision.

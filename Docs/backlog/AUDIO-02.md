@@ -1,7 +1,7 @@
 ---
 id: AUDIO-02
 title: Combat, Siege & UI SFX Wiring
-status: Waiting for Prerequisite
+status: Waiting
 assignee: Unassigned
 branch:
 area: AUDIO
@@ -24,8 +24,8 @@ Wire production SFX cues across combat, siege structures, squad commanding, mora
    - Cannon fire-ready chime/cue (`SIEGE-07` follow-up in [OpenQuestions](../design/OpenQuestions.md)), cannon fire boom, shell explosion, barrel swivel/reload tick.
    - Ladder raise/settle/topple, gate/wall hit & structural breach/collapse rumble, preparation gate open/close, construction placement/demolish/repair hammer cues.
 3. **Squad, Morale & UI SFX**:
-   - Squad selection, `Move`/`Attack`/`Hold`/formation-cycle confirmation cues (plus voice barks if approved in `Q-83`).
-   - Morale `Awaken` / `Collapse` / rout stingers.
+   - Squad selection, `Move`/`Attack`/`Hold`/formation-cycle confirmation cues (horn, drum, chime; no spoken lines per `Q-83`), with optional wordless shouts on the Voice bus.
+   - Morale `Awaken` / `Collapse` / rout stingers; wordless war cries or screams allowed (`Q-83`).
    - Facility popup open/close, button hover/click, gold spend/earn, craft/upgrade anvil hit, perk/unlock activation, prep-clock tick/wait.
 
 ### Completion Criteria
