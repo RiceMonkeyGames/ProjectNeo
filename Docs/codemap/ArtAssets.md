@@ -35,6 +35,7 @@ All paths are under `Assets/ThirdParty/`.
 | Animation | `Synty/AnimationBaseLocomotion`, `Kevin Iglesias/Human Animations` | `ExplosiveLLC` (archer walk only) |
 | UI | `Synty/InterfaceFantasyWarriorHUD` | — |
 | VFX (Q-84, not applied yet) | `PolygonParticleFX` | Small custom URP particles or trails where the pack has no fit |
+| Audio (Q-83, not applied yet) | Free CC0/royalty-free packs added to the submodule; see [Audio](Audio.md#asset-sourcing-q-83) | Asset Store packs where free ones fall short |
 | Environment (not applied yet) | — | `PolygonNature`, `PolygonNatureBiomes` |
 
 Other packs in the submodule (modern, sci-fi, zombie, seasonal and so on) are outside the game's style and are not used without a new decision.
