@@ -34,6 +34,7 @@ All paths are under `Assets/ThirdParty/`.
 | Weapons and projectiles | Pack of the unit's model; `PolygonFantasyKingdom` for generic bows and arrows | — |
 | Animation | `Synty/AnimationBaseLocomotion`, `Kevin Iglesias/Human Animations` | `ExplosiveLLC` (archer walk only) |
 | UI | `Synty/InterfaceFantasyWarriorHUD` | — |
+| VFX (Q-84, not applied yet) | `PolygonParticleFX` | Small custom URP particles or trails where the pack has no fit |
 | Environment (not applied yet) | — | `PolygonNature`, `PolygonNatureBiomes` |
 
 Other packs in the submodule (modern, sci-fi, zombie, seasonal and so on) are outside the game's style and are not used without a new decision.
