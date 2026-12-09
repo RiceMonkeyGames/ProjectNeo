@@ -2,7 +2,7 @@
 
 ## Review State
 
-Owner: `신용준`. Branch: `feature/siege-47`. Implementation awaits user review; active backlog retained. Only the initial task claim was committed and pushed to develop.
+Owner: `신용준`. Branch: `feature/siege-47`. Done. The implementation landed on develop in `f28374a`. On 2026-12-09 the user completed the manual review in a live Game preparation session with a cannon and a ballista mounted on bastions near the gate. The active backlog file was then removed. The stacked-wall `PathPartial` PlayMode failure noted below remains outside this task.
 
 ## Changes
 
