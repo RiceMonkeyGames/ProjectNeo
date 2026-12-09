@@ -1,9 +1,9 @@
 ---
 id: ART-10
 title: Pooled VFX System & Core Combat/Siege Feedback VFX
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: 신용준
+branch: feature/art-10
 area: ART
 depends_on: [Q-84]
 created: 2026-11-26
