@@ -159,7 +159,7 @@ namespace ProjectNeo.Characters
             LookDelta = captured ? look.ReadValue<Vector2>() : Vector2.zero;
             if (captured) view.Look(LookDelta);
             if (captured && toggleView.WasPressedThisFrame() && view is FirstPersonCamera playerView) playerView.ToggleView();
-            if (ProjectNeo.Siege.LadderTraveller.HandlePlayer(this, captured, move.ReadValue<Vector2>().y)) return;
+            if (UnitTraversalHooks.PlayerLadder?.Invoke(this, captured, move.ReadValue<Vector2>().y) == true) return;
             if (movementSuspended) return;
             SetLocomotion(captured && crouch.IsPressed(), captured && sprint.IsPressed());
             if (captured && jump.WasPressedThisFrame()) TryJump();
@@ -238,7 +238,7 @@ namespace ProjectNeo.Characters
         void OnDisable()
         {
             active.Remove(this);
-            GetComponent<ProjectNeo.Siege.LadderTraveller>()?.Interrupt();
+            GetComponent<IUnitTraversal>()?.Interrupt();
             if (actions != null) actions.Disable();
             toggleView?.Disable();
             IsSprinting = false;

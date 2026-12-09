@@ -1,3 +1,4 @@
+using ProjectNeo.Stages;
 using System;
 using ProjectNeo.Walls;
 using UnityEngine;
@@ -18,14 +19,6 @@ namespace ProjectNeo.Siege
     {
         public SiegeWeaponDefinition weapon;
         public int cost;
-    }
-
-    /// <summary>같은 유닛 여러 명. 아군은 한 줄이 부대 하나, 적은 한 줄이 한 무리다.</summary>
-    [Serializable]
-    public struct SiegeUnitGroup
-    {
-        public GameObject unitPrefab;
-        [Min(0)] public int count;
     }
 
     /// <summary>수성전 프로토타입의 수치와 키. 임시 값이며 이 에셋의 인스펙터에서 바꾼다.</summary>

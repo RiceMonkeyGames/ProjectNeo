@@ -109,7 +109,7 @@ namespace ProjectNeo.Run
         /// </summary>
         void GrantVictoryExp(BattleResult result)
         {
-            if (HeroPromotion == null || result.Outcome != Flow.BattleOutcome.Victory || HeroPromotion.ExpPerVictory <= 0) return;
+            if (HeroPromotion == null || result.Outcome != BattleOutcome.Victory || HeroPromotion.ExpPerVictory <= 0) return;
             foreach (RunHero hero in heroes)
             {
                 if (hero.IsPlayer || LeadingSquadOf(hero) == null) continue;

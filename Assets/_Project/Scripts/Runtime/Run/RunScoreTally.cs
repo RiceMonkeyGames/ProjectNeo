@@ -24,7 +24,7 @@ namespace ProjectNeo.Run
             foreach (int count in result.EnemiesKilled.Values) EnemiesKilled += Math.Max(0, count);
             // 보스는 진 전투에서 잡았어도 센다(SIEGE-09).
             AddBossKills(result.BossesKilled.Count);
-            if (result.Outcome != Flow.BattleOutcome.Victory) return;
+            if (result.Outcome != BattleOutcome.Victory) return;
             StagesCleared++;
             if (result.GateIntact) GateIntactVictories++;
         }

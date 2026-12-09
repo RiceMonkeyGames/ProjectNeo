@@ -41,6 +41,9 @@ namespace ProjectNeo.Walls
             path = new NavMeshPath();
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void RegisterHooks() => UnitTraversalHooks.AllyWallDrop = HandleAI;
+
         public static bool HandleAI(UnitCombatAI unit)
         {
             if (unit.Actor.Team != CombatTeam.Allied) return false;
@@ -90,8 +93,8 @@ namespace ProjectNeo.Walls
             retry = Mathf.Max(0.25f, ai.DecisionInterval * 2f);
             if (!OnWall(world, transform.position) || world.IsRebuilding || world.RebuildPending) return false;
             if (agent.CalculatePath(ai.MoveDestination, path) && path.status == NavMeshPathStatus.PathComplete) return false;
-            var ladder = GetComponent<ProjectNeo.Siege.LadderTraveller>();
-            if (ladder != null && (ladder.IsTraversing || ladder.AssignedLadder != null)) return false;
+            var ladder = GetComponent<IUnitTraversal>();
+            if (ladder != null && ladder.HoldsRoute) return false;
             hasTarget = FindDrop(world, ai.MoveDestination);
             return hasTarget;
         }

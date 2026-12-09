@@ -9,7 +9,7 @@ using UnityEngine.InputSystem;
 namespace ProjectNeo.Siege
 {
     /// <summary>아군 경로와 플레이어 입력을 공용 사다리 대기열에 연결한다.</summary>
-    public sealed class LadderTraveller : MonoBehaviour, IInterruptibleAction
+    public sealed class LadderTraveller : MonoBehaviour, IInterruptibleAction, IUnitTraversal
     {
         CharacterActor actor;
         NavMeshAgent agent;
@@ -25,6 +25,7 @@ namespace ProjectNeo.Siege
         NavMeshPath path;
         public bool IsTraversing { get; private set; }
         public SiegeLadder AssignedLadder => ladder;
+        public bool HoldsRoute => IsTraversing || ladder != null;
         public string PlayerHint { get; private set; } = "";
         public bool HasInterruptNotice => interruptNoticeTimer > 0f;
         public ActionPoise InterruptPoise => interaction != null
@@ -90,6 +91,13 @@ namespace ProjectNeo.Siege
             if (interaction != null) interaction.StopRaising(actor);
             interaction = null; held = 0f; pushInterruptCooldown = 0f; interruptNoticeTimer = 0f; PlayerHint = "";
         }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void RegisterHooks()
+        {
+            UnitTraversalHooks.AllyLadder = HandleAI;
+            UnitTraversalHooks.PlayerLadder = HandlePlayer;
+        }
+
         public static bool HandleAI(UnitCombatAI unit)
         {
             if (unit.Actor.Team != CombatTeam.Allied) return false;

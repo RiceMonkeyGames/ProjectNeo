@@ -6,7 +6,7 @@ using UnityEngine.AI;
 namespace ProjectNeo.Walls
 {
     [RequireComponent(typeof(CharacterActor))]
-    public sealed class UnitFallController : MonoBehaviour
+    public sealed class UnitFallController : MonoBehaviour, IFallState
     {
         [SerializeField] ConstructionWorld world;
         [SerializeField] FallSettings settings;

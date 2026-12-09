@@ -6,6 +6,7 @@ using ProjectNeo.Walls;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
+using ProjectNeo.Stages;
 
 namespace ProjectNeo.Editor
 {

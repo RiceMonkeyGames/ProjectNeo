@@ -113,7 +113,7 @@ namespace ProjectNeo.Combat
 
         public void SetDirective(UnitDirective directive)
         {
-            if (GetComponent<ProjectNeo.Siege.LadderTraveller>()?.Defer(directive, false, default) == true) return;
+            if (GetComponent<IUnitTraversal>()?.Defer(directive, false, default) == true) return;
             Directive = directive;
             HasAdvancePoint = false;
             destinationPending = false;
@@ -135,7 +135,7 @@ namespace ProjectNeo.Combat
 
         public void SetDirective(UnitDirective directive, Vector3 destination)
         {
-            if (GetComponent<ProjectNeo.Siege.LadderTraveller>()?.Defer(directive, true, destination) == true) return;
+            if (GetComponent<IUnitTraversal>()?.Defer(directive, true, destination) == true) return;
             SetDirective(directive);
             if (directive == UnitDirective.Hold) HoldPost = destination;
             crenelAnchor = HoldPost;
@@ -151,7 +151,7 @@ namespace ProjectNeo.Combat
         /// </summary>
         public void SetDirective(UnitDirective directive, Vector3 destination, float facing)
         {
-            if (GetComponent<ProjectNeo.Siege.LadderTraveller>()?.Defer(directive, true, destination, facing) == true) return;
+            if (GetComponent<IUnitTraversal>()?.Defer(directive, true, destination, facing) == true) return;
             SetDirective(directive, destination);
             postFacing = facing;
         }
@@ -236,9 +236,9 @@ namespace ProjectNeo.Combat
         void Update()
         {
             if (UpdateStagger()) return;
-            if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Siege.LadderTraveller.HandleAI(this)) return;
+            if (actor.Health != null && !actor.Health.IsDead && UnitTraversalHooks.AllyLadder?.Invoke(this) == true) return;
             // 성벽 위에서 내려갈 길이 없으면 성 안쪽으로 뛰어내린다(SIEGE-44, 아군만).
-            if (actor.Health != null && !actor.Health.IsDead && ProjectNeo.Walls.WallDropTraveller.HandleAI(this)) return;
+            if (actor.Health != null && !actor.Health.IsDead && UnitTraversalHooks.AllyWallDrop?.Invoke(this) == true) return;
             if (actor.Health == null || actor.Health.IsDead || !agent.enabled || !agent.isOnNavMesh) return;
             UpdateLodTier();
             agent.speed = actor.IsMovementLocked ? 0f : actor.Stats.GetValue(StatType.MoveSpeed);
@@ -1598,7 +1598,7 @@ namespace ProjectNeo.Combat
 
         void OnDisable()
         {
-            GetComponent<ProjectNeo.Siege.LadderTraveller>()?.Interrupt();
+            GetComponent<IUnitTraversal>()?.Interrupt();
             actor.Died -= OnDied;
             actor.HitReceivedFrom -= OnHitReceived;
             activeUnits.Remove(this);

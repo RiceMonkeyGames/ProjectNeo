@@ -100,7 +100,7 @@ namespace ProjectNeo.Siege
             Dismantling = false;
             SelectedSquad = squad;
             center.Commander.Select(squad);
-            Message = ProjectNeo.UI.SquadCommandHud.SquadName(center, squad) + ": 땅이나 성벽 위를 클릭해 배치하세요.";
+            Message = SquadNames.Of(center, squad) + ": 땅이나 성벽 위를 클릭해 배치하세요.";
         }
 
         public void BeginDismantle()

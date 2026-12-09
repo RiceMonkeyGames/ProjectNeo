@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using ProjectNeo.Combat;
 using ProjectNeo.Core;
-using ProjectNeo.Flow;
+using ProjectNeo.Morale;
 using ProjectNeo.Meta;
 using ProjectNeo.Run;
 using ProjectNeo.Squads;
@@ -12,7 +12,7 @@ using ProjectNeo.Walls;
 using UnityEngine;
 using UnityEngine.AI;
 
-namespace ProjectNeo.Morale
+namespace ProjectNeo.Flow
 {
     /// <summary>
     /// Game 씬의 아군 부대 사기를 실제 전투에 잇는다(B-8.2, Q-44). 적은 사기가 없다.

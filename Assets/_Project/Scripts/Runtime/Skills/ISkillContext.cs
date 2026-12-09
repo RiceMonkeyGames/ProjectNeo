@@ -4,7 +4,7 @@ using ProjectNeo.Combat;
 namespace ProjectNeo.Skills
 {
     /// <summary>
-    /// 스킬이 분대와 사기를 알기 위한 창구(COMBAT-06). 씬 연결은 <see cref="GameSkillContext"/>가 하고,
+    /// 스킬이 분대와 사기를 알기 위한 창구(COMBAT-06). 씬 연결은 `ProjectNeo.Flow.GameSkillContext`가 하고,
     /// 없으면 분대 스킬은 반경 안 아군으로, 사기 효과는 아무 일도 하지 않는 것으로 처리한다.
     /// </summary>
     public interface ISkillContext

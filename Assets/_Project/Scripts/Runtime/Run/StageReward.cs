@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using ProjectNeo.Core;
 using ProjectNeo.Economy;
-using ProjectNeo.Flow;
 
 namespace ProjectNeo.Run
 {

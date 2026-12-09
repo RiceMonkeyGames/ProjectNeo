@@ -325,7 +325,7 @@ namespace ProjectNeo.Flow
                 if (RunLink.State != null && facilities != null && facilities.StartConfig != null && facilities.StartConfig.PlayerBow != null)
                     RunLink.State.GrantStartingBow(facilities.StartConfig.PlayerBow.StartingBow);
                 // 퍽 특수 효과(전투 시작·부대원 사망)는 이 런의 퍽을 쓴다(META-02).
-                var squadMorale = GetComponent<ProjectNeo.Morale.GameSquadMorale>();
+                var squadMorale = GetComponent<GameSquadMorale>();
                 if (squadMorale != null && RunLink.State != null) squadMorale.UsePerks(RunLink.State.Perks);
                 // 준비 시계는 저장 전에 이번 준비 예산으로 채운다. 되살린 런은 저장된 시계를 그대로 쓴다(PREP-06).
                 if (build != null && build.StartConfig != null && RunLink.State != null)
