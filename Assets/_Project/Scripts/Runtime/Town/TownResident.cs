@@ -78,6 +78,16 @@ namespace ProjectNeo.Town
             Timer = seconds;
         }
 
+        /// <summary>ART-09: 도착한 작업 대상을 바라보고 멈춘다. 실제 주문 진행에는 관여하지 않는다.</summary>
+        public void WorkFacing(Vector3 target)
+        {
+            if (agent != null && agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
+            Vector3 direction = target - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
+            State = TownResidentState.Working;
+        }
+
         public bool HasArrived(float distance) => agent != null && agent.enabled && agent.isOnNavMesh && !agent.pathPending
             && agent.remainingDistance <= distance;
 
