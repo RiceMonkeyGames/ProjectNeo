@@ -1,9 +1,9 @@
 ---
 id: TOOL-split-combat-siege-files
 title: Split Large Combat, Siege & Walls Files
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: 신용준
+branch: feature/tool-split-combat-siege-files
 area: TOOL
 depends_on: [TOOL-runtime-layering]
 created: 2026-12-09
