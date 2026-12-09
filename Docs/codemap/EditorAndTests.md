@@ -86,6 +86,7 @@ SIEGE-47: `SiegeWeaponArtSetup.cs`, menu `ProjectNeo/Setup/Apply Cannon and Moun
 
 ## EditMode Tests (`Assets/Tests/EditMode/`)
 
+- `RuntimeLayeringTests.cs` + helper `IlTypeReferences.cs` (`TOOL-runtime-layering`): every `ProjectNeo.<Module>` namespace has a layer, and no Runtime type references a higher layer (base types, fields, signatures and method-body IL tokens). The layer map lives in the test; see [codemap/README](README.md).
 - `CharacterAnimationRulesTests.cs` (`ART-04`): bow draw cycle (fast draw to meet the impact, release at impact, reload and hold while engaged, lower when not, fire during hold/release/mid-draw), melee start offset, pitch degrees and bow pitch blend from the launch angle (COMBAT-11), engaged window, lowering the bow while running, flat weapon direction, random attack pick without repeat, sheath draw-at-once and sheathe-after-calm (`WeaponSheathRule`), arrow-line aim offset and model yaw, stable variant, profile clamping.
 - `TownRulesTests.cs` (`SIEGE-36`): next wander point never repeats the current one, idle time bounds (swapped min/max), nearest shelter by flat distance, empty inputs.
 - `BattleHudTextTests.cs` (`UI-13`): battle HUD texts (wave number clamp, retreat / next / last wave state, allies, gate, consumable guide line).

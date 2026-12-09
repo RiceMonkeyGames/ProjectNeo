@@ -146,7 +146,7 @@ namespace ProjectNeo.Tests
 
             run.CreateBattleInput(1);
             Assert.AreEqual(BattleResultIssue.None,
-                run.Apply(new BattleResult(1, Flow.BattleOutcome.Victory, BattleEndReason.EnemiesDefeated)));
+                run.Apply(new BattleResult(1, ProjectNeo.Run.BattleOutcome.Victory, BattleEndReason.EnemiesDefeated)));
             Assert.IsTrue(run.RestockShopIfNeeded(), "다음 준비에는 새로 뽑는다.");
             Assert.AreEqual(3, run.Shop.Stock.Count);
             Assert.AreEqual(1, run.ShopStockedFor);
@@ -156,7 +156,7 @@ namespace ProjectNeo.Tests
         {
             run.CreateBattleInput(battle);
             Assert.AreEqual(BattleResultIssue.None,
-                run.Apply(new BattleResult(battle, Flow.BattleOutcome.Victory, BattleEndReason.EnemiesDefeated)));
+                run.Apply(new BattleResult(battle, ProjectNeo.Run.BattleOutcome.Victory, BattleEndReason.EnemiesDefeated)));
         }
 
         [Test]

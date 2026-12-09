@@ -1,5 +1,4 @@
 using ProjectNeo.Stats;
-using ProjectNeo.Walls;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -64,7 +63,7 @@ namespace ProjectNeo.Combat
         void Move(Vector3 offset)
         {
             if (offset.sqrMagnitude < 0.000001f) return;
-            var fall = GetComponent<UnitFallController>();
+            var fall = GetComponent<IFallState>();
             if (fall != null && fall.IsFalling) return;
             float length = offset.magnitude;
             Vector3 heading = offset / length;

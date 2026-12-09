@@ -6,6 +6,7 @@ using ProjectNeo.Walls;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using ProjectNeo.Stages;
 
 namespace ProjectNeo.Siege
 {

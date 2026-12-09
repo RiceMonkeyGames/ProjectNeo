@@ -76,7 +76,7 @@ namespace ProjectNeo.Run
         public bool ApplyReward(StageReward reward)
         {
             if (reward == null) throw new ArgumentNullException(nameof(reward));
-            if (LastBattleResult == null || LastBattleResult.Outcome != Flow.BattleOutcome.Victory) return false;
+            if (LastBattleResult == null || LastBattleResult.Outcome != BattleOutcome.Victory) return false;
             if (reward.BattleNumber != BattlesFought || LastRewardedBattle >= reward.BattleNumber) return false;
             Wallet.AddGold(reward.Gold);
             foreach (KeyValuePair<MaterialDefinition, int> material in reward.Materials)

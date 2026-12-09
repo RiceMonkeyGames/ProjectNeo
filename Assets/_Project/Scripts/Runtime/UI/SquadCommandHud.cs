@@ -5,6 +5,7 @@ using ProjectNeo.Morale;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using ProjectNeo.Flow;
 
 namespace ProjectNeo.UI
 {
@@ -86,21 +87,8 @@ namespace ProjectNeo.UI
             }
         }
 
-        /// <summary>"1번 부대 · 근접"처럼 번호와 종류를 붙인 이름. 종류는 부대원의 공격 방식에서 읽는다.</summary>
-        public static string SquadName(SquadCommandCenter center, int squad)
-        {
-            string name = "부대 " + (squad + 1);
-            if (center == null || squad < 0 || squad >= center.Squads.Count) return name;
-            bool melee = false, ranged = false;
-            foreach (ProjectNeo.Combat.UnitCombatAI member in center.Squads[squad].Members)
-            {
-                if (member == null || member.Actor == null || member.Actor.Profile == null) continue;
-                if (member.Actor.Profile.AttackKind == ProjectNeo.Combat.AttackKind.Projectile) ranged = true;
-                else melee = true;
-            }
-            if (melee && ranged) return name + " - 혼성";
-            return melee ? name + " - 근접" : ranged ? name + " - 궁수" : name;
-        }
+        /// <summary>"1번 부대 · 근접"처럼 번호와 종류를 붙인 이름(<see cref="SquadNames.Of"/>).</summary>
+        public static string SquadName(SquadCommandCenter center, int squad) => SquadNames.Of(center, squad);
 
         void Start()
         {

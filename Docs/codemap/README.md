@@ -6,6 +6,8 @@ Last Updated: 2026-11-13 13:17:37 (KST)
 
 Base runtime path: `Assets/_Project/Scripts/Runtime/`. Assembly: `ProjectNeo.Runtime`. Namespace: `ProjectNeo.<Folder>`.
 
+**Module layers** (`TOOL-runtime-layering`, decided in `Q-79`): a module references only its own layer and lower layers; same-layer references go both ways. Low to high: 1 `Core`, `Stats`, `Controls`, `Audio`; 2 `Meta`, `Morale`; 3 `Economy`, `Characters`, `Combat`, `Squads`, `Skills` (combat core); 4 `Walls`, `Stages`, `Facilities`; 5 `Siege`; 6 `Run`; 7 `Flow`, `UI`, `Town` (app top). When lower code needs a higher system, move the shared type down or add an interface/hook in the lower layer (for example `Combat/IUnitTraversal`, `IFallState`, `UnitTraversalHooks`). New modules must be added to the map in `RuntimeLayeringTests`, which reads compiled IL and fails on any upward reference.
+
 | File | Scope Covered |
 |---|---|
 | [Scenes.md](Scenes.md) | Immediate playable scene list (`Title.unity`, `Game.unity`, prototypes) and game scene controls |

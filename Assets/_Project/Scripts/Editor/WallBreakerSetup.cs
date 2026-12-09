@@ -4,6 +4,7 @@ using ProjectNeo.Siege;
 using ProjectNeo.Walls;
 using UnityEditor;
 using UnityEngine;
+using ProjectNeo.Stages;
 
 namespace ProjectNeo.Editor
 {

@@ -5,6 +5,7 @@ using ProjectNeo.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using ProjectNeo.Run;
 
 namespace ProjectNeo.Tests
 {

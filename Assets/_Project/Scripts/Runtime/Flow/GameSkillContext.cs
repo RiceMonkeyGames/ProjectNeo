@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using ProjectNeo.Combat;
 using ProjectNeo.Morale;
+using ProjectNeo.Skills;
 using ProjectNeo.Squads;
 
-namespace ProjectNeo.Skills
+namespace ProjectNeo.Flow
 {
     /// <summary>게임 씬의 분대(<see cref="SquadCommandCenter"/>)와 사기(<see cref="GameSquadMorale"/>)를 스킬에 연결한다(COMBAT-06).</summary>
     public sealed class GameSkillContext : ISkillContext

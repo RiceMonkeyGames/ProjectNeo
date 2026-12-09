@@ -61,7 +61,7 @@ namespace ProjectNeo.Tests
         static void NextPreparation(RunState run)
         {
             run.CreateBattleInput(1);
-            var result = new BattleResult(1, Flow.BattleOutcome.Victory, BattleEndReason.EnemiesDefeated);
+            var result = new BattleResult(1, ProjectNeo.Run.BattleOutcome.Victory, BattleEndReason.EnemiesDefeated);
             Assert.AreEqual(BattleResultIssue.None, run.Apply(result));
         }
 

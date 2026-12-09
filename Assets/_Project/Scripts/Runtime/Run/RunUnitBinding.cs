@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ProjectNeo.Characters;
-using ProjectNeo.Flow;
 using ProjectNeo.Squads;
 
 namespace ProjectNeo.Run
