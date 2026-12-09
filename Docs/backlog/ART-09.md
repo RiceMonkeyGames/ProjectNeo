@@ -1,9 +1,9 @@
 ---
 id: ART-09
 title: Artisan Courtyard NPCs & Worksite Visuals
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: feature/art-09
 area: ART
 depends_on: [PREP-11]
 created: 2026-11-25
