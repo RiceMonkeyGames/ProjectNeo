@@ -114,6 +114,49 @@ namespace ProjectNeo.Tests
         }
 
         [UnityTest]
+        public IEnumerator CastleDamageAndGateTargets_RestoreAfterTitleContinue()
+        {
+            yield return OpenTitle();
+            yield return NewGame(0);
+            var kit = world.GetComponent<CastleKitDresser>();
+            Assert.IsNotNull(kit);
+            PlacedStructure wall = world.Structures.Where(piece => piece.Placement.Definition.Kind == BuildPieceKind.Wall)
+                .OrderByDescending(piece => piece.Placement.Level).First();
+            Vector2Int breachCell = wall.Placement.Cell;
+            wall.ReceiveDamage(wall.Health.Current + 1f);
+
+            BuildPieceDefinition bastion = Content.Pieces.First(piece => piece.Kind == BuildPieceKind.Bastion);
+            PlacedStructure rubbleSource = null;
+            for (int y = 1; y < world.Grid.Depth && rubbleSource == null; y++)
+                for (int x = 2; x < world.Grid.Width - 2 && rubbleSource == null; x++)
+                    if (world.Layout.Top(new Vector2Int(x, y)) == null)
+                        world.TryPlaceRestored(bastion, new Vector2Int(x, y), 0, false, out rubbleSource);
+            Assert.IsNotNull(rubbleSource);
+            Vector2Int rubbleCell = rubbleSource.Placement.Cell;
+            rubbleSource.ReceiveDamage(rubbleSource.Health.Current + 1f);
+            PlacedStructure gate = world.Structures.First(piece => piece.Placement.Definition.Kind == BuildPieceKind.Gate);
+            world.SetGateHeldOpen(gate, true);
+            kit.PortcullisRaised = false;
+            yield return null;
+            for (int i = 0; i < 600 && (world.IsRebuilding || world.RebuildPending); i++) yield return null;
+            CastleKitState before = kit.CaptureState();
+            Assert.IsTrue(before.cells.Any(cell => cell.x == breachCell.x && cell.y == breachCell.y && cell.hasBreach));
+            Assert.IsTrue(before.cells.Any(cell => cell.x == rubbleCell.x && cell.y == rubbleCell.y && cell.hasRubble));
+            Assert.IsTrue(battle.SaveRun(RunSaveTrigger.QuitDuringPreparation));
+
+            yield return QuitToTitle();
+            yield return Continue(0);
+            kit = world.GetComponent<CastleKitDresser>();
+            Assert.AreEqual(JsonUtility.ToJson(before), JsonUtility.ToJson(kit.CaptureState()));
+            gate = world.Structures.First(piece => piece.Placement.Definition.Kind == BuildPieceKind.Gate);
+            Assert.IsTrue(gate.IsHeldOpen);
+            Assert.IsFalse(kit.PortcullisRaised, "restored preparation target must survive component Start");
+            Assert.IsTrue(world.TryPlaceRestored(bastion, rubbleCell, 0, false, out _));
+            kit.Refresh();
+            Assert.IsFalse(kit.CaptureState().cells.Any(cell => cell.x == rubbleCell.x && cell.y == rubbleCell.y && cell.hasRubble));
+        }
+
+        [UnityTest]
         public IEnumerator 준비에서_한_일이_전투_시작_때_저장되고_전투_중에_꺼도_이어_하기로_그_준비_상태가_씬에_돌아온다()
         {
             yield return OpenTitle();

@@ -4,6 +4,10 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Reference archive of already-resolved `Q-*` decisions and detailed implementation records. | Parent: [INDEX](../INDEX.md) | Related: [Decisions-Pending](Decisions-Pending.md), [design/README](../design/README.md)
 
+## FLOW-05: Saved castle damage and gate state
+
+FLOW-05 saved castle state (2026-12-09, user): preserve all three requested state groups: breach cells, rubble cells, and portcullis state. Include the fallen-top heights needed by adjoining stairs and the preparation door held-open flag. Save the target gate state, keep existing phase-triggered opening/closing and the no-in-battle-save rule. Rules: [PrepEconomyMeta](../design/PrepEconomyMeta.md).
+
 ## SIEGE-47: Kingdom cannon and mounted ballista
 
 The user approved applying the FantasyKingdom cannon and fixed ballista models, and chose a single-target bolt for the ballista, with automatic and F-mounted manual firing. Follow-up: embed bolts at impact; slow their visible flight for weight; apply knockback plus brief immobilization. The user also requested hiding edit-time Game HUD clutter and fixing overlapping reload/control prompts while manning a ballista. Numerical balance values remain temporary data. See [WallsAndSiege](../design/WallsAndSiege.md), *Mounted ballista*.

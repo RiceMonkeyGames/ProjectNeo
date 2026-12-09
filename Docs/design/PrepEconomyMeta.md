@@ -4,6 +4,10 @@ Last Updated: 2026-11-22 00:00:21 (KST)
 
 > Purpose: Rules for courtyard facilities, unit deployment, currencies, rewards, and meta progression. | Parent: [design/README](README.md) | Related: [WallsAndSiege](WallsAndSiege.md), [OpenQuestions](OpenQuestions.md)
 
+## Saved Castle State (FLOW-05)
+
+FLOW-05 saved castle state (user, 2026-12-09): breach cells and levels, fallen wall-top heights, tower/bastion rubble cells and heights, and gate portcullis state persist across battles and run saves. Preparation gate held-open state is saved as well. Restore reproduces the saved target state, not a partly completed gate animation. Existing phase transitions still raise the portcullis in preparation and lower it and close held-open doors at battle start. This does not enable in-battle saves: quitting mid-battle restores the pre-battle preparation snapshot. Rebuilding a damaged cell removes its obsolete breach/rubble record as usual. Older 7.5m saves without these fields use empty damage records and the normal raised preparation portcullis; 5m saves remain unreadable.
+
 ## Minimap HUD (UI-14)
 
 User-approved layout: a square minimap with a muted steel frame, matching the resource panel width (208 UI units at 720p; 312px at 1080p) sits in the upper-right corner during preparation exploration and battle. North stays up; a live orthographic render texture follows the player with three zoom levels. Preparation shows the player, own squads, facilities, north wall and gate; battle additionally shows released living enemies and active ladders. Keep the existing `P` placement map separate and hide the minimap during placement, construction, popups and results. Enemy intel follows below the left squad panel; gold/resources and the battle allies/gate chip sit below the map. Out-of-range markers are hidden. Zoom uses rebindable `-` / `=` keys.

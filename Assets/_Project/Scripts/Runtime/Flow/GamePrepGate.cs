@@ -31,14 +31,16 @@ namespace ProjectNeo.Flow
             if (world != null) world.Changed += EnsureStations;
             flow.PhaseChanged += OnPhaseChanged;
             EnsureStations();
-            SetPortcullis(flow.Phase);
+            var kit = world != null ? world.GetComponent<CastleKitDresser>() : null;
+            if (kit == null || !kit.HasRestoredState) SetPortcullis(flow.Phase);
         }
 
         // 전투 중에만 쇠창살을 내린다. 킷 꾸밈이 없는 씬이면 아무것도 하지 않는다.
         void SetPortcullis(GamePhase phase)
         {
             var kit = world != null ? world.GetComponent<CastleKitDresser>() : null;
-            if (kit != null) kit.PortcullisRaised = phase != GamePhase.Battle;
+            if (kit != null && !(phase == GamePhase.Preparation && kit.HasRestoredState))
+                kit.PortcullisRaised = phase != GamePhase.Battle;
         }
 
         void OnDestroy()

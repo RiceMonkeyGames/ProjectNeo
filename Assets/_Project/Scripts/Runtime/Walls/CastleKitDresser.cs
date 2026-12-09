@@ -71,7 +71,11 @@ namespace ProjectNeo.Walls
         GameObject gatePartsOwner;
 
         /// <summary>쇠창살을 올렸는지. 바꾸면 <see cref="gateMotionSeconds"/>에 걸쳐 움직인다.</summary>
-        public bool PortcullisRaised { get => portcullisRaised; set => portcullisRaised = value; }
+        public bool PortcullisRaised
+        {
+            get => portcullisRaised;
+            set { portcullisRaised = value; HasRestoredState = false; }
+        }
         /// <summary>쇠창살이 올라간 정도(0 내림 ~ 1 올림, 검증용).</summary>
         public float PortcullisBlend => portcullisBlend;
         /// <summary>문짝이 열린 정도(0 닫힘 ~ 1 열림, 검증용).</summary>
@@ -118,6 +122,46 @@ namespace ProjectNeo.Walls
         public IReadOnlyList<CastleKitPlacement> Placements => placements;
         public IReadOnlyDictionary<Vector2Int, int> Breaches => breaches;
         public IReadOnlyCollection<Vector2Int> Rubble => rubble.Keys;
+        public bool HasRestoredState { get; private set; }
+
+        /// <summary>Copy target state; animation progress is transient.</summary>
+        public CastleKitState CaptureState()
+        {
+            ForgetRebuiltBreaches();
+            var state = new CastleKitState { portcullisRaised = portcullisRaised };
+            var cells = new HashSet<Vector2Int>(breaches.Keys);
+            cells.UnionWith(rubble.Keys);
+            var ordered = new List<Vector2Int>(cells);
+            ordered.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+            foreach (Vector2Int cell in ordered)
+                state.cells.Add(new CastleKitCellState
+                {
+                    x = cell.x, y = cell.y,
+                    hasBreach = breaches.TryGetValue(cell, out int level), breachLevel = level,
+                    fallenTop = fallenTops.TryGetValue(cell, out float top) ? top : 0f,
+                    hasRubble = rubble.TryGetValue(cell, out float rubbleTop), rubbleTop = rubbleTop,
+                });
+            return state;
+        }
+
+        /// <summary>Apply after rebuilding saved pieces, so placement refreshes cannot erase damage.</summary>
+        public void RestoreState(CastleKitState state)
+        {
+            breaches.Clear(); rubble.Clear(); fallenTops.Clear();
+            portcullisRaised = state?.portcullisRaised ?? true;
+            portcullisBlend = portcullisRaised ? 1f : 0f;
+            foreach (CastleKitCellState cell in state?.cells ?? new List<CastleKitCellState>())
+            {
+                var at = new Vector2Int(cell.x, cell.y);
+                if (world == null || cell.x < 0 || cell.y < 0 || cell.x >= world.Grid.Width || cell.y >= world.Grid.Depth) continue;
+                if (cell.hasBreach) breaches[at] = cell.breachLevel;
+                if (cell.hasBreach && cell.fallenTop > 0f) fallenTops[at] = cell.fallenTop;
+                if (cell.hasRubble) rubble[at] = cell.rubbleTop;
+            }
+            HasRestoredState = true;
+            dirty = true;
+            Refresh();
+        }
         public IReadOnlyDictionary<Vector2Int, StairRoom> Rooms => rooms;
         public Transform Container => container;
         /// <summary>이 칸을 꾸민 킷 조각들의 부모. 꾸미지 않은 칸이면 null(UI-13 해체 미리보기가 잠깐 숨긴다).</summary>

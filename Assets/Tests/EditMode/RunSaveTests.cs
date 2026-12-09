@@ -138,6 +138,56 @@ namespace ProjectNeo.Tests
         static string Json(RunSnapshot snapshot) => JsonUtility.ToJson(snapshot, true);
 
         [Test]
+        public void CastleDamageAndGateState_SurviveDiskRestoreAndIndependentClones()
+        {
+            RunState run = RichRun();
+            var kit = new CastleKitState { portcullisRaised = false };
+            kit.cells.Add(new CastleKitCellState { x = 2, y = 9, hasBreach = true, breachLevel = 2, fallenTop = 15f });
+            kit.cells.Add(new CastleKitCellState { x = 3, y = 8, hasRubble = true, rubbleTop = 20f });
+            var castle = CastleState.FromRecords(new[]
+            {
+                new CastlePieceState(gate, new Vector2Int(4, 9), 0, 0, true, 200f, gateHeldOpen: true),
+            }, null, kit);
+            run.SetCastle(castle);
+            kit.cells.Clear();
+            castle.Kit.cells.Clear();
+            var store = new RunSaveStore(directory);
+            RunSnapshot captured = run.Capture(2, content);
+            Assert.IsTrue(store.Save(0, captured));
+            captured.castle.kit.cells.Clear();
+            Assert.AreEqual(2, run.Castle.Kit.cells.Count, "snapshot owns its damage records");
+            RunState restored = RunState.Restore(store.Load(0).Snapshot, content, options, out string error);
+            Assert.IsNotNull(restored, error);
+            Assert.IsFalse(restored.Castle.Kit.portcullisRaised);
+            Assert.AreEqual(15f, restored.Castle.Kit.cells[0].fallenTop);
+            Assert.AreEqual(2, restored.Castle.Kit.cells[0].breachLevel);
+            Assert.AreEqual(20f, restored.Castle.Kit.cells[1].rubbleTop);
+            Assert.IsTrue(restored.Castle.Pieces[0].GateHeldOpen);
+        }
+
+        [Test]
+        public void LegacyCastleWithoutKitState_UsesRaisedGateAndEmptyDamage()
+        {
+            RunSnapshot snapshot = RichRun().Capture(1, content);
+            snapshot.castle.kit = null;
+            RunState restored = RunState.Restore(snapshot, content, options, out string error);
+            Assert.IsNotNull(restored, error);
+            Assert.IsTrue(restored.Castle.Kit.portcullisRaised);
+            Assert.IsEmpty(restored.Castle.Kit.cells);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InvalidCastleDamage_IsRejectedBeforeRestore(bool duplicate)
+        {
+            RunSnapshot snapshot = RichRun().Capture(1, content);
+            var cell = new CastleKitCellState { x = 2, y = 9, hasBreach = true, fallenTop = duplicate ? 5f : float.NaN };
+            snapshot.castle.kit.cells.Add(cell);
+            if (duplicate) snapshot.castle.kit.cells.Add(cell);
+            Assert.IsFalse(RunState.TryValidate(snapshot, content, squadConfig, out _));
+        }
+
+        [Test]
         public void CaptureThenRestore_KeepsTheAscensionLevel()
         {
             // FLOW-03: 고른 승천 단계는 런 저장에 남고, 이어 하면 같은 규칙이 다시 붙는다.

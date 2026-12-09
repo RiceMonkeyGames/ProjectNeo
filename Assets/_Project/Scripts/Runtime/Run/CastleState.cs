@@ -16,10 +16,12 @@ namespace ProjectNeo.Run
         public float Health { get; }
         /// <summary>걸린 작업 주문(SIEGE-08). 없으면 기본값.</summary>
         public CastleWorkState Work { get; }
+        public bool GateHeldOpen { get; }
 
         public CastlePieceState(BuildPieceDefinition definition, Vector2Int cell, int rotation, int level,
-            bool isFixed, float health, CastleWorkState work = default)
+            bool isFixed, float health, CastleWorkState work = default, bool gateHeldOpen = false)
         {
+            GateHeldOpen = gateHeldOpen;
             Work = work;
             Definition = definition != null ? definition : throw new ArgumentNullException(nameof(definition));
             Cell = cell;
@@ -71,11 +73,13 @@ namespace ProjectNeo.Run
 
         public IReadOnlyList<CastlePieceState> Pieces => pieces;
         public IReadOnlyList<CastleWeaponState> Weapons => weapons;
+        public CastleKitState Kit { get; }
 
         public CastleState() : this(new List<CastlePieceState>(), new List<CastleWeaponState>()) { }
 
-        CastleState(List<CastlePieceState> pieces, List<CastleWeaponState> weapons)
+        CastleState(List<CastlePieceState> pieces, List<CastleWeaponState> weapons, CastleKitState kit = null)
         {
+            Kit = kit?.Clone() ?? new CastleKitState();
             this.pieces = pieces;
             this.weapons = weapons;
         }
@@ -83,11 +87,12 @@ namespace ProjectNeo.Run
         /// <summary>
         /// 이미 있는 기록으로 성 상태를 만든다(FLOW-02 저장 파일). 조각은 아래층부터 놓을 순서여야 한다.
         /// </summary>
-        public static CastleState FromRecords(IEnumerable<CastlePieceState> pieceRecords, IEnumerable<CastleWeaponState> weaponRecords)
+        public static CastleState FromRecords(IEnumerable<CastlePieceState> pieceRecords, IEnumerable<CastleWeaponState> weaponRecords,
+            CastleKitState kit = null)
         {
             return new CastleState(
                 pieceRecords != null ? new List<CastlePieceState>(pieceRecords) : new List<CastlePieceState>(),
-                weaponRecords != null ? new List<CastleWeaponState>(weaponRecords) : new List<CastleWeaponState>());
+                weaponRecords != null ? new List<CastleWeaponState>(weaponRecords) : new List<CastleWeaponState>(), kit);
         }
 
         public bool HasGate
@@ -101,7 +106,7 @@ namespace ProjectNeo.Run
         }
 
         public CastleState Clone() =>
-            new CastleState(new List<CastlePieceState>(pieces), new List<CastleWeaponState>(weapons));
+            new CastleState(new List<CastlePieceState>(pieces), new List<CastleWeaponState>(weapons), Kit);
 
         /// <summary>
         /// 지금 배치를 기록한다. <paramref name="healthOf"/>는 조각의, <paramref name="weaponHealthOf"/>는 무기의
@@ -109,7 +114,8 @@ namespace ProjectNeo.Run
         /// </summary>
         public static CastleState Capture(BuildLayout layout, MountLayout mounts, Func<BuildPlacement, float> healthOf = null,
             Func<MountedWeapon, float> weaponHealthOf = null, Func<BuildPlacement, CastleWorkState> workOf = null,
-            Func<MountedWeapon, CastleWorkState> weaponWorkOf = null, Func<MountedWeapon, bool> unfinishedOf = null)
+            Func<MountedWeapon, CastleWorkState> weaponWorkOf = null, Func<MountedWeapon, bool> unfinishedOf = null,
+            CastleKitState kit = null, Func<BuildPlacement, bool> gateHeldOpenOf = null)
         {
             if (layout == null) throw new ArgumentNullException(nameof(layout));
             var ordered = new List<BuildPlacement>(layout.Placements);
@@ -122,7 +128,8 @@ namespace ProjectNeo.Run
                 float health = healthOf != null ? healthOf(placement) : placement.Definition.MaxHealth;
                 indexById[placement.Id] = pieceList.Count;
                 pieceList.Add(new CastlePieceState(placement.Definition, placement.Cell, placement.Rotation,
-                    placement.Level, placement.IsFixed, health, workOf != null ? workOf(placement) : default));
+                    placement.Level, placement.IsFixed, health, workOf != null ? workOf(placement) : default,
+                    gateHeldOpenOf != null && gateHeldOpenOf(placement)));
             }
 
             var weaponList = new List<CastleWeaponState>();
@@ -136,7 +143,7 @@ namespace ProjectNeo.Run
                             weaponHealthOf != null ? weaponHealthOf(weapon) : (float?)null,
                             unfinishedOf != null && unfinishedOf(weapon), weaponWorkOf != null ? weaponWorkOf(weapon) : default));
             }
-            return new CastleState(pieceList, weaponList);
+            return new CastleState(pieceList, weaponList, kit);
         }
 
         /// <summary>

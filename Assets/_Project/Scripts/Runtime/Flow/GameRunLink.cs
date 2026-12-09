@@ -492,9 +492,13 @@ namespace ProjectNeo.Flow
         {
             if (world == null || world.Layout == null) return new CastleState();
             var health = new Dictionary<int, float>();
+            var heldOpen = new HashSet<int>();
             foreach (PlacedStructure piece in world.Structures)
                 if (piece != null && piece.Placement != null && piece.Health != null)
+                {
                     health[piece.Placement.Id] = piece.Health.Current;
+                    if (piece.IsHeldOpen) heldOpen.Add(piece.Placement.Id);
+                }
             var weaponHealth = new Dictionary<int, float>();
             foreach (PlacedSiegeWeapon weapon in world.Weapons)
                 if (weapon != null && weapon.Mount != null && weapon.Health != null)
@@ -502,7 +506,8 @@ namespace ProjectNeo.Flow
             return CastleState.Capture(world.Layout, world.Mounts,
                 placement => health.TryGetValue(placement.Id, out float value) ? value : placement.Definition.MaxHealth,
                 mount => weaponHealth.TryGetValue(mount.Id, out float value) ? value : mount.Definition.MaxHealth,
-                PieceWork, WeaponWork, WeaponUnfinished);
+                PieceWork, WeaponWork, WeaponUnfinished,
+                world.GetComponent<CastleKitDresser>()?.CaptureState(), placement => heldOpen.Contains(placement.Id));
         }
     }
 }
