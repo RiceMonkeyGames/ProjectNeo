@@ -105,6 +105,7 @@ namespace ProjectNeo.Run
             // 성벽 등급(SIEGE-28): 등급 버전을 적고, 망루는 맨 아래 층만 값을 지닌다(등급 높이의 위층은 공짜로 자란다).
             snapshot.castleTierVersion = CastleTierRules.SaveVersion;
             snapshot.startingBowGranted = startingBowGranted;
+            snapshot.castle.kit = Castle.Kit.Clone();
             bool tiered = CastleTierRules.IsTiered(Facility(FacilityType.Defense)?.Definition);
             foreach (CastlePieceState piece in Castle.Pieces)
                 snapshot.castle.pieces.Add(new CastlePieceRecord
@@ -112,6 +113,7 @@ namespace ProjectNeo.Run
                     id = content != null ? content.PieceId(piece.Definition) : piece.Definition.name,
                     cellX = piece.Cell.x, cellY = piece.Cell.y, rotation = piece.Rotation, level = piece.Level,
                     isFixed = piece.IsFixed, health = piece.Health,
+                    gateHeldOpen = piece.GateHeldOpen,
                     workKind = (int)piece.Work.Kind, workOrder = piece.Work.Order, workHours = piece.Work.Hours,
                     workDone = piece.Work.Done, workGold = piece.Work.GoldPaid, workStartHealth = piece.Work.StartHealth,
                     // 처음부터 있던 조각은 산 것이 아니라 돌려줄 값이 없다.
@@ -232,6 +234,14 @@ namespace ProjectNeo.Run
                     if (content.Hero(hero) == null) return "unknown tavern hero: " + hero;
 
             List<CastlePieceRecord> pieces = s.castle.pieces ?? new List<CastlePieceRecord>();
+            var damagedCells = new HashSet<Vector2Int>();
+            foreach (CastleKitCellState cell in s.castle.kit?.cells ?? new List<CastleKitCellState>())
+            {
+                if (!damagedCells.Add(new Vector2Int(cell.x, cell.y))) return "duplicate castle damage cell";
+                if (cell.breachLevel < 0 || float.IsNaN(cell.fallenTop) || float.IsInfinity(cell.fallenTop)
+                    || cell.fallenTop < 0f || float.IsNaN(cell.rubbleTop) || float.IsInfinity(cell.rubbleTop)
+                    || cell.rubbleTop < 0f) return "invalid castle damage state";
+            }
             foreach (CastlePieceRecord piece in pieces)
                 if (content.Piece(piece.id) == null) return "unknown castle piece: " + piece.id;
             foreach (CastleWeaponRecord weapon in s.castle.weapons ?? new List<CastleWeaponRecord>())
@@ -351,13 +361,13 @@ namespace ProjectNeo.Run
             foreach (CastlePieceRecord piece in snapshot.castle.pieces ?? new List<CastlePieceRecord>())
                 pieces.Add(new CastlePieceState(content.Piece(piece.id), new Vector2Int(piece.cellX, piece.cellY),
                     piece.rotation, piece.level, piece.isFixed, piece.health, WorkOf(piece.workKind, piece.workOrder,
-                        piece.workHours, piece.workDone, piece.workGold, piece.workStartHealth)));
+                        piece.workHours, piece.workDone, piece.workGold, piece.workStartHealth), piece.gateHeldOpen));
             var weapons = new List<CastleWeaponState>();
             foreach (CastleWeaponRecord weapon in snapshot.castle.weapons ?? new List<CastleWeaponRecord>())
                 weapons.Add(new CastleWeaponState(content.Weapon(weapon.id), weapon.supportIndex, weapon.mountId,
                     weapon.rotation, weapon.health, weapon.unfinished, WorkOf(weapon.workKind, weapon.workOrder,
                         weapon.workHours, weapon.workDone, weapon.workGold, weapon.workStartHealth)));
-            state.Castle = CastleState.FromRecords(pieces, weapons);
+            state.Castle = CastleState.FromRecords(pieces, weapons, snapshot.castle.kit);
 
             state.RestorePerks(snapshot.perks, content);
             state.RestoreScore(snapshot.score);

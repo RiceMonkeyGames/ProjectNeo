@@ -126,6 +126,9 @@ namespace ProjectNeo.Flow
                 return "the scene is missing squads, player, castle or unit spawner";
             if (content == null) return "no run content catalog is assigned";
             if (!RunState.TryValidate(snapshot, content, squads.Config, out string error)) return error;
+            foreach (CastleKitCellState cell in snapshot.castle.kit?.cells ?? new List<CastleKitCellState>())
+                if (cell.x < 0 || cell.y < 0 || cell.x >= world.Grid.Width || cell.y >= world.Grid.Depth)
+                    return "castle damage cell is outside the grid";
             foreach (HeroRecord hero in snapshot.heroes)
             {
                 HeroDefinition definition = content.Hero(hero.id);
@@ -195,6 +198,7 @@ namespace ProjectNeo.Flow
                 placed.Add(body);
                 float lost = body.Health.Maximum - piece.health;
                 if (lost > 0f) body.ReceiveDamage(lost);
+                if (piece.gateHeldOpen && !body.Health.IsDead) world.SetGateHeldOpen(body, true);
                 CastleWorkState pieceWork = RunState.WorkOf(piece.workKind, piece.workOrder, piece.workHours, piece.workDone,
                     piece.workGold, piece.workStartHealth);
                 if (pieceWork.HasWork)
@@ -222,6 +226,7 @@ namespace ProjectNeo.Flow
             }
             work.Sort((a, b) => a.order.CompareTo(b.order));
             foreach (var (_, entry) in work) RestoredWork.Add(entry);
+            world.GetComponent<CastleKitDresser>()?.RestoreState(castle.kit);
         }
 
         // 부대마다: 같은 종류의 기존 씬 유닛은 그대로 쓰고, 남는 유닛은 없애고, 모자란 유닛은 새로 만든다.

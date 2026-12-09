@@ -157,6 +157,7 @@ namespace ProjectNeo.Run
     {
         public List<CastlePieceRecord> pieces = new List<CastlePieceRecord>();
         public List<CastleWeaponRecord> weapons = new List<CastleWeaponRecord>();
+        public ProjectNeo.Walls.CastleKitState kit = new ProjectNeo.Walls.CastleKitState();
     }
 
     [Serializable]
@@ -168,6 +169,7 @@ namespace ProjectNeo.Run
         public int rotation;
         public int level;
         public bool isFixed;
+        public bool gateHeldOpen;
         public float health;
         // 걸린 작업 주문(SIEGE-08). workKind 0이면 없다. 예전 저장에는 없어 0으로 읽힌다.
         public int workKind;
