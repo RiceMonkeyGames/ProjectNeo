@@ -285,8 +285,9 @@ namespace ProjectNeo.Tests
             var board = (MeleeSlotBoard<UnitCombatAI>)typeof(UnitCombatAI).GetField("meleeSlotBoard", Static).GetValue(null);
             PropertyInfo target = typeof(UnitCombatAI).GetProperty("Target");
             MethodInfo setTarget = target.GetSetMethod(true);
-            var fallback = Field<RangedFallbackState>(unit, "fallback");
-            var flow = Field<FlowFieldAdvanceState>(unit, "flowField");
+            // 후퇴·Flow Field 상태는 UnitCombatAI가 가진 도우미 클래스 안에 있다(TOOL-split-combat-siege-files).
+            var fallback = Field<RangedFallbackState>(Field(unit, "fallback"), "state");
+            var flow = Field<FlowFieldAdvanceState>(Field(unit, "flowField"), "state");
 
             // 대상이 바뀌면 이전 대상의 근접 자리를 놓는다.
             setTarget.Invoke(unit, new object[] { enemies[0] });

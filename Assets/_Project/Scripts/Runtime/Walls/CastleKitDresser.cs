@@ -45,7 +45,15 @@ namespace ProjectNeo.Walls
         /// <summary>흉벽 킷 조각이 충돌체·엄폐를 가지는지(SIEGE-19).</summary>
         public bool BattlementColliders => battlementColliders;
 
-        float portcullisBlend = 1f;
+        // 성문 움직임과 성벽 뒤 고정 계단 배치는 이 컴포넌트가 가진 일반 클래스가 맡는다(TOOL-split-combat-siege-files).
+        readonly CastleKitGateAnimator gate = new CastleKitGateAnimator();
+        readonly WallAccessStairPlacer accessStairPlacer = new WallAccessStairPlacer();
+
+        internal ConstructionWorld World => world;
+        internal float GateMotionSeconds => gateMotionSeconds;
+        internal float PortcullisLift => portcullisLift;
+        internal float RaisedPortcullisFraction => raisedPortcullisFraction;
+        internal float OpenDoorAngle => openDoorAngle;
 
         /// <summary>칸이 모듈보다 넓을 때 늘릴지 짜맞출지(SIEGE-35). 바꾸면 다음 프레임에 다시 꾸민다.</summary>
         public CastleKitLook Look
@@ -53,29 +61,13 @@ namespace ProjectNeo.Walls
             get => look;
             set { if (look == value) return; look = value; dirty = true; }
         }
-        float doorBlend;
-
-        sealed class GatePart
-        {
-            public Transform Transform;
-            public Vector3 Position;
-            public Quaternion Rotation;
-            public Vector3 Scale;
-            public float MeshTop;
-            public Vector3 Hinge;
-            public float Swing;
-        }
-
-        readonly List<GatePart> portcullis = new List<GatePart>();
-        readonly List<GatePart> doors = new List<GatePart>();
-        GameObject gatePartsOwner;
 
         /// <summary>쇠창살을 올렸는지. 바꾸면 <see cref="gateMotionSeconds"/>에 걸쳐 움직인다.</summary>
         public bool PortcullisRaised { get => portcullisRaised; set => portcullisRaised = value; }
         /// <summary>쇠창살이 올라간 정도(0 내림 ~ 1 올림, 검증용).</summary>
-        public float PortcullisBlend => portcullisBlend;
+        public float PortcullisBlend => gate.PortcullisBlend;
         /// <summary>문짝이 열린 정도(0 닫힘 ~ 1 열림, 검증용).</summary>
-        public float DoorBlend => doorBlend;
+        public float DoorBlend => gate.DoorBlend;
 
         sealed class Built
         {
@@ -222,80 +214,7 @@ namespace ProjectNeo.Walls
                 foreach (KeyValuePair<PlacedStructure, int> entry in watched)
                     if (entry.Key == null || State(entry.Key) != entry.Value) { dirty = true; break; }
             if (dirty) Refresh();
-            AnimateGate();
-        }
-
-        // 성문 바깥 틀의 쇠창살(올림·내림)과 문짝(열림·닫힘)을 천천히 움직인다. 부서진 성문은 둘 다 숨긴다.
-        void AnimateGate()
-        {
-            PlacedStructure gate = null;
-            if (world != null)
-                foreach (PlacedStructure structure in world.Structures)
-                    if (structure != null && structure.Placement != null && structure.Placement.Definition.Kind == BuildPieceKind.Gate) { gate = structure; break; }
-            if (gate == null || !built.TryGetValue(gate.Placement.Cell, out Built entry) || entry.Root == null) return;
-            Transform outer = entry.Root.transform.Find(CastleKitPiece.GateOuter.ToString());
-            if (outer == null) return;
-            if (gatePartsOwner != outer.gameObject) CacheGateParts(outer);
-
-            bool broken = gate.IsDoorOpen && !gate.IsHeldOpen;
-            float step = Time.deltaTime / gateMotionSeconds;
-            portcullisBlend = Mathf.MoveTowards(portcullisBlend, portcullisRaised ? 1f : 0f, step);
-            doorBlend = Mathf.MoveTowards(doorBlend, gate.IsHeldOpen ? 1f : 0f, step);
-            float eased = Mathf.SmoothStep(0f, 1f, portcullisBlend);
-            // 성문 칸이 2층 이상이면 쇠창살 모델을 그대로 위로 올린다(위층 벽판 속에 숨는다).
-            bool housed = world.Layout.ColumnHeight(gate.Placement.Cell) >= 2;
-            foreach (GatePart part in portcullis)
-            {
-                part.Transform.gameObject.SetActive(!broken);
-                Vector3 scale = part.Scale;
-                Vector3 position = part.Position;
-                if (housed) position.y += portcullisLift * eased;
-                else
-                {
-                    // 위층이 없으면 윗변을 고정하고 아래에서부터 접혀 올라간다.
-                    scale.y *= Mathf.Lerp(1f, raisedPortcullisFraction, eased);
-                    position.y += (part.Scale.y - scale.y) * part.MeshTop;
-                }
-                part.Transform.localScale = scale;
-                part.Transform.localPosition = position;
-            }
-            float swing = Mathf.SmoothStep(0f, 1f, doorBlend);
-            foreach (GatePart part in doors)
-            {
-                part.Transform.gameObject.SetActive(!broken);
-                Quaternion turn = Quaternion.Euler(0f, part.Swing * swing, 0f);
-                part.Transform.localRotation = turn * part.Rotation;
-                part.Transform.localPosition = part.Hinge + turn * (part.Position - part.Hinge);
-            }
-        }
-
-        // 바깥 틀이 새로 만들어지면 쇠창살·문짝의 처음 자세와 경첩을 다시 잡는다.
-        void CacheGateParts(Transform outer)
-        {
-            gatePartsOwner = outer.gameObject;
-            portcullis.Clear();
-            doors.Clear();
-            foreach (MeshFilter filter in outer.GetComponentsInChildren<MeshFilter>(true))
-            {
-                Transform part = filter.transform;
-                if (part == outer || part.parent != outer || filter.sharedMesh == null) continue;
-                Bounds bounds = filter.sharedMesh.bounds;
-                var cached = new GatePart
-                {
-                    Transform = part, Position = part.localPosition, Rotation = part.localRotation, Scale = part.localScale,
-                    MeshTop = bounds.max.y,
-                };
-                if (part.name.Contains("Portcullis")) portcullis.Add(cached);
-                else if (part.name.Contains("Door"))
-                {
-                    // 왼쪽 문짝은 왼쪽(−x) 끝, 오른쪽 문짝은 오른쪽(+x) 끝이 경첩이다. 둘 다 성 안쪽(−z)으로 열린다.
-                    bool left = part.name.Contains("_L_");
-                    Vector3 hingeLocal = new Vector3(left ? bounds.min.x : bounds.max.x, 0f, bounds.center.z);
-                    cached.Hinge = part.localPosition + part.localRotation * Vector3.Scale(hingeLocal, part.localScale);
-                    cached.Swing = left ? openDoorAngle : -openDoorAngle;
-                    doors.Add(cached);
-                }
-            }
+            gate.Animate(this);
         }
 
         /// <summary>
@@ -332,7 +251,7 @@ namespace ProjectNeo.Walls
             seenStyle = cover != null ? cover.Style : BattlementStyle.None;
             CastleKitRules.Collect(world.Layout, world.Grid, outside, unfinished, breaches, settings, placements, rubble, fallenTops, rooms, look,
                 cover != null ? cover.IsCrenellatedFace : (System.Func<Vector2Int, int, bool>)null, closedSideCells);
-            AddAccessStairs();
+            accessStairPlacer.Add(this, unfinished, breaches, placements);
             Group();
 
             bool navigation = false;
@@ -353,72 +272,6 @@ namespace ProjectNeo.Walls
             navigation |= UpdateStructures();
             // 기둥·계단 충돌체가 바뀌면 길찾기 메시를 다시 만든다(성가퀴와 같은 방식).
             if (navigation && requestNavigation) world.RequestNavigationRebuild();
-        }
-
-        // 고정 계단 자리의 땅 높이(성 좌표 y). 성벽을 높여 발판 범위가 바뀌면 받침 높이도 다시 잰다.
-        readonly Dictionary<int, Vector2> accessGround = new Dictionary<int, Vector2>();
-        readonly Dictionary<int, float> accessGroundWalkway = new Dictionary<int, float>();
-
-        /// <summary>성벽 뒤 고정 계단(SIEGE-44)을 그 성벽 칸의 조각으로 더한다. 성벽 칸이 무너지면 그 칸과 함께 사라진다.</summary>
-        void AddAccessStairs()
-        {
-            if (accessStairs == null || accessStairs.Columns == null) return;
-            float size = world.Grid.CellSize;
-            foreach (int column in accessStairs.Columns)
-            {
-                var wallCell = new Vector2Int(column, accessStairs.WallRow);
-                if (!WallAccessStairRules.TryWalkway(world.Layout, unfinished, breaches, wallCell, out float walkway)) continue;
-                if (!accessGround.TryGetValue(column, out Vector2 measured)
-                    || !accessGroundWalkway.TryGetValue(column, out float previous) || !Mathf.Approximately(previous, walkway))
-                {
-                    Vector2Int cell = WallAccessStairRules.StairCell(accessStairs, column);
-                    if (!ProbeGround(new Rect(cell.x * size, cell.y * size, size, size), walkway, out float ground, out float footing)) continue;
-                    // 확장된 계단의 마을 쪽 입구를 재고, 받침은 전체 발판 아래 가장 낮은 땅까지 내린다.
-                    var shape = new WallAccessStairLayout(settings, accessStairs, wallCell, size, ground, walkway);
-                    if (shape.Turns > 0 && ProbeGround(shape.Entrance, walkway, out float entry, out _)) ground = entry;
-                    var finalShape = new WallAccessStairLayout(settings, accessStairs, wallCell, size, ground, walkway);
-                    if (finalShape.Turns > 0 && ProbeGround(finalShape.Footprint, walkway, out _, out float lowest)) footing = lowest;
-                    accessGround[column] = measured = new Vector2(ground, footing);
-                    accessGroundWalkway[column] = walkway;
-                }
-                WallAccessStairRules.Add(settings, accessStairs, wallCell, size, measured.x, measured.y, walkway, placements);
-            }
-        }
-
-        static readonly List<float> groundSamples = new List<float>();
-
-        // 사각형 안 고르게 9곳을 재어 가장 낮은 곳에서 3m 안의 가장 높은 값을 쓴다.
-        // (마루가 땅 위에 얹히고, 우연히 맞은 큰 장식은 무시한다). 성 조각·킷·유닛·트리거는 땅이 아니다.
-        bool ProbeGround(Rect area, float walkway, out float ground, out float footing)
-        {
-            ground = footing = 0f;
-            groundSamples.Clear();
-            Physics.SyncTransforms();
-            for (int i = 0; i < 3; i++)
-                for (int j = 0; j < 3; j++)
-                {
-                    Vector3 castle = new Vector3(Mathf.Lerp(area.xMin, area.xMax, (i + 0.5f) / 3f),
-                        walkway + accessStairs.GroundProbeHeight, Mathf.Lerp(area.yMin, area.yMax, (j + 0.5f) / 3f));
-                    Vector3 start = world.transform.TransformPoint(castle);
-                    float best = float.NegativeInfinity;
-                    foreach (RaycastHit hit in Physics.RaycastAll(start, -world.transform.up, accessStairs.GroundProbeDepth + accessStairs.GroundProbeHeight,
-                        ~0, QueryTriggerInteraction.Ignore))
-                    {
-                        Transform t = hit.collider.transform;
-                        if (hit.collider.gameObject.scene != gameObject.scene || (container != null && t.IsChildOf(container))
-                            || hit.collider.GetComponentInParent<PlacedStructure>() != null
-                            || hit.collider.GetComponentInParent<Combat.CharacterActor>() != null) continue;
-                        float y = world.transform.InverseTransformPoint(hit.point).y;
-                        if (y > best) best = y;
-                    }
-                    if (!float.IsNegativeInfinity(best)) groundSamples.Add(best);
-                }
-            if (groundSamples.Count == 0) return false;
-            float lowest = float.PositiveInfinity;
-            foreach (float y in groundSamples) lowest = Mathf.Min(lowest, y);
-            ground = footing = lowest;
-            foreach (float y in groundSamples) if (y <= lowest + 3f) ground = Mathf.Max(ground, y);
-            return true;
         }
 
         void EnsureEnclosed()
@@ -480,7 +333,7 @@ namespace ProjectNeo.Walls
             }
         }
 
-        // 다 지은 성벽류의 임시 외형은 숨긴다(짓는 중이거나 계단 등은 그대로). 성문 문짝·쇠창살은 AnimateGate가 맡는다.
+        // 다 지은 성벽류의 임시 외형은 숨긴다(짓는 중이거나 계단 등은 그대로). 성문 문짝·쇠창살은 CastleKitGateAnimator가 맡는다.
         // 망루 맨윗층의 방 충돌 상태가 바뀌면 true(길찾기 메시를 다시 만든다).
         bool UpdateStructures()
         {
