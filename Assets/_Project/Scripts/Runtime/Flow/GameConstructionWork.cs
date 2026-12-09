@@ -349,6 +349,11 @@ namespace ProjectNeo.Flow
         /// <summary>장인 자리를 맡은 주문인가(아니면 대기).</summary>
         public bool IsAssigned(WorkOrder order) => queue.IsAssigned(order);
 
+        /// <summary>ART-09 표시 전용 작업 대상. 취소·완료되었거나 사라진 대상은 null이다.</summary>
+        public Component TargetOf(WorkOrder order) => order != null && !order.IsComplete
+            && queue.Find(order.Target, order.Key) == order
+            && targets.TryGetValue((order.Target, order.Key), out Component target) ? target : null;
+
         /// <summary>작업 카드 이름: 조각·무기 이름, 수리면 앞에 "수리".</summary>
         public string NameOf(WorkOrder order)
         {

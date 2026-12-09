@@ -13,5 +13,7 @@ namespace ProjectNeo.Town
         Fleeing = 3,
         /// <summary>건물에 숨어 보이지 않는다. 다음 준비 단계에 제자리로 돌아온다.</summary>
         Hidden = 4,
+        /// <summary>장인이 작업 장소에 도착해 일하는 모습을 보인다(ART-09).</summary>
+        Working = 5,
     }
 }

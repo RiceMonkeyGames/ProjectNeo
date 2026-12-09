@@ -445,6 +445,27 @@ namespace ProjectNeo.Tests
         }
 
         [Test]
+        public void UnfinishedUpperWall_KeepsLowerWalkwayFloor_WithoutBattlements()
+        {
+            Place(wall, 3, 3);
+            BuildPlacement upper = Place(wall, 3, 3);
+            unfinished.Add(upper.Id);
+            Collect();
+            List<CastleKitPlacement> floors = Of(CastleKitPiece.Floor).ToList();
+            Assert.AreEqual(1, floors.Count, "lower completed tier keeps its walkway floor so the wall interior is not hollow");
+            Assert.AreEqual(Cell, floors[0].Position.y, 1e-3f);
+            CollectionAssert.IsEmpty(Of(CastleKitPiece.Battlement));
+            CollectionAssert.IsEmpty(Of(CastleKitPiece.Crenellation));
+
+            unfinished.Remove(upper.Id);
+            Collect();
+            floors = Of(CastleKitPiece.Floor).ToList();
+            Assert.AreEqual(1, floors.Count);
+            Assert.AreEqual(2f * Cell, floors[0].Position.y, 1e-3f, "once finished, the floor moves to the new top");
+            Assert.IsNotEmpty(Of(CastleKitPiece.Battlement));
+        }
+
+        [Test]
         public void RingCorners_GetOneTurretEach_AtTheTopOfTheCorner()
         {
             // x 3~5, z 3~5 성벽 고리(가운데 (4, 4)가 안뜰). 바깥 모서리 넷에만 망루가 선다(SIEGE-19).

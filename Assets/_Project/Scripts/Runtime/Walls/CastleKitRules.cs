@@ -84,6 +84,9 @@ namespace ProjectNeo.Walls
                         if (placement.Definition.Kind == BuildPieceKind.Gate) AddGate(layout, placement, cell, size, result);
                         else AddPanels(layout, grid, outside, unfinished, breaches, settings, placement, cell, size, result);
                         if (layout.Top(cell) == placement) AddTop(layout, grid, outside, breaches, rubble, placement, cell, size, result);
+                        else if (placement.Definition.Kind != BuildPieceKind.Gate && !roomCells.ContainsKey(cell)
+                            && TopFinished(layout, unfinished, cell) == placement)
+                            FloorCell(cell, size, placement.Elevation + placement.Definition.Height, result);
                     }
             }
             foreach (KeyValuePair<Vector2Int, StairRoom> entry in roomCells) AddRoom(layout, settings, entry.Key, entry.Value, size, result);
@@ -198,6 +201,16 @@ namespace ProjectNeo.Walls
 
         static bool Unfinished(ICollection<int> unfinished, BuildPlacement placement) =>
             unfinished != null && unfinished.Contains(placement.Id);
+
+        static BuildPlacement TopFinished(BuildLayout layout, ICollection<int> unfinished, Vector2Int cell)
+        {
+            for (int level = layout.ColumnHeight(cell) - 1; level >= 0; level--)
+            {
+                BuildPlacement candidate = layout.At(cell, level);
+                if (candidate != null && !Unfinished(unfinished, candidate)) return candidate;
+            }
+            return null;
+        }
 
         /// <summary>
         /// 그 칸·층 쪽 면을 비워 둘지: 같은 층에 다 지은 조각(계단 제외)이 붙어 있거나, 그 칸이 그 층 이상에서 무너졌다.

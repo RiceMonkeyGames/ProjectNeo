@@ -148,6 +148,12 @@ Facility NPCs take the F interaction for their building (`StationNpc`). Citizens
 | Hero hall NPC (`사제`) | `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Priest_01` ([view](art-assets/PolygonFantasyKingdom__SM_Chr_Priest_01.png)) |
 | Citizens | `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Peasant_Female_01` ([view](art-assets/PolygonFantasyKingdom__SM_Chr_Peasant_Female_01.png)), `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Monk_01` ([view](art-assets/PolygonFantasyKingdom__SM_Chr_Monk_01.png)), `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Nun_01` ([view](art-assets/PolygonFantasyKingdom__SM_Chr_Nun_01.png)), `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Jester_01` ([view](art-assets/PolygonFantasyKingdom__SM_Chr_Jester_01.png)), `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_FortuneTeller_01` ([view](art-assets/PolygonFantasyKingdom__SM_Chr_FortuneTeller_01.png)) |
 
+### Artisan workers (`GameArtisanSetup`; ART-09)
+
+User-approved model: `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Blacksmith_Female_01`, distinct from the male smith and peasant citizens. Tool: `PolygonFantasyKingdom/Prefabs/Items/SM_Item_Hammer_01`, parented to the humanoid right hand with identity local rotation after live attachment inspection; all imported colliders are removed. Both use project URP materials under `Art/Town/Materials`; originals are untouched.
+
+Project prefab `Art/Town/Artisans/Artisan.prefab` has no collider or combat actor; the model, Animator, `ArtisanWorkVisual` and hammer remain under `Visual`. `AC_Artisan.controller` copies female Town locomotion and adds the `Working` bool state. `HammerWall.anim` is a project-owned looping copy of `ExplosiveLLC/Crafting Mecanim Animation Pack/Animations/Crafter@Item-Hammer-Wall.FBX`; root motion is off. Runtime parameters and prefab reference live in `Data/GameFlow/Artisans.asset`. Apply on an open `Game.unity` through `ProjectNeo/Setup/Apply Artisan NPCs (ART-09)`.
+
 ### Animation (`CharacterModelSetup`; ART-03, ART-04)
 
 No preview images (clips, not prefabs).

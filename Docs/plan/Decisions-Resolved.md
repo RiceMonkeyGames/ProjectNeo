@@ -296,6 +296,8 @@ Construction return-hint input (QA-build-zoom-ui-hover, 2026-11-14): User reques
 
 - **Ladder push feedback (2026-11-13, BUG-ladder-push-visual)**: User approved reverse raising visuals, then expanded the request to balance-point motion: release before vertical smoothly returns, release after vertical auto-completes toward the opposite endpoint. New boarding is blocked during push/settling; existing occupants pause climbing and follow ladder tilt while pushed or returning, resume once fully returned, and fall at the outward vertical balance point. Balance follows actual ladder geometry; existing durations set motion speed. Forced support collapse/reset remains immediate. [Implementation](../history/BUG/BUG-ladder-push-visual.md).
 
+- **ART-09 artisan presentation**: User approved `SM_Chr_Blacksmith_Female_01` with a Synty hammer and a looping Crafting-pack work action. Exact hammer/clip selection is delegated to the agent after attachment/playback inspection. Existing male smith and peasant citizens remain distinct from the artisan roster.
+
 ## Player crouch and sprint (COMBAT-01 / COMBAT-02, 2026-11-13)
 
 - User approved: hold Ctrl to crouch, hold Shift to sprint; crouch takes priority when both are held. Crouch moves at 50% and sprint at 150% of the current MoveSpeed stat. No stamina cost.
