@@ -29,6 +29,9 @@ namespace ProjectNeo.Walls
         /// <summary>문짝이 열린 정도(0 닫힘 ~ 1 열림).</summary>
         internal float DoorBlend { get; private set; }
 
+        /// <summary>저장 상태를 되살릴 때 쇠창살을 움직이지 않고 바로 목표 위치에 둔다(FLOW-05).</summary>
+        internal void SnapPortcullis(bool raised) => PortcullisBlend = raised ? 1f : 0f;
+
         internal void Animate(CastleKitDresser dresser)
         {
             ConstructionWorld world = dresser.World;

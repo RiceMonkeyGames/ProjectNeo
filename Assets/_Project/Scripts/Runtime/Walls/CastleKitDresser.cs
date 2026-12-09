@@ -141,7 +141,7 @@ namespace ProjectNeo.Walls
         {
             breaches.Clear(); rubble.Clear(); fallenTops.Clear();
             portcullisRaised = state?.portcullisRaised ?? true;
-            portcullisBlend = portcullisRaised ? 1f : 0f;
+            gate.SnapPortcullis(portcullisRaised);
             foreach (CastleKitCellState cell in state?.cells ?? new List<CastleKitCellState>())
             {
                 var at = new Vector2Int(cell.x, cell.y);
