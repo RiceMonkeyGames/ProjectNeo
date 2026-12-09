@@ -1,9 +1,9 @@
 ---
 id: TOOL-runtime-layering
 title: Runtime Module Layering, Dependency Test & Leftover Cleanup
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/tool-runtime-layering
 area: TOOL
 depends_on: []
 created: 2026-12-09
