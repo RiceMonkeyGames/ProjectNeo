@@ -61,7 +61,7 @@ namespace ProjectNeo.Walls
             {
                 Vector3 entryTop = shape.Point(0f, shape.Depth + approach * kit.ModuleSize, ground - approach * kit.ModuleSize * 0.5f);
                 Vector3 entryBottom = shape.Point(0f, shape.Depth + (approach + 1) * kit.ModuleSize, ground - (approach + 1) * kit.ModuleSize * 0.5f);
-                CastleKitPlacement entry = CastleKitRules.RoomStairs(kit, wallCell, entryBottom, entryTop, kit.ModuleSize);
+                CastleKitPlacement entry = CastleKitShapes.RoomStairs(kit, wallCell, entryBottom, entryTop, kit.ModuleSize);
                 result.Add(new CastleKitPlacement(CastleKitPiece.AccessStairsShallowWide, wallCell, entry.Position, entry.Yaw));
                 FlightCollision(kit, wallCell, entryBottom, entryTop, kit.ModuleSize, true, result);
             }
@@ -74,10 +74,10 @@ namespace ProjectNeo.Walls
                     shape.Point(shape.RunStart, shape.InnerLane, deck), footing, result);
                 Floor(kit, wallCell, shape.Area(shape.RunEnd, shape.FarEnd, 0f, shape.Depth), landing, 1f, result);
                 Floor(kit, wallCell, shape.Area(-shape.Landing * 0.5f, shape.RunStart, 0f, shape.Depth), deck, 1f, result);
-                result.Add(CastleKitRules.Link(wallCell, shape.Point(shape.RunEnd + shape.Landing * 0.5f, shape.OuterLane, landing),
+                result.Add(CastleKitShapes.Link(wallCell, shape.Point(shape.RunEnd + shape.Landing * 0.5f, shape.OuterLane, landing),
                     shape.Point(shape.RunEnd + shape.Landing * 0.5f, shape.InnerLane, landing), shape.FlightWidth));
                 if (turn > 0)
-                    result.Add(CastleKitRules.Link(wallCell, shape.Point(0f, shape.InnerLane, floor), shape.Point(0f, shape.OuterLane, floor), shape.FlightWidth));
+                    result.Add(CastleKitShapes.Link(wallCell, shape.Point(0f, shape.InnerLane, floor), shape.Point(0f, shape.OuterLane, floor), shape.FlightWidth));
                 Rail(kit, stairs, wallCell, shape.Point(shape.FarEnd, 0f, landing), shape.Point(shape.FarEnd, shape.Depth, landing), result);
                 Rail(kit, stairs, wallCell, shape.Point(shape.RunEnd, 0f, landing), shape.Point(shape.FarEnd, 0f, landing), result);
                 Rail(kit, stairs, wallCell, shape.Point(shape.RunEnd, shape.Depth, landing), shape.Point(shape.FarEnd, shape.Depth, landing), result);
@@ -86,7 +86,7 @@ namespace ProjectNeo.Walls
                 Rail(kit, stairs, wallCell, shape.Point(-shape.Landing * 0.5f, shape.Depth, deck), shape.Point(shape.RunStart, shape.Depth, deck), result);
                 Openings(kit, stairs, wallCell, shape, shape.RunStart, deck, turn < shape.Turns - 1, result);
             }
-            result.Add(CastleKitRules.Link(wallCell, shape.Point(0f, Mathf.Min(0.7f, shape.Module * 0.2f), walkway),
+            result.Add(CastleKitShapes.Link(wallCell, shape.Point(0f, Mathf.Min(0.7f, shape.Module * 0.2f), walkway),
                 shape.Point(0f, -1.5f, walkway), Mathf.Max(0.5f, Mathf.Min(size, shape.Landing) - 1f)));
             return true;
         }
@@ -94,7 +94,7 @@ namespace ProjectNeo.Walls
         static void Flight(CastleKitSettings kit, Vector2Int owner, WallAccessStairLayout shape, Vector3 bottom, Vector3 top,
             float footing, List<CastleKitPlacement> result)
         {
-            CastleKitPlacement fit = CastleKitRules.RoomStairs(kit, owner, bottom, top, shape.FlightWidth);
+            CastleKitPlacement fit = CastleKitShapes.RoomStairs(kit, owner, bottom, top, shape.FlightWidth);
             CastleKitPiece model = shape.Wide ? CastleKitPiece.AccessStairsShallowWide
                 : shape.Shallow ? CastleKitPiece.AccessStairsShallow : CastleKitPiece.RoomStairs;
             result.Add(new CastleKitPlacement(model,
@@ -115,7 +115,7 @@ namespace ProjectNeo.Walls
         {
             Vector3 slopeTop = shortFlight ? Vector3.Lerp(bottom, top, kit.ShortStairSlopeFraction) : top;
             slopeTop.y = top.y;
-            result.Add(CastleKitRules.Ramp(owner, bottom, slopeTop, width, kit.RoomRampThickness));
+            result.Add(CastleKitShapes.Ramp(owner, bottom, slopeTop, width, kit.RoomRampThickness));
             if (!shortFlight) return;
             Vector3 flat = top - slopeTop;
             float yaw = Mathf.Atan2(-flat.z, flat.x) * Mathf.Rad2Deg;
@@ -126,7 +126,7 @@ namespace ProjectNeo.Walls
 
         static void Floor(CastleKitSettings kit, Vector2Int owner, Rect area, float y, float scale, List<CastleKitPlacement> result)
         {
-            result.Add(CastleKitRules.Slab(owner, area, y, kit.RoomSlabThickness * scale));
+            result.Add(CastleKitShapes.Slab(owner, area, y, kit.RoomSlabThickness * scale));
             float tile = kit.ModuleSize * scale;
             int nx = Mathf.RoundToInt(area.width / tile), nz = Mathf.RoundToInt(area.height / tile);
             for (int x = 0; x < nx; x++)

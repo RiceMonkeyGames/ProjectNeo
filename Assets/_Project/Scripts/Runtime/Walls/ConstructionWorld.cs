@@ -26,14 +26,16 @@ namespace ProjectNeo.Walls
         [SerializeField] NavMeshSurface surface;
         [SerializeField] InitialBuildPiece[] initialPieces;
         readonly Dictionary<int, PlacedStructure> structures = new Dictionary<int, PlacedStructure>();
-        readonly Dictionary<int, PlacedSiegeWeapon> weapons = new Dictionary<int, PlacedSiegeWeapon>();
+        // 수성 무기 몸통과 망루 높이 맞추기는 이 컴포넌트가 가진 일반 클래스가 맡는다(TOOL-split-combat-siege-files).
+        readonly SiegeWeaponMounts weaponMounts = new SiegeWeaponMounts();
+        readonly TowerGrowth towerGrowth = new TowerGrowth();
         readonly List<BuildPlacement> settleDropped = new List<BuildPlacement>();
         readonly List<BuildPlacement> settleUnsupported = new List<BuildPlacement>();
-        Transform mountRoot;
         bool rebuildPending;
         public BuildLayout Layout { get; private set; }
         public MountLayout Mounts { get; private set; }
-        public IReadOnlyCollection<PlacedSiegeWeapon> Weapons => weapons.Values;
+        public IReadOnlyCollection<PlacedSiegeWeapon> Weapons => weaponMounts.Weapons;
+        internal SiegeWeaponMounts WeaponMounts => weaponMounts;
         public event Action<PlacedSiegeWeapon, SiegeWeaponRemoval> WeaponRemoved;
         public BuildGridDefinition Grid => grid;
         /// <summary>길찾기 메시가 모으는 물체의 뿌리(조각 몸통이 놓이는 곳). 길찾기에 넣을 외형 충돌체도 여기 아래에 둔다.</summary>
@@ -83,7 +85,7 @@ namespace ProjectNeo.Walls
         {
             // 에디터에서는 Awake가 돌지 않아도 같은 복사본에 두 번 불릴 수 있다(스크립트 다시 읽기 직후 등). 이전 목록을 비우고 새로 만든다.
             structures.Clear();
-            weapons.Clear();
+            weaponMounts.Forget();
             BuildInitialPieces();
             var kit = GetComponent<CastleKitDresser>();
             if (kit != null) kit.BuildBeforeNavigation(this);
@@ -94,9 +96,7 @@ namespace ProjectNeo.Walls
         {
             Layout = new BuildLayout(grid);
             Mounts = new MountLayout(Layout);
-            // 수성 무기는 Geometry 밖에 둔다. 길찾기 수집 대상이 아니므로 설치해도 NavMesh가 바뀌지 않는다.
-            mountRoot = new GameObject("Mounts").transform;
-            mountRoot.SetParent(transform, false);
+            weaponMounts.CreateRoot(transform);
             if (initialPieces != null)
                 foreach (InitialBuildPiece seed in initialPieces)
                 {
@@ -294,8 +294,7 @@ namespace ProjectNeo.Walls
             {
                 if (!structures.TryGetValue(wall.Id, out PlacedStructure body)) { Layout.Remove(wall.Id); continue; }
                 PieceReplacing?.Invoke(body);
-                foreach (MountedWeapon mount in Mounts.RemoveSupportedBy(wall.Id))
-                    Discard(weapons[mount.Id], SiegeWeaponRemoval.Dismantled);
+                weaponMounts.RemoveSupportedBy(this, wall.Id, SiegeWeaponRemoval.Dismantled);
                 Layout.Remove(wall.Id);
                 RemoveBody(body);
             }
@@ -308,11 +307,7 @@ namespace ProjectNeo.Walls
         /// </summary>
         public void ClearForRestore()
         {
-            foreach (PlacedSiegeWeapon weapon in new List<PlacedSiegeWeapon>(weapons.Values))
-            {
-                Mounts.Remove(weapon.Mount.Id);
-                Discard(weapon, SiegeWeaponRemoval.Dismantled);
-            }
+            weaponMounts.RemoveAll(this);
             foreach (PlacedStructure body in new List<PlacedStructure>(structures.Values)) RemoveBody(body);
             // 격자는 새로 만든다. 쓰던 격자는 고정 성문을 이미 등록했다고 기억해 성문을 다시 놓지 못한다.
             Layout = new BuildLayout(grid);
@@ -338,7 +333,7 @@ namespace ProjectNeo.Walls
         }
 
         // 미리보기는 유닛을 움직이지 않고, 확정한 실제 조각과 겹친 살아 있는 몸통만 옮긴다.
-        void LiftOverlappingUnits(PlacedStructure structure)
+        internal void LiftOverlappingUnits(PlacedStructure structure)
         {
             Physics.SyncTransforms();
             BuildPlacement placement = structure.Placement;
@@ -389,7 +384,9 @@ namespace ProjectNeo.Walls
             if (input != null) input.SetMovementSuspended(false);
         }
 
-        PlacedStructure CreateBody(BuildPlacement placement)
+        internal bool TryGetStructure(int placementId, out PlacedStructure structure) => structures.TryGetValue(placementId, out structure);
+
+        internal PlacedStructure CreateBody(BuildPlacement placement)
         {
             GameObject body = Instantiate(placement.Definition.Prefab, geometry);
             body.name = placement.Definition.DisplayName + "_" + placement.Id;
@@ -419,8 +416,6 @@ namespace ProjectNeo.Walls
             return true;
         }
 
-        readonly List<BuildPlacement> towerBases = new List<BuildPlacement>();
-
         /// <summary>
         /// 등급의 망루 높이보다 낮은 망루마다 그 높이까지 망루 층을 공짜로 바로 더 쌓는다(SIEGE-28). 지붕 수성 무기는 새 맨 위층으로
         /// 옮기고, 지붕에 선 유닛은 새 지붕 위로 올린다. 더한 층을 <paramref name="added"/>에 아래층부터 담는다.
@@ -428,27 +423,7 @@ namespace ProjectNeo.Walls
         public int GrowTowers(List<PlacedStructure> added = null)
         {
             added?.Clear();
-            if (!tierLimits.Active || tierLimits.TowerStoreys <= 0 || Layout == null) return 0;
-            towerBases.Clear();
-            foreach (BuildPlacement placement in Layout.Placements)
-                if (TowerRules.IsBaseTier(placement)) towerBases.Add(placement);
-            int grown = 0;
-            foreach (BuildPlacement bottom in towerBases)
-            {
-                int target = TowerRules.Tiers(grid, bottom.Definition, 0, tierLimits.TowerStoreys);
-                while (true)
-                {
-                    BuildPlacement top = Layout.Top(bottom.Cell);
-                    if (top == null || top.Definition.Kind != BuildPieceKind.Tower || top.Cell != bottom.Cell || top.Level + 1 >= target) break;
-                    if (!Layout.TryPlace(bottom.Definition, bottom.Cell, bottom.Rotation, out BuildPlacement stacked)) break;
-                    PlacedStructure body = CreateBody(stacked);
-                    if (structures.TryGetValue(top.Id, out PlacedStructure below)) MoveWeapons(below, body);
-                    LiftOverlappingUnits(body);
-                    added?.Add(body);
-                    grown++;
-                }
-            }
-            towerBases.Clear();
+            int grown = towerGrowth.Grow(this, added);
             if (grown == 0) return 0;
             rebuildPending = true;
             LayoutRevision++;
@@ -456,29 +431,11 @@ namespace ProjectNeo.Walls
             return grown;
         }
 
-        // 받침 조각 위 수성 무기를 같은 설치 지점·방향으로 새 받침 위로 옮긴다. 무기 번호(작업 주문·환불 기준)는 그대로다.
-        void MoveWeapons(PlacedStructure from, PlacedStructure to)
-        {
-            foreach (PlacedSiegeWeapon weapon in weapons.Values)
-            {
-                if (weapon.Support != from) continue;
-                if (!Mounts.TryMove(weapon.Mount.Id, to.Placement.Id, out MountedWeapon moved)) continue;
-                weapon.MoveTo(moved, to);
-                if (to.TryGetMountPose(moved.MountId, out Pose pose))
-                    SetMountPose(weapon.transform, weapon.Definition, RotateMountPose(pose, moved.Rotation));
-            }
-        }
-
-        bool IsLive(PlacedStructure structure) => structure != null
+        internal bool IsLive(PlacedStructure structure) => structure != null
             && structures.TryGetValue(structure.Placement.Id, out var known) && known == structure;
 
-        public MountIssue CheckMount(SiegeWeaponDefinition definition, PlacedStructure support, string mountId)
-        {
-            MountIssue issue = Mounts.Check(definition, IsLive(support) ? support.Placement.Id : 0, mountId);
-            // 짓는 중인 조각에는 무기를 올리지 않는다(SIEGE-08).
-            if (issue == MountIssue.None && support.IsUnderConstruction) return MountIssue.UnfinishedSupport;
-            return issue;
-        }
+        public MountIssue CheckMount(SiegeWeaponDefinition definition, PlacedStructure support, string mountId) =>
+            weaponMounts.Check(this, definition, support, mountId);
 
         public void SetMountPose(Transform body, SiegeWeaponDefinition definition, Pose pose)
         {
@@ -493,50 +450,25 @@ namespace ProjectNeo.Walls
         public bool TryMount(SiegeWeaponDefinition definition, PlacedStructure support, string mountId,
             out PlacedSiegeWeapon weapon, int rotation = 0)
         {
-            weapon = null;
-            if (!IsLive(support) || support.IsUnderConstruction
-                || !Mounts.TryMount(definition, support.Placement.Id, mountId, out var mount, rotation))
-                return false;
-            support.TryGetMountPose(mountId, out Pose pose);
-            GameObject body = Instantiate(definition.Prefab, mountRoot);
-            body.name = definition.DisplayName + "_" + mount.Id;
-            SetMountPose(body.transform, definition, RotateMountPose(pose, mount.Rotation));
-            weapon = body.GetComponent<PlacedSiegeWeapon>();
-            weapon.Initialize(mount, support);
-            weapon.HealthDepleted += DestroyWeapon;
-            weapons.Add(mount.Id, weapon);
+            if (!weaponMounts.TryMount(this, definition, support, mountId, out weapon, rotation)) return false;
             Changed?.Invoke();
             return true;
         }
 
         /// <summary>체력이 다한 무기를 파괴한다. 받침 성벽은 그대로 남는다.</summary>
-        void DestroyWeapon(PlacedSiegeWeapon weapon)
+        internal void DestroyWeapon(PlacedSiegeWeapon weapon)
         {
-            if (weapon == null || weapon.Mount == null || !weapons.TryGetValue(weapon.Mount.Id, out var known)
-                || known != weapon) return;
-            Mounts.Remove(weapon.Mount.Id);
-            Discard(weapon, SiegeWeaponRemoval.Destroyed);
-            Changed?.Invoke();
+            if (weaponMounts.Remove(this, weapon, SiegeWeaponRemoval.Destroyed)) Changed?.Invoke();
         }
 
         public bool RemoveWeapon(PlacedSiegeWeapon weapon)
         {
-            if (weapon == null || weapon.Mount == null || !weapons.TryGetValue(weapon.Mount.Id, out var known)
-                || known != weapon) return false;
-            Mounts.Remove(weapon.Mount.Id);
-            Discard(weapon, SiegeWeaponRemoval.Dismantled);
+            if (!weaponMounts.Remove(this, weapon, SiegeWeaponRemoval.Dismantled)) return false;
             Changed?.Invoke();
             return true;
         }
 
-        void Discard(PlacedSiegeWeapon weapon, SiegeWeaponRemoval reason)
-        {
-            weapons.Remove(weapon.Mount.Id);
-            weapon.HealthDepleted -= DestroyWeapon;
-            weapon.NotifyRemoved(reason);
-            WeaponRemoved?.Invoke(weapon, reason);
-            Destroy(weapon.gameObject);
-        }
+        internal void NotifyWeaponRemoved(PlacedSiegeWeapon weapon, SiegeWeaponRemoval reason) => WeaponRemoved?.Invoke(weapon, reason);
 
         public void BreachGate(PlacedStructure structure)
         {
@@ -586,9 +518,7 @@ namespace ProjectNeo.Walls
                 PlacedStructure body = structures[moved.Id];
                 PieceDropping?.Invoke(body);
                 SetPose(body.transform, moved.Definition, moved.Cell, moved.Rotation, moved.Elevation);
-                foreach (PlacedSiegeWeapon weapon in weapons.Values)
-                    if (weapon.Support == body && body.TryGetMountPose(weapon.Mount.MountId, out Pose pose))
-                        SetMountPose(weapon.transform, weapon.Definition, RotateMountPose(pose, weapon.Mount.Rotation));
+                weaponMounts.FollowSupport(this, body);
             }
             collapseCount++;
             rebuildPending = true;
@@ -623,8 +553,7 @@ namespace ProjectNeo.Walls
         {
             PieceCollapsing?.Invoke(structure);
             // 받치던 조각이 부서지면 그 위의 수성 무기도 함께 파괴된다.
-            foreach (MountedWeapon mount in Mounts.RemoveSupportedBy(structure.Placement.Id))
-                Discard(weapons[mount.Id], SiegeWeaponRemoval.SupportDestroyed);
+            weaponMounts.RemoveSupportedBy(this, structure.Placement.Id, SiegeWeaponRemoval.SupportDestroyed);
             RemoveBody(structure);
         }
 

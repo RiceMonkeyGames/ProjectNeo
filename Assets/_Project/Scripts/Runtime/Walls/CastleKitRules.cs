@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static ProjectNeo.Walls.CastleKitRuinRules;
+using static ProjectNeo.Walls.CastleKitShapes;
+using static ProjectNeo.Walls.CastleKitStairRules;
 
 namespace ProjectNeo.Walls
 {
@@ -24,8 +27,13 @@ namespace ProjectNeo.Walls
         static System.Func<Vector2Int, int, bool> crenellated;
         static readonly HashSet<Vector2Int> columns = new HashSet<Vector2Int>();
         static readonly Dictionary<Vector2Int, StairRoom> roomCells = new Dictionary<Vector2Int, StairRoom>();
-        static readonly List<Rect> areas = new List<Rect>();
-        const float HeightTolerance = 0.01f;
+        internal const float HeightTolerance = 0.01f;
+
+        /// <summary>킷 모듈 크기(m). 나눈 규칙(<see cref="CastleKitShapes"/> 등)이 같이 쓴다.</summary>
+        internal static float Module => module;
+
+        /// <summary>이번 <see cref="Collect"/>의 계단 방 칸.</summary>
+        internal static IReadOnlyDictionary<Vector2Int, StairRoom> RoomCells => roomCells;
 
         /// <summary>킷 모듈 크기를 정한다. <see cref="Collect"/> 밖에서 조각 자리를 만드는 규칙(성벽 뒤 고정 계단, SIEGE-44)이 먼저 부른다.</summary>
         internal static void UseModule(CastleKitSettings settings) { if (settings != null) module = settings.ModuleSize; }
@@ -176,7 +184,7 @@ namespace ProjectNeo.Walls
         /// 칸 하나를 덮는 나무 바닥(Floor_Wood_01: 기준점 +x·+z 모서리에서 −x·−z로 한 모듈) 윗면 <paramref name="y"/>.
         /// 늘림이면 한 장을 칸에 맞추고, 짜맞춤이면 +x·+z 모서리에 한 장, 남는 띠 둘과 모서리를 반 바닥(Floor_Wood_03)으로 채운다.
         /// </summary>
-        static void FloorCell(Vector2Int cell, float size, float y, List<CastleKitPlacement> result)
+        internal static void FloorCell(Vector2Int cell, float size, float y, List<CastleKitPlacement> result)
         {
             float x1 = (cell.x + 1) * size, z1 = (cell.y + 1) * size;
             if (!Wide(size) || look == CastleKitLook.Stretch)
@@ -196,7 +204,7 @@ namespace ProjectNeo.Walls
                 stretchX: s, stretchZ: extra / module));
         }
 
-        static bool Unfinished(ICollection<int> unfinished, BuildPlacement placement) =>
+        internal static bool Unfinished(ICollection<int> unfinished, BuildPlacement placement) =>
             unfinished != null && unfinished.Contains(placement.Id);
 
         /// <summary>
@@ -269,197 +277,6 @@ namespace ProjectNeo.Walls
             result.Add(new CastleKitPlacement(CastleKitPiece.WallBanner, cell, point, FaceYaw(face), scaleY: scale, stretchX: scale, stretchZ: scale));
         }
 
-        /// <summary>
-        /// 무너진 칸(데모의 무너진 성벽처럼 V자). 이웃 성벽은 온전하게 남고, 이 칸 안에서 각 이웃 성벽 끝부터 칸 가운데로
-        /// 들쭉날쭉하게 내려오는 반쪽을 놓아 가운데가 땅까지 트인 V자가 된다(사용자 요청 2026-11-22, 적이 그 틈으로 들어온다).
-        /// 반쪽마다: 성벽 두께 양쪽 면에 부서진 벽판(DestroyedWall_Top_01, 이음새에서 5m → 칸 가운데에서 0m),
-        /// 두 면 사이에 같은 기울기의 단면(DestroyedWall_Rubble_Top_01). 무너진 높이가 여러 층이면 세로로 늘린다.
-        /// 땅까지 무너졌으면 가운데에 낮은 돌무더기를 깐다. 모두 외형 전용이라 길을 막지 않는다.
-        /// </summary>
-        static void AddBreach(BuildLayout layout, ICollection<int> unfinished, CastleKitSettings settings, Vector2Int cell, float size,
-            List<CastleKitPlacement> result)
-        {
-            float baseY = Mathf.Max(0f, TopOf(layout, unfinished, cell, out _));
-            var center = new Vector3((cell.x + 0.5f) * size, baseY, (cell.y + 0.5f) * size);
-            // 반쪽은 칸 절반을 덮도록 가로로만 늘리고(칸이 모듈보다 넓을 때), 높이·두께는 모듈 그대로다.
-            Vector3 pileAxis = Vector3.zero;
-            for (int side = 0; side < 4; side++)
-            {
-                Vector2Int direction = BattlementRules.Directions[side];
-                float high = TopOf(layout, unfinished, cell + direction, out _);
-                // 이 칸 성벽에 기대어 있던 계단은 남아 틈을 막는다(사용자 결정 2026-11-23). 계단 끝에도 같은 무너진 단면을 붙인다.
-                bool stair = high < 0f && LeansOn(layout, unfinished, cell + direction, cell, out high);
-                if (high <= baseY + HeightTolerance) continue;
-                AddBreachHalf(settings, cell, side, baseY, high, size, !stair, result);
-                if (pileAxis == Vector3.zero) pileAxis = new Vector3(-direction.x, 0f, -direction.y);
-            }
-            if (baseY > HeightTolerance) return;
-            AddRuinFloor(cell, size, result);
-            if (pileAxis == Vector3.zero) return;
-            AddPile(cell, center, pileAxis, size, result);
-        }
-
-        /// <summary>
-        /// 땅까지 빈 칸에 까는 돌바닥(SIEGE-45). 성벽 줄 바닥은 보이지 않는 판이라 그 아래 낮은 땅이 구멍처럼 비쳐 보였다.
-        /// 모델은 로컬 x·z −모듈~0에 깔리므로 칸의 북동 모서리에 두고 칸 폭에 맞춰 늘린다. 외형 전용이라 길과 건설을 막지 않는다.
-        /// </summary>
-        static void AddRuinFloor(Vector2Int cell, float size, List<CastleKitPlacement> result)
-        {
-            float stretch = size / module;
-            var corner = new Vector3((cell.x + 1) * size, 0f, (cell.y + 1) * size);
-            result.Add(new CastleKitPlacement(CastleKitPiece.RuinFloor, cell, corner, 0f, false, 1f, stretch, stretch));
-        }
-
-        /// <summary>
-        /// V자 반쪽 하나: 이 칸의 <paramref name="side"/> 면(이웃 성벽 끝)에서 칸 가운데로 <paramref name="high"/>부터 <paramref name="baseY"/>까지
-        /// 가파르게 내려오는 단면, <paramref name="panels"/>면 그 양옆 부서진 벽판과 속을 막는 쐐기 충돌까지.
-        /// 무너진 성벽 칸(V자)과 무너진 보루·망루 칸의 성벽 쪽 잔해(SIEGE-30)가 같이 쓴다.
-        /// </summary>
-        static void AddBreachHalf(CastleKitSettings settings, Vector2Int cell, int side, float baseY, float high, float size, bool panels,
-            List<CastleKitPlacement> result)
-        {
-            const float thickness = 0.25f;
-            // 여러 층이 무너져도 한 층짜리 반쪽을 무너진 높이만큼 세로로 늘린다
-            // (층마다 끝 조각을 쌓는 모습과 비교해 사용자가 늘림을 골랐다, SIEGE-30 2026-11-27).
-            float widen = size / module, scaleY = (high - baseY) / module;
-            Vector2Int direction = BattlementRules.Directions[side];
-            // 모델의 로컬 +x가 이음새에서 칸 가운데 쪽(무너진 쪽)을 보게 한다. 로컬 +z는 성벽 두께 방향이다.
-            var toward = new Vector3(-direction.x, 0f, -direction.y);
-            var across = new Vector3(-toward.z, 0f, toward.x);
-            float yaw = Mathf.Atan2(-toward.z, toward.x) * Mathf.Rad2Deg;
-            FaceEnds(cell, side, size, out Vector3 start, out Vector3 end);
-            Vector3 first = Vector3.Dot(end - start, across) > 0f ? start : end;
-            Vector3 cap = first - across * thickness;
-            cap.y = baseY;
-            // 단면은 로컬 z로 성벽 두께(한 모듈)를 가로지르므로 칸 폭에 맞춰 두께 방향으로도 늘린다(7.5m 칸, 사용자 보고 2026-11-23).
-            result.Add(new CastleKitPlacement(CastleKitPiece.RubbleTop, cell, cap, yaw, false, scaleY, widen, widen));
-            // 계단 쪽은 단면만 둔다(계단 옆면은 이웃 성벽 V자 반쪽의 벽판과 겹친다).
-            if (!panels) return;
-            foreach (Vector3 joint in new[] { start, end })
-            {
-                // 부서진 벽판은 로컬 z 0~0.5 두께라, 면(이음새 끝) 위에 두께 가운데가 오도록 물린다.
-                Vector3 anchor = joint - across * thickness;
-                anchor.y = baseY;
-                result.Add(new CastleKitPlacement(CastleKitPiece.BrokenTop, cell, anchor, yaw, false, scaleY, widen));
-            }
-            AddBreachWedge(settings, cell, (start + end) * 0.5f, toward, baseY, high, size, result);
-        }
-
-        /// <summary>
-        /// V자 반쪽 속(부서진 벽판 두 장 사이)이 비어 보이지 않게 막는 쐐기 충돌(사용자 보고 2026-11-23, 플레이어가 잔해 속으로 들어갔다).
-        /// 윗면이 이음새 높이(<paramref name="high"/>)에서 반쪽 끝 바닥(<paramref name="baseY"/>)까지 내려가는 기운 판을, 그 아래 삼각형을 다 덮을 만큼 두껍게 둔다
-        /// (넘치는 부분은 땅속과 이웃 성벽 상자 속이다). 폭은 성벽 두께(칸 폭). 가운데 땅 틈은 비워 두어 유닛이 지나간다.
-        /// </summary>
-        static void AddBreachWedge(CastleKitSettings settings, Vector2Int cell, Vector3 faceMiddle, Vector3 toward, float baseY, float high,
-            float size, List<CastleKitPlacement> result)
-        {
-            float run = module * 0.5f * (size / module) * settings.BreachHalfWidth, rise = high - baseY;
-            Vector3 top = new Vector3(faceMiddle.x, high, faceMiddle.z);
-            Vector3 foot = new Vector3(faceMiddle.x, baseY, faceMiddle.z) + toward * run;
-            float depth = run * rise / Mathf.Sqrt(run * run + rise * rise) + 0.2f;
-            result.Add(Ramp(cell, foot, top, size, depth));
-        }
-
-        /// <summary>
-        /// 무너진 보루·망루 칸(SIEGE-30): 돌무더기, 낮고 들쭉날쭉한 밑동(드러난 면마다 부서진 벽판 반쪽 둘과 충돌 상자),
-        /// 맞붙어 있던 성벽 면에는 찢겨 나간 흔적(무너진 성벽 V자와 같은 가파른 반쪽, 그 면의 성가퀴는 <see cref="AddTop"/>이 뺀다). 모두 이 칸 조각이라
-        /// 이 칸에 무엇이든 다시 지으면(쓰는 쪽이 목록에서 뺀다) 함께 사라지고, 성벽 자체의 벽판·체력은 그대로다
-        /// (V자 반쪽을 성벽 칸에 기대어 두면 다시 지은 성벽까지 부서져 보였다, 사용자 보고 2026-11-23).
-        /// </summary>
-        /// <param name="fallenTop">무너지기 전 윗면 높이(m).</param>
-        static void AddRubble(BuildLayout layout, ICollection<int> unfinished, CastleKitSettings settings,
-            IReadOnlyDictionary<Vector2Int, float> rubble, Vector2Int cell, float fallenTop, float size, List<CastleKitPlacement> result)
-        {
-            if (layout.Top(cell) != null) return;
-            var center = new Vector3((cell.x + 0.5f) * size, 0f, (cell.y + 0.5f) * size);
-            // 돌무더기 길이를 붙어 있던 성벽과 나란히 둔다(성벽 쪽을 향하는 축). 성벽이 없으면 남북 축.
-            Vector3 axis = Vector3.forward;
-            for (int side = 0; side < 4; side++)
-            {
-                Vector2Int direction = BattlementRules.Directions[side];
-                if (TopOf(layout, unfinished, cell + direction, out _) < 0f) continue;
-                axis = new Vector3(direction.x, 0f, direction.y);
-                break;
-            }
-            AddPile(cell, center, axis, size, result);
-            // 밑동 충돌: 칸 안쪽 낮은 상자(길찾기 메시에 들어간다). 가장자리를 조금 띄워 이웃 성벽 상자와 겹치지 않게 한다.
-            float inset = 0.3f, h = settings.StumpColliderHeight;
-            result.Add(Slab(cell, Rect.MinMaxRect(cell.x * size + inset, cell.y * size + inset, (cell.x + 1) * size - inset,
-                (cell.y + 1) * size - inset), h, h));
-
-            for (int side = 0; side < 4; side++)
-            {
-                Vector2Int direction = BattlementRules.Directions[side];
-                Vector2Int next = cell + direction;
-                // 같이 무너진 칸(2×2 망루) 사이는 비운다.
-                if (rubble.ContainsKey(next) && layout.Top(next) == null) continue;
-                float wallTop = TopOf(layout, unfinished, next, out _);
-                // 맞붙은 성벽 쪽: 무너진 성벽 V자와 같은 가파른 반쪽(단면·부서진 벽판·쐐기 충돌)을 무너지기 전 높이까지(사용자 검토 2026-11-27).
-                if (wallTop > HeightTolerance) AddBreachHalf(settings, cell, side, 0f, Mathf.Min(fallenTop, wallTop), size, true, result);
-                else if (layout.Top(next) == null) AddStumpFace(settings, cell, side, size, result);
-            }
-        }
-
-        // 밑동의 드러난 면 하나: 면 양 끝에서 가운데로 내려오는 낮은 부서진 벽판 반쪽 둘(칸 안쪽에 붙인다).
-        static void AddStumpFace(CastleKitSettings settings, Vector2Int cell, int side, float size, List<CastleKitPlacement> result)
-        {
-            Vector2Int direction = BattlementRules.Directions[side];
-            var inward = new Vector3(-direction.x, 0f, -direction.y);
-            FaceEnds(cell, side, size, out Vector3 start, out Vector3 end);
-            Vector3 middle = (start + end) * 0.5f;
-            Vector3[] joints = { start, end };
-            for (int i = 0; i < 2; i++)
-            {
-                Vector3 joint = joints[i];
-                Vector3 toward = (middle - joint).normalized;
-                var across = new Vector3(-toward.z, 0f, toward.x);
-                float yaw = Mathf.Atan2(-toward.z, toward.x) * Mathf.Rad2Deg;
-                Vector3 anchor = Vector3.Dot(across, inward) > 0f ? joint : joint + inward * 0.5f;
-                float height = settings.StumpHeight * Jag(cell, side, i);
-                result.Add(new CastleKitPlacement(CastleKitPiece.BrokenTop, cell, anchor, yaw, false, height / module,
-                    size * 0.5f / (2.5f * settings.BreachHalfWidth)));
-            }
-        }
-
-        // 밑동 높이를 면 끝마다 고르게 흩는다(0.6·1·1.3배). 자리로 정해져 다시 꾸며도 같은 모양이다.
-        static float Jag(Vector2Int cell, int side, int end)
-        {
-            unchecked
-            {
-                int hash = cell.x * 73856093 ^ cell.y * 19349663 ^ (side * 2 + end) * 83492791;
-                switch ((hash & 0x7fffffff) % 3) { case 0: return 0.6f; case 1: return 1f; default: return 1.3f; }
-            }
-        }
-
-        // 돌무더기 모델: 로컬 x로 길게(한 모듈), 로컬 −z로 쌓인다. 길이를 축과 직각(성벽 두께 방향)에 두고, 쌓인 쪽을 칸 가운데에 맞춘다.
-        static void AddPile(Vector2Int cell, Vector3 center, Vector3 axis, float size, List<CastleKitPlacement> result)
-        {
-            var pileAcross = new Vector3(-axis.z, 0f, axis.x);
-            float pileYaw = Mathf.Atan2(-pileAcross.z, pileAcross.x) * Mathf.Rad2Deg;
-            Vector3 pileLocalZ = Quaternion.Euler(0f, pileYaw, 0f) * Vector3.forward;
-            Vector3 pivot = center + pileLocalZ * 1.48f;
-            // 낮게 깔아(0.5배, 약 0.9m) 틈으로 드나드는 유닛이 돌무더기에 묻혀 보이지 않게 한다. 길이는 칸 폭에 맞춘다.
-            result.Add(new CastleKitPlacement(CastleKitPiece.RubblePile, cell, pivot, pileYaw, false, 0.5f, size / module));
-        }
-
-        /// <summary>
-        /// <paramref name="cell"/>의 맨 위가 다 지은 계단이고 그 계단의 높은 쪽(착지면)이 <paramref name="target"/> 칸을 향하는지.
-        /// 그러면 계단 꼭대기 높이를 <paramref name="top"/>에 준다.
-        /// </summary>
-        static bool LeansOn(BuildLayout layout, ICollection<int> unfinished, Vector2Int cell, Vector2Int target, out float top)
-        {
-            top = -1f;
-            BuildPlacement stairs = layout.Top(cell);
-            if (stairs == null || stairs.Definition.Kind != BuildPieceKind.Stairs || Unfinished(unfinished, stairs)) return false;
-            foreach (Vector2Int landing in BuildLayout.Landings(stairs.Definition.Footprint, stairs.Cell, stairs.Rotation))
-            {
-                if (landing != target) continue;
-                top = stairs.Elevation + stairs.Definition.Height;
-                return true;
-            }
-            return false;
-        }
-
         // 성문: 회전 방향(0 북, 1 동…)이 성 바깥 쪽이다. 바깥 면에 문이 든 틀, 맞은편 면에 문 없는 틀,
         // 두 틀 사이 통로 양옆에는 통로 쪽을 보는 벽판을 세워 이웃 성벽 속(바깥 벽판과 안쪽 벽판 사이 빈 곳)이 보이지 않게 한다.
         static void AddGate(BuildLayout layout, BuildPlacement placement, Vector2Int cell, float size, List<CastleKitPlacement> result)
@@ -529,240 +346,11 @@ namespace ProjectNeo.Walls
         static bool OpenOutside(BuildLayout layout, BuildGridDefinition grid, ICollection<Vector2Int> outside, Vector2Int next, int level) =>
             BattlementRules.IsOutside(grid, outside, next) && layout.At(next, level) == null;
 
-        static float TopOf(BuildLayout layout, ICollection<int> unfinished, Vector2Int cell, out BuildPlacement top)
+        internal static float TopOf(BuildLayout layout, ICollection<int> unfinished, Vector2Int cell, out BuildPlacement top)
         {
             top = layout.Top(cell);
             if (top == null || !IsWallLike(top.Definition.Kind) || Unfinished(unfinished, top)) return -1f;
             return top.Elevation + top.Definition.Height;
-        }
-
-        /// <summary>
-        /// 그 칸 맨 위에서 한 층 높은 이웃(성벽류)으로 오르는 계단. 칸마다 한 번 정한다(사용자 결정 2026-11-22, 방식 A).
-        /// <list type="bullet">
-        /// <item>골짜기(앞뒤가 모두 한 층 높음): 직선 계단 둘을 통로 폭 양쪽 절반에 나란히, 서로 반대 방향으로 놓아 V자로 만나지 않게 한다.</item>
-        /// <item>모서리(뒤쪽은 끊기고 옆 한쪽만 같은 높이로 이어짐): 층참에서 꺾이는 계단을 놓아 들어오는 통로 쪽에서 오르기 시작한다.</item>
-        /// <item>높은 줄과 낮은 줄이 나란히 붙은 구간의 가운데 칸(양옆이 같은 높이, 뒤쪽 끊김)에는 놓지 않는다(구간 양 끝에만).</item>
-        /// <item>그 밖(직선 통로 끝 등)은 통로 가운데에 직선 계단.</item>
-        /// </list>
-        /// </summary>
-        static void AddStairs(BuildLayout layout, BuildGridDefinition grid, ICollection<Vector2Int> outside, ICollection<int> unfinished,
-            CastleKitSettings settings, Vector2Int cell, float size, List<CastleKitPlacement> result)
-        {
-            float low = TopOf(layout, unfinished, cell, out _);
-            if (low < 0f) return;
-            for (int face = 0; face < 4; face++)
-            {
-                Vector2Int direction = BattlementRules.Directions[face];
-                if (!Higher(layout, unfinished, cell + direction, low)) continue;
-                int sideFace = (face + 1) % 4;
-                Vector2Int across = BattlementRules.Directions[sideFace];
-                if (Higher(layout, unfinished, cell - direction, low))
-                {
-                    // 골짜기: 같은 옆쪽(+) 거리만큼 비키면 두 계단의 옆 방향이 반대라 서로 다른 절반에 놓인다.
-                    float lateral = size * 0.25f;
-                    result.Add(Stair(settings, cell, face, size, low, lateral));
-                    result.Add(Stair(settings, cell, (face + 2) % 4, size, low, lateral));
-                    return;
-                }
-                bool behind = Same(layout, unfinished, cell - direction, low);
-                bool sideA = Same(layout, unfinished, cell + across, low), sideB = Same(layout, unfinished, cell - across, low);
-                if (sideA && sideB && !behind) continue;
-                if (!behind && sideA != sideB)
-                {
-                    result.Add(CornerStair(cell, face, sideA ? sideFace : (face + 3) % 4, size, low));
-                    return;
-                }
-                // 같은 높이 통로는 없고 옆 한쪽에서 계단 방 문으로만 들어오는 모서리(2층-1층 모서리-3층, 사용자 보고 2026-11-23):
-                // 꺾임 계단을 문 쪽에서 시작하게 두되, 문이 면 가운데라 계단 끝이 아닌 옆으로 올라타도록 옆판 없는 경사 충돌과 길찾기 연결을 둔다.
-                bool doorA = DoorInto(layout, cell, cell + across, low), doorB = DoorInto(layout, cell, cell - across, low);
-                if (!behind && !sideA && !sideB && doorA != doorB)
-                {
-                    AddSideEntryCornerStair(settings, cell, face, doorA ? sideFace : (face + 3) % 4, size, low, result);
-                    return;
-                }
-                result.Add(Stair(settings, cell, face, size, low, 0f));
-                return;
-            }
-        }
-
-        // 꺾임 계단 모델(Stairs_Wood_Corner_01, 모듈 기준 로컬 좌표): 아래 계단은 x 4.08(바닥) → 1.8(반 층), z 0 ~ −1.9 띠,
-        // 층참은 x 0 ~ 1.8 · z 0 ~ −1.9, 위 계단은 x 0 ~ 1.8 띠를 z −1.9(반 층) → −5(한 층).
-        const float CornerLowerStart = 4.08f, CornerLowerEnd = 1.8f, CornerBand = 1.9f, CornerTopEnd = 5f;
-
-        /// <summary>
-        /// 옆으로 올라타는 꺾임 계단: 외형은 같은 모델(충돌체 없음), 충돌은 옆판 없는 경사 판 둘과 층참 판(<see cref="CastleKitPiece.RoomCollider"/>),
-        /// 문 앞 바닥에서 아래 계단 시작부로 길찾기 연결 하나.
-        /// </summary>
-        static void AddSideEntryCornerStair(CastleKitSettings settings, Vector2Int cell, int face, int armFace, float size, float low,
-            List<CastleKitPlacement> result)
-        {
-            CastleKitPlacement visual = CornerStair(cell, face, armFace, size, low);
-            result.Add(new CastleKitPlacement(CastleKitPiece.CornerStairsOpen, cell, visual.Position, visual.Yaw, visual.MirrorZ));
-            float s = settings.CornerStairStretch;
-            Quaternion turn = Quaternion.Euler(0f, visual.Yaw, 0f);
-            Vector3 Local(float x, float y, float z) => visual.Position + turn * new Vector3(x * s, y, (visual.MirrorZ ? -z : z) * s);
-            float half = 2.5f, ramp = settings.RoomRampThickness;
-            float midBand = -CornerBand * 0.5f;
-            result.Add(Ramp(cell, Local(CornerLowerStart, 0f, midBand), Local(CornerLowerEnd, half, midBand), CornerBand * s, ramp));
-            // 모델 위 끝은 늘린 만큼 높은 칸 위로 약 0.6m 걸치지만, 경사 판은 칸 경계에서 높은 칸 윗면 높이가 되게 한다(높은 칸 옆면에 걸리지 않게).
-            float edge = CornerTopEnd / settings.CornerStairStretch;
-            result.Add(Ramp(cell, Local(CornerLowerEnd * 0.5f, half, -CornerBand), Local(CornerLowerEnd * 0.5f, CornerTopEnd, -edge),
-                CornerLowerEnd * s, ramp));
-            Vector3 a = Local(0f, half, 0f), b = Local(CornerLowerEnd, half, -CornerBand);
-            result.Add(Slab(cell, Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)),
-                low + half, settings.RoomSlabThickness));
-            // 문 앞 바닥(아래 계단 띠 바깥)에서 아래 계단 시작부 위로.
-            const float boardX = 3.6f;
-            float boardY = half * (CornerLowerStart - boardX) / (CornerLowerStart - CornerLowerEnd);
-            result.Add(Link(cell, Local(boardX, 0f, -CornerBand - 1f), Local(boardX, boardY, midBand), 0f));
-        }
-
-        // next가 이 칸을 향해 height 높이에 문이 난 계단 방인지.
-        static bool DoorInto(BuildLayout layout, Vector2Int cell, Vector2Int next, float height)
-        {
-            if (!roomCells.TryGetValue(next, out StairRoom room)) return false;
-            Vector2Int back = cell - next;
-            for (int face = 0; face < 4; face++)
-            {
-                if (BattlementRules.Directions[face] != back) continue;
-                for (int level = room.BaseLevel; level <= room.TopLevel; level++)
-                {
-                    BuildPlacement storey = layout.At(next, level);
-                    if (storey != null && Mathf.Abs(storey.Elevation - height) <= HeightTolerance) return room.HasDoor(level, face);
-                }
-            }
-            return false;
-        }
-
-        static bool Same(BuildLayout layout, ICollection<int> unfinished, Vector2Int cell, float height) =>
-            Mathf.Abs(TopOf(layout, unfinished, cell, out _) - height) <= HeightTolerance;
-
-        // 그 칸 맨 위가 성벽류이고 정확히 한 층 높은지. 망루는 안쪽 계단·문으로 오르므로 통로에 계단을 두지 않는다.
-        // 3층 이상 성벽 칸으로도 바깥 계단을 두지 않는다(계단 방이 맡는다). 바깥 계단은 1층↔2층만이다(SIEGE-27).
-        static bool Higher(BuildLayout layout, ICollection<int> unfinished, Vector2Int cell, float low)
-        {
-            float high = TopOf(layout, unfinished, cell, out BuildPlacement upper);
-            return high >= 0f && upper.Definition.Kind != BuildPieceKind.Tower && !StairRoomRules.IsTallWall(layout, unfinished, cell)
-                && Mathf.Abs(high - low - upper.Definition.Height) <= HeightTolerance;
-        }
-
-        /// <summary>
-        /// 3층 성벽 칸의 계단 방(SIEGE-27). 방 층마다 같은 꺾인 계단(<see cref="StairWell"/>)을 쌓는다:
-        /// 반 층 계단 둘(외형)과 경사 충돌, 층참(바닥 조각 + 판), 천장(위층 바닥·지붕 통로)은 둘째 계단 위를 뚫은 바닥 조각 + 판.
-        /// 맨 아래 방 층 바닥은 그 아래 꽉 찬 층의 윗면이라 바닥 조각만 둔다. 벽·문은 <see cref="AddPanels"/>가 둔다.
-        /// </summary>
-        static void AddRoom(BuildLayout layout, CastleKitSettings settings, Vector2Int cell, StairRoom room, float size,
-            List<CastleKitPlacement> result)
-        {
-            float slab = settings.RoomSlabThickness, ramp = settings.RoomRampThickness;
-            for (int level = room.BaseLevel; level <= room.TopLevel; level++)
-            {
-                BuildPlacement storey = layout.At(cell, level);
-                float floor = storey.Elevation, height = storey.Definition.Height;
-                StairWell well = StairWell.Create(cell, size, floor, height, room.FootFace, room.FirstFlightFace,
-                    settings.RoomWallInset, settings.RoomLandingDepth, settings.RoomHoleOverhang, settings.RoomFlightWidth);
-                if (level == room.BaseLevel) FloorCell(cell, size, floor, result);
-                result.Add(RoomStairs(settings, cell, well.FirstBottom, well.FirstTop, well.FlightWidth));
-                CastleKitPlacement second = RoomStairs(settings, cell, well.SecondBottom, well.SecondTop, well.FlightWidth);
-                result.Add(second);
-                // 둘째 계단 모델의 기둥은 층참 높이까지만 내려온다. 바닥까지 나무 기둥으로 잇는다(사용자 보고 2026-11-23, 공중에 뜬 기둥).
-                AddPost(settings, cell, second, settings.StairPostNear, floor, well.LandingHeight, result);
-                AddPost(settings, cell, second, settings.StairPostFar, floor, well.LandingHeight, result);
-                // 계단 방만 원본 디딤판의 윗선을 따른다. 잔해 경사·기존 진입 계단 충돌은 별도 규칙이다.
-                Vector3 tread = Vector3.up * (settings.RoomStairTreadRise * height * 0.5f / settings.ModuleSize);
-                AddLiftedRamp(cell, well.FirstBottom, well.FirstTop, well.FlightWidth, ramp, tread, result);
-                AddLiftedRamp(cell, well.SecondBottom, well.SecondTop, well.FlightWidth, ramp, tread, result);
-                result.Add(FloorArea(cell, well.Landing, well.LandingHeight));
-                result.Add(Slab(cell, well.Landing, well.LandingHeight, slab));
-                // 꺾이는 곳은 벽과 계단 사이 낭떠러지에 끼어 길찾기 메시가 끊길 수 있어 연결로 잇는다(맨 아래 방 층 발치는 바닥이 꽉 차 있다).
-                result.Add(Link(cell, well.LandingFirst, well.LandingSecond, 0f));
-                if (level > room.BaseLevel) result.Add(Link(cell, well.FootFirst, well.FootSecond, 0f));
-                areas.Clear();
-                well.CeilingAreas(areas);
-                foreach (Rect area in areas)
-                {
-                    result.Add(FloorArea(cell, area, well.Ceiling));
-                    result.Add(Slab(cell, area, well.Ceiling, slab));
-                }
-            }
-        }
-
-        // 디딤판 높이만큼 올린 경사는 끝에서 층참 높이로 내려와 닿는다(BUG-room-stair-headroom).
-        // 끝까지 올려 두면 지붕 아래 맨 윗 방 층참 앞의 머리 위 공간이 줄어 길찾기 메시가 끊긴다.
-        const float RampLiftEnd = 0.95f;
-
-        static void AddLiftedRamp(Vector2Int cell, Vector3 bottom, Vector3 top, float width, float thickness, Vector3 lift,
-            List<CastleKitPlacement> result)
-        {
-            Vector3 bend = Vector3.Lerp(bottom, top, RampLiftEnd) + lift;
-            result.Add(Ramp(cell, bottom + lift, bend, width, thickness));
-            result.Add(Ramp(cell, bend, top, width, thickness));
-        }
-
-        // 계단 모델 로컬 (x, z)의 기둥 아래에 floor → top 높이의 나무 기둥(기준점 바닥 가운데).
-        internal static void AddPost(CastleKitSettings settings, Vector2Int cell, CastleKitPlacement stairs, Vector2 post, float floor, float top,
-            List<CastleKitPlacement> result)
-        {
-            // 폭을 맞춘 계단 옆 부재는 늘리는 대신 옮긴다. 연장 기둥도 그 부재 아래에 둔다(SIEGE-46).
-            float side = post.y * stairs.ScaleY;
-            if (post.y < -settings.StairWidth * 0.5f) side -= settings.StairWidth * (stairs.StretchZ - stairs.ScaleY);
-            Vector3 local = new Vector3(post.x * stairs.StretchX, 0f, side);
-            Vector3 point = stairs.Position + Quaternion.Euler(0f, stairs.Yaw, 0f) * local;
-            point.y = floor;
-            // 계단 모델 기둥과 같은 굵기로(계단을 줄인 만큼 가로·세로로 줄인다).
-            result.Add(new CastleKitPlacement(CastleKitPiece.RoomPost, cell, point, stairs.Yaw, false,
-                (top - floor) / settings.RoomPostHeight, stairs.StretchX * settings.RoomPostThickness, stairs.StretchZ * settings.RoomPostThickness));
-        }
-
-        // 나무 바닥(Floor_Wood_01: 기준점 +x·+z 모서리에서 −x·−z로 한 모듈)을 사각형에 맞춰 늘린다.
-        internal static CastleKitPlacement FloorArea(Vector2Int cell, Rect area, float y) =>
-            new CastleKitPlacement(CastleKitPiece.Floor, cell, new Vector3(area.xMax, y, area.yMax), 0f,
-                stretchX: area.width / module, stretchZ: area.height / module);
-
-        // a ↔ b 양방향 길찾기 연결(평평한 곳을 가로지른다). 폭은 a → b와 직각 방향이다.
-        internal static CastleKitPlacement Link(Vector2Int cell, Vector3 a, Vector3 b, float width)
-        {
-            Vector3 flat = b - a;
-            flat.y = 0f;
-            float length = flat.magnitude;
-            Vector3 along = flat / Mathf.Max(1e-4f, length);
-            float yaw = Mathf.Atan2(-along.z, along.x) * Mathf.Rad2Deg;
-            return new CastleKitPlacement(CastleKitPiece.RoomLink, cell, (a + b) * 0.5f, yaw, stretchX: length, stretchZ: width);
-        }
-
-        // 윗면이 top 높이인 판 충돌.
-        internal static CastleKitPlacement Slab(Vector2Int cell, Rect area, float top, float thickness) =>
-            new CastleKitPlacement(CastleKitPiece.RoomCollider, cell, new Vector3(area.center.x, top - thickness * 0.5f, area.center.y), 0f,
-                scaleY: thickness, stretchX: area.width, stretchZ: area.height);
-
-        // 디딤면 가운데 선(bottom → top) 아래에 붙인 경사 판 충돌. 로컬 +x가 오르는 쪽, 로컬 z축으로 기울인다.
-        internal static CastleKitPlacement Ramp(Vector2Int cell, Vector3 bottom, Vector3 top, float width, float thickness)
-        {
-            Vector3 flat = top - bottom;
-            float rise = flat.y;
-            flat.y = 0f;
-            float run = flat.magnitude;
-            Vector3 along = flat / Mathf.Max(1e-4f, run);
-            float yaw = Mathf.Atan2(-along.z, along.x) * Mathf.Rad2Deg;
-            float tilt = Mathf.Atan2(rise, run) * Mathf.Rad2Deg;
-            Vector3 normal = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(0f, 0f, tilt) * Vector3.up;
-            Vector3 center = (bottom + top) * 0.5f - normal * (thickness * 0.5f);
-            return new CastleKitPlacement(CastleKitPiece.RoomCollider, cell, center, yaw, false, thickness,
-                Mathf.Sqrt(run * run + rise * rise), width, tilt);
-        }
-
-        // 반 층 계단 외형(Stairs_Wood_Straight_01: 기준점은 높은 끝·낮은 높이, 로컬 +x로 한 모듈 내려가고 한 모듈 오르며, 로컬 −z로 폭).
-        internal static CastleKitPlacement RoomStairs(CastleKitSettings settings, Vector2Int cell, Vector3 bottom, Vector3 top, float width)
-        {
-            Vector3 down = bottom - top;
-            down.y = 0f;
-            float run = down.magnitude;
-            down /= Mathf.Max(1e-4f, run);
-            float yaw = Mathf.Atan2(-down.z, down.x) * Mathf.Rad2Deg;
-            Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            Vector3 pivot = new Vector3(top.x, bottom.y, top.z) + side * (width * 0.5f);
-            return new CastleKitPlacement(CastleKitPiece.RoomStairs, cell, pivot, yaw, false, (top.y - bottom.y) / module,
-                run / module, width / settings.StairWidth);
         }
 
         /// <summary>
@@ -986,45 +574,8 @@ namespace ProjectNeo.Walls
             return edgeX && edgeZ;
         }
 
-        // 계단 모델(Stairs_Wood_Straight_01)은 기준점이 꼭대기이고 로컬 +x로 내려가며(한 칸 길이) 로컬 −z로 폭이 펼쳐진다.
-        // 그래서 기준점을 높은 이웃과 맞닿은 칸 끝에 두고 로컬 +x가 높은 이웃의 반대쪽을 보게 한다.
-        // 기본은 통로 폭 가운데(사용자 요청 2026-11-22), <paramref name="lateral"/>만큼 계단 옆 방향(로컬 +z 쪽)으로 비킨다.
-        static CastleKitPlacement Stair(CastleKitSettings settings, Vector2Int cell, int face, float size, float y, float lateral, float back = 0f)
-        {
-            Vector2Int direction = BattlementRules.Directions[face];
-            float yaw = FaceYaw(face) + 90f;
-            Vector3 side = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            // 계단은 모듈 크기(한 층을 45°로 한 모듈 길이)라, 칸이 더 넓으면 발치 앞에 바닥이 남는다(SIEGE-35).
-            float width = settings.StairWidth;
-            var center = new Vector3((cell.x + 0.5f) * size, y, (cell.y + 0.5f) * size);
-            // back: 꼭대기를 칸 끝에서 안쪽으로 띄우는 거리(망루 안 계단, 벽에 막히지 않고 바닥 높이까지 오르게).
-            Vector3 pivot = center + new Vector3(direction.x, 0f, direction.y) * (size * 0.5f - back) + side * (width * 0.5f + lateral);
-            return new CastleKitPlacement(CastleKitPiece.WallStairs, cell, pivot, yaw);
-        }
-
-        /// <summary>
-        /// 모서리 칸의 꺾임 계단(Stairs_Wood_Corner_01). 모델(모듈 기준): 기준점은 칸 한 모서리, 아래 계단은 로컬 +x 끝(x≈4)에서
-        /// 시작해 −x로 오르고(z 0~−1.9 띠), x 0~1.8의 2.5m 층참에서 꺾여 위 계단이 −z로 올라 z=−5 끝에서 5m에 닿는다.
-        /// 그래서 로컬 +x를 들어오는 통로 쪽(<paramref name="armFace"/>), 로컬 −z를 높은 이웃 쪽(<paramref name="face"/>)으로 돌린다.
-        /// 회전만으로 두 축을 맞출 수 없으면 로컬 z를 뒤집는다. 기준점은 통로 반대쪽·높은 이웃 반대쪽 모서리(바깥 모서리)다.
-        /// </summary>
-        static CastleKitPlacement CornerStair(Vector2Int cell, int face, int armFace, float size, float y)
-        {
-            Vector2Int d = BattlementRules.Directions[face], a = BattlementRules.Directions[armFace];
-            var arm = new Vector3(a.x, 0f, a.y);
-            var up = new Vector3(d.x, 0f, d.y);
-            float yaw = Mathf.Atan2(-arm.z, arm.x) * Mathf.Rad2Deg;
-            Vector3 localZ = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            bool mirror = Vector3.Dot(localZ, up) > 0f;
-            float half = size * 0.5f;
-            var center = new Vector3((cell.x + 0.5f) * size, y, (cell.y + 0.5f) * size);
-            // 위 계단 끝이 높은 이웃 칸 끝에 닿도록 기준점을 높은 쪽 칸 끝에서 한 모듈 뒤에 둔다(칸이 모듈과 같으면 바깥 모서리).
-            // 칸이 더 넓으면 바깥쪽 뒤와 들어오는 통로 쪽(아래 계단 발치 앞)에 바닥이 남는다(SIEGE-35).
-            return new CastleKitPlacement(CastleKitPiece.CornerStairs, cell, center - arm * half + up * (half - module), yaw, mirror);
-        }
-
         // 면 양 끝(성 좌표, 높이 0). 면 순서: 0 북(+z), 1 동(+x), 2 남(−z), 3 서(−x).
-        static void FaceEnds(Vector2Int cell, int face, float size, out Vector3 start, out Vector3 end)
+        internal static void FaceEnds(Vector2Int cell, int face, float size, out Vector3 start, out Vector3 end)
         {
             float x0 = cell.x * size, x1 = (cell.x + 1) * size, z0 = cell.y * size, z1 = (cell.y + 1) * size;
             switch (face)
