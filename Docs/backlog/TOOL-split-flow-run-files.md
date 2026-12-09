@@ -1,9 +1,9 @@
 ---
 id: TOOL-split-flow-run-files
 title: Split Large Flow & Run Files
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: feature/tool-split-flow-run-files
 area: TOOL
 depends_on: [TOOL-runtime-layering]
 created: 2026-12-09
