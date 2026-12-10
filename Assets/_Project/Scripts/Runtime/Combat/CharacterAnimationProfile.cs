@@ -50,6 +50,42 @@ namespace ProjectNeo.Combat
         [SerializeField, Min(0f)] float landingSeconds = 0.18f;
         [SerializeField, Min(0f)] float airBlendSeconds = 0.08f;
         [SerializeField, Min(0.1f)] float maximumGaitSpeed = 7.27f;
+        [Header("사다리 오르기 (ART-11)")]
+        [Tooltip("오르기 반복 클립이 오르는 속도(m/s). 0이면 오르기 동작이 없는 묶음이다. 설정 메뉴가 잰다.")]
+        [SerializeField, Min(0f)] float climbUpSpeed;
+        [Tooltip("내리기 반복 클립이 내려가는 속도(m/s). 설정 메뉴가 잰다.")]
+        [SerializeField, Min(0f)] float climbDownSpeed;
+        [Tooltip("이 세로 속도(m/s) 아래면 사다리에 매달려 멈춘 자세를 보인다.")]
+        [SerializeField, Min(0f)] float climbStillSpeed = 0.05f;
+        [Tooltip("오르기 클립 재생 배율의 아래·위 한계.")]
+        [SerializeField, Min(0.05f)] float minimumClimbRate = 0.5f;
+        [SerializeField, Min(0.05f)] float maximumClimbRate = 2.5f;
+        [Tooltip("오르기 클립에서 발끝이 몸 기준점 앞으로 나간 거리(사람 비율 1 기준). 모델을 그만큼 사다리 바깥으로 물린다. 설정 메뉴가 잰다.")]
+        [SerializeField, Min(0f)] float climbReach;
+        [Tooltip("사다리 중심선에서 디딤면까지 더 띄우는 거리(m, 사다리 두께의 절반 정도).")]
+        [SerializeField, Min(0f)] float climbSurfaceOffset = 0.06f;
+        [Tooltip("떨어지는 동안 공중 자세(Fall 상태)를 보이는지. 플레이어는 자체 공중 동작을 쓴다.")]
+        [SerializeField] bool fallPose;
+
+        public bool HasClimbMotion => climbUpSpeed > 0f && climbDownSpeed > 0f;
+        public float ClimbUpSpeed => climbUpSpeed;
+        public float ClimbDownSpeed => climbDownSpeed;
+        public float ClimbStillSpeed => climbStillSpeed;
+        public float MinimumClimbRate => minimumClimbRate;
+        public float MaximumClimbRate => maximumClimbRate;
+        public bool HasFallPose => fallPose;
+        public float ClimbReach => climbReach;
+        public float ClimbSurfaceOffset => climbSurfaceOffset;
+
+        /// <summary>설정 메뉴가 잰 오르기·내리기 클립 속도(m/s)와 발끝 거리(사람 비율 1 기준)를 넣는다. 속도가 0이면 오르기 동작을 끈다.</summary>
+        public void SetClimbMotion(float upSpeed, float downSpeed, float reach)
+        {
+            climbUpSpeed = Mathf.Max(0f, upSpeed);
+            climbDownSpeed = Mathf.Max(0f, downSpeed);
+            climbReach = Mathf.Max(0f, reach);
+        }
+
+        public void SetFallPose(bool enabled) => fallPose = enabled;
 
         public bool PlayerLocomotion => playerLocomotion;
         public float AirGroundGraceSeconds => airGroundGraceSeconds;

@@ -33,6 +33,12 @@ namespace ProjectNeo.Combat
         public const string SheatheState = "Sheathe";
         public const string BlockState = "Block";
         public const string BlockHitState = "BlockHit";
+        /// <summary>사다리 오르기 블렌드(내리기 -1 · 매달림 0 · 오르기 +1, ART-11).</summary>
+        public const string ClimbState = "Climb";
+        /// <summary>떨어지는 공중 자세. 플레이어 공중 동작과 같은 이름이다(ART-11).</summary>
+        public const string FallState = PlayerAirAnimation.Fall;
+        public const string ClimbDirectionParameter = "ClimbDirection";
+        public const string ClimbRateParameter = "ClimbRate";
         public static string AttackState(int index) => "Attack" + index;
         public static string DeathState(int index) => "Death" + index;
 
@@ -44,6 +50,12 @@ namespace ProjectNeo.Combat
         static readonly int MoveZ = Animator.StringToHash(MoveZParameter);
         static readonly int AimPitch = Animator.StringToHash(AimPitchParameter);
         static readonly int ActionSpeed = Animator.StringToHash(ActionSpeedParameter);
+        static readonly int ClimbDirection = Animator.StringToHash(ClimbDirectionParameter);
+        static readonly int ClimbRate = Animator.StringToHash(ClimbRateParameter);
+        const float ClimbDamping = 0.12f;
+        const float ClimbBlendSeconds = 0.15f;
+        // 사다리에 매달릴 때 모델을 성벽 쪽으로 돌리는 속도(도/초).
+        const float ClimbTurnSpeed = 720f;
         const float BlockBlendSeconds = 0.12f;
         const float SpeedDamping = 0.1f;
         const float AimDamping = 0.15f;
@@ -92,6 +104,16 @@ namespace ProjectNeo.Combat
         int baseState;
         bool blockHitPlaying;
         bool dead;
+        // 사다리 오르기(ART-11): 오르는 동안 손에서 숨긴 무기·방패와 낙하 상태 부품.
+        bool climbing;
+        Transform climbHiddenWeapon;
+        GameObject climbHiddenShield;
+        IFallState fall;
+        int nextFallLookup;
+        Vector3 modelRestLocal;
+        float climbSetback;
+        // 모델을 사다리 앞으로 물리고 되돌리는 속도(m/s).
+        const float ClimbSetbackSpeed = 1.5f;
         int detailPhase;
         static int nextDetailPhase;
 
@@ -131,6 +153,7 @@ namespace ProjectNeo.Combat
             ai = actor.GetComponent<UnitCombatAI>();
             cues = actor.GetComponent<IAnimationCueSource>();
             animator.applyRootMotion = false;
+            modelRestLocal = animator.transform.localPosition;
             hasActionSpeed = HasActionSpeed();
             if (animator.isHuman)
             {
@@ -178,6 +201,8 @@ namespace ProjectNeo.Combat
 
         /// <summary>겨누는 유닛 대신 쓰는 조준 지점(COMBAT-20 플레이어). 없으면 null.</summary>
         public Vector3? AimPointOverride { get; set; }
+        /// <summary>사다리 오르기 동작 중인지(ART-11).</summary>
+        public bool Climbing => climbing;
         /// <summary>근접 모델이 활을 들고 있는지(COMBAT-20).</summary>
         public bool HoldsBow => meleeProfile != null;
 
@@ -186,6 +211,7 @@ namespace ProjectNeo.Combat
             Vector3 bowEuler, IAnimationCueSource source, float startAimOffset = float.NaN)
         {
             if (dead || HoldsBow || profile == null || controller == null || bowProfile == null) return;
+            ResetClimbPose();
             meleeController = animator.runtimeAnimatorController;
             meleeProfile = profile;
             meleeWeapon = weapon;
@@ -217,6 +243,7 @@ namespace ProjectNeo.Combat
         public void HoldMelee()
         {
             if (dead || !HoldsBow) return;
+            ResetClimbPose();
             if (bowInstance != null) Destroy(bowInstance);
             bowInstance = null;
             weapon = meleeWeapon;
@@ -293,6 +320,8 @@ namespace ProjectNeo.Combat
             if (profile == null) return;
             if (profile.PlayerLocomotion)
                 animator.SetFloat(GaitRateParameter, Mathf.Max(1f, velocity.magnitude / profile.MaximumGaitSpeed));
+            // 사다리 위에서는 오르기 동작만 보이고 상체 동작·활·칼집 처리를 쉰다(ART-11).
+            if (UpdateClimb(deltaTime)) return;
 
             bool holdsDrawnBow = cues != null && cues.HoldsDrawnBow;
             bool engaged = CharacterAnimationRules.IsEngaged(Time.time - lastAttackTime, profile.EngagedSeconds, holdsDrawnBow) || WantsBlock;
@@ -377,6 +406,8 @@ namespace ProjectNeo.Combat
                 ? playerAir.Tick(Time.deltaTime, player.IsGrounded, player.IsJumping, player.VerticalSpeed,
                     !player.isActiveAndEnabled || player.IsMovementSuspended,
                     profile.AirGroundGraceSeconds, profile.LandingSeconds) : null;
+            // 사다리에서 떨어지거나 성벽이 무너져 떨어지는 유닛은 공중 자세를 보인다(ART-11).
+            if (air == null && !profile.PlayerLocomotion && profile.HasFallPose && IsFalling()) air = FallState;
             string state = air ?? (!profile.GroundLocomotion ? HoverState
                 : (Crouched || actor.IsCrouched || (player != null && player.IsCrouching)) && profile.Crouch ? CrouchState
                 : engaged && profile.CombatIdle ? CombatLocomotionState
@@ -385,6 +416,120 @@ namespace ProjectNeo.Combat
             if (hash == baseState) return;
             baseState = hash;
             CrossFade(state, BaseLayer, profile.PlayerLocomotion ? profile.AirBlendSeconds : profile.CrossFadeSeconds);
+        }
+
+        // 낙하 부품은 생성 뒤에 붙는 경우가 있어(적 생성기), 없으면 가끔 다시 찾는다.
+        bool IsFalling()
+        {
+            if (fall == null && Time.frameCount >= nextFallLookup)
+            {
+                fall = actor.GetComponent<IFallState>();
+                nextFallLookup = Time.frameCount + 30;
+            }
+            return fall != null && fall.IsFalling;
+        }
+
+        /// <summary>
+        /// 사다리 오르기 동작(ART-11). 전투 몸통이 사다리에 있으면 기본 레이어를 오르기 블렌드로 바꾸고,
+        /// 세로 속도로 방향(오르기·매달림·내리기)과 재생 배율을 맞춘다. 오르는 중이면 true.
+        /// </summary>
+        bool UpdateClimb(float deltaTime)
+        {
+            bool wants = actor.IsOnLadder && profile.HasClimbMotion;
+            if (wants != climbing)
+            {
+                if (wants) EnterClimb();
+                else ExitClimb();
+            }
+            if (!climbing) return false;
+            float speed = actor.LadderClimbSpeed;
+            animator.SetFloat(ClimbDirection, LadderClimbAnimationRules.Direction(speed, profile.ClimbStillSpeed), ClimbDamping, deltaTime);
+            animator.SetFloat(ClimbRate, LadderClimbAnimationRules.PlaybackRate(speed, profile.ClimbStillSpeed,
+                profile.ClimbUpSpeed, profile.ClimbDownSpeed, profile.MinimumClimbRate, profile.MaximumClimbRate), ClimbDamping, deltaTime);
+            return true;
+        }
+
+        void EnterClimb()
+        {
+            climbing = true;
+            // 남은 공격 준비·막기·뽑기 동작을 끊고 상체를 비운다. 사다리 위에서는 공격이 시작되지 않는다.
+            readyClip = -1;
+            readyFreezeAt = swingSpeedResetAt = actionEndsAt = float.NegativeInfinity;
+            weaponSwapAt = float.PositiveInfinity;
+            SetActionSpeed(1f);
+            Blocking = blockHitPlaying = false;
+            if (bow != null && animator.layerCount > BowLegsLayer)
+            {
+                bowLegsWeight = 0f;
+                animator.SetLayerWeight(BowLegsLayer, 0f);
+            }
+            bowTarget = null;
+            playerAir.Reset();
+            float speed = actor.LadderClimbSpeed;
+            animator.SetFloat(ClimbDirection, LadderClimbAnimationRules.Direction(speed, profile.ClimbStillSpeed));
+            animator.SetFloat(ClimbRate, 1f);
+            CrossFade(EmptyState, ActionLayer, ClimbBlendSeconds);
+            CrossFade(ClimbState, BaseLayer, ClimbBlendSeconds);
+            baseState = Animator.StringToHash(ClimbState);
+            ShowClimbHands(false);
+        }
+
+        // 사다리 위에서 무기를 바꾸면(활↔칼) 숨긴 손을 먼저 되돌리고, 다음 Update가 새 동작 묶음으로 오르기를 다시 시작한다.
+        void ResetClimbPose()
+        {
+            if (!climbing) return;
+            climbing = false;
+            ShowClimbHands(true);
+        }
+
+        void ExitClimb()
+        {
+            climbing = false;
+            ShowClimbHands(true);
+            // 다음 UpdateBase가 이동·공중 자세로 섞어 돌아간다.
+            baseState = 0;
+            modelYaw = 0f;
+            animator.transform.localRotation = Quaternion.identity;
+        }
+
+        // 사다리 클립은 몸 앞의 수직 사다리를 디딘다. 전투 몸통은 사다리 중심선에 있으므로 모델만 바깥으로 물리고, 내려오면 천천히 되돌린다.
+        void UpdateClimbSetback()
+        {
+            Transform model = animator.transform;
+            float goal = climbing && profile != null
+                ? LadderClimbAnimationRules.ModelSetback(profile.ClimbReach, animator.humanScale, model.lossyScale.y, profile.ClimbSurfaceOffset)
+                : 0f;
+            if (goal == 0f && climbSetback == 0f) return;
+            climbSetback = Mathf.MoveTowards(climbSetback, goal, ClimbSetbackSpeed * Time.deltaTime);
+            Vector3 rest = model.parent != null ? model.parent.TransformPoint(modelRestLocal) : modelRestLocal;
+            model.position = rest - actor.LadderFacing * climbSetback;
+        }
+
+        // 가로대를 잡는 손과 사다리 옆으로 튀어나오는 허리의 무기·방패를 숨기고, 내려오면 다시 보인다.
+        void ShowClimbHands(bool show)
+        {
+            if (!show)
+            {
+                climbHiddenWeapon = weapon != null && weapon.gameObject.activeSelf ? weapon : null;
+                if (climbHiddenWeapon != null) climbHiddenWeapon.gameObject.SetActive(false);
+                climbHiddenShield = ShowsShield ? shield : null;
+                if (climbHiddenShield != null) climbHiddenShield.SetActive(false);
+                return;
+            }
+            if (climbHiddenWeapon != null) climbHiddenWeapon.gameObject.SetActive(true);
+            if (climbHiddenShield != null) climbHiddenShield.SetActive(true);
+            climbHiddenWeapon = null;
+            climbHiddenShield = null;
+        }
+
+        // 사다리에 매달린 몸은 성벽 쪽 가로대를 본다. 전투 몸통 방향(플레이어 시선)과 관계없이 모델만 돌린다.
+        void FaceLadder()
+        {
+            Vector3 facing = actor.LadderFacing;
+            if (facing.sqrMagnitude < 0.0001f) return;
+            Transform model = animator.transform;
+            model.rotation = Quaternion.RotateTowards(model.rotation, Quaternion.LookRotation(facing, Vector3.up),
+                ClimbTurnSpeed * Time.deltaTime);
         }
 
         /// <summary>
@@ -451,6 +596,8 @@ namespace ProjectNeo.Combat
         /// </summary>
         void LateUpdate()
         {
+            if (!dead) UpdateClimbSetback();
+            if (climbing && !dead && animator.enabled) { FaceLadder(); return; }
             if (bow == null || dead || !animator.enabled || bowHand == null || stringHand == null) return;
             if (ai != null && ai.LodTier == AILodTier.Lod2 && !ai.InViewCone && !sampleAimNextFrame) return;
             if (bow.Phase == BowDrawPhase.Holding || sampleAimNextFrame)
@@ -620,7 +767,8 @@ namespace ProjectNeo.Combat
 
         void OnHit()
         {
-            if (profile == null || dead) return;
+            // 사다리에 매달린 동안은 가로대를 놓는 맞는 동작을 보이지 않는다(번쩍임만, ART-11).
+            if (profile == null || dead || climbing) return;
             // 맞으면 준비한 공격이 풀린다(COMBAT-23, 배너로드식). 맞는 동작을 보인다.
             if (readyClip >= 0)
             {
@@ -640,7 +788,7 @@ namespace ProjectNeo.Combat
         // 패리당한 경직(COMBAT-22): 하던 공격 동작을 끊고 맞는 동작을 보인다.
         void OnStaggered()
         {
-            if (profile == null || dead) return;
+            if (profile == null || dead || climbing) return;
             readyClip = -1;
             SetActionSpeed(1f);
             swingSpeedResetAt = float.NegativeInfinity;
@@ -675,6 +823,12 @@ namespace ProjectNeo.Combat
                 return;
             }
             dead = true;
+            // 사다리에서 죽으면 숨긴 무기를 다시 보이고 사망 동작으로 넘어간다(무기는 아래에서 떨어뜨린다, ART-11).
+            if (climbing)
+            {
+                climbing = false;
+                ShowClimbHands(true);
+            }
             // 죽을 때마다 사망 동작을 무작위로 고른다.
             int variant = AnimationRandom.NextInt(profile.DeathCount);
             animator.CrossFadeInFixedTime(DeathState(variant), 0.1f, BaseLayer);

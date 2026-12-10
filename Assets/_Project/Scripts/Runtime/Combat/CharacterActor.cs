@@ -91,9 +91,21 @@ namespace ProjectNeo.Combat
         public bool IsOnLadder { get; private set; }
         /// <summary>적중 효과의 이동불가. 공격 경직과 별개이며 이동 처리만 읽는다.</summary>
         public bool IsMovementLocked { get; internal set; }
+        /// <summary>사다리에서 오르내리는 세로 속도(m/s, 위 +). 밀리거나 멈추면 0. 외형 전용(ART-11).</summary>
+        public float LadderClimbSpeed { get; private set; }
+        /// <summary>사다리에 매달린 몸이 바라볼 수평 방향(성벽 쪽). 외형 전용(ART-11).</summary>
+        public Vector3 LadderFacing { get; private set; }
+        /// <summary>사다리 이동 부품이 매 프레임 알려 준다. 판정에는 쓰지 않는다(ART-11).</summary>
+        public void SetLadderClimb(float verticalSpeed, Vector3 facing)
+        {
+            LadderClimbSpeed = verticalSpeed;
+            facing.y = 0f;
+            if (facing.sqrMagnitude > 0.0001f) LadderFacing = facing.normalized;
+        }
         public void SetOnLadder(bool value)
         {
             IsOnLadder = value;
+            LadderClimbSpeed = 0f;
             if (!value) return;
             pendingImpact = false;
             // 웅크린 채 사다리에 오르지 않는다(COMBAT-10). 사다리 중에는 AI의 웅크리기 판단이 돌지 않는다.

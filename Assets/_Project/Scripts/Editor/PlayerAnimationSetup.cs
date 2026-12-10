@@ -49,6 +49,8 @@ namespace ProjectNeo.Editor
                 settings.ApplyModifiedPropertiesWithoutUndo();
             }
             AssetDatabase.SaveAssets();
+            // 플레이어 묶음에도 사다리 오르기를 더한다(ART-11).
+            LadderClimbAnimationSetup.Apply();
         }
 
         static void Build(string style, string controllerPath, string profilePath)

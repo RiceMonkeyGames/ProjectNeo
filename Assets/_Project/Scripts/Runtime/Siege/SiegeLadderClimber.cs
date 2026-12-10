@@ -198,17 +198,20 @@ namespace ProjectNeo.Siege
             brain.CurrentMode = SiegeAttackerBrain.Mode.Climbing;
             climbProgress = 0f;
             climbStart = brain.transform.position;
+            ReportClimb(brain, 0f);
             brain.Ai.enabled = false;
             brain.Agent.enabled = false;
         }
 
         internal void UpdateClimb(SiegeAttackerBrain brain)
         {
-            if (brain.Actor.IsMovementLocked) { FollowTilt(brain); return; }
+            if (brain.Actor.IsMovementLocked) { ReportClimb(brain, 0f); FollowTilt(brain); return; }
             if (ladder == null) { Drop(brain); return; }
-            if (ladder.State.PushProgress > 0f) { FollowTilt(brain); return; }
+            if (ladder.State.PushProgress > 0f) { ReportClimb(brain, 0f); FollowTilt(brain); return; }
+            float before = brain.transform.position.y;
             climbProgress += Time.deltaTime / ladder.ClimbSeconds;
             FollowTilt(brain);
+            ReportClimb(brain, Time.deltaTime > 0f ? (brain.transform.position.y - before) / Time.deltaTime : 0f);
             brain.Face(-ladder.OutwardWorld);
             if (climbProgress < 1f) return;
             if (!NavMesh.SamplePosition(ladder.TopPoint, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)
@@ -226,6 +229,12 @@ namespace ProjectNeo.Siege
             ai.SetDirective(UnitDirective.Engage);
             brain.CurrentMode = SiegeAttackerBrain.Mode.Deciding;
             brain.Think = 0f;
+        }
+
+        // 오르기 외형(ART-11)에 세로 속도와 성벽 쪽 방향을 알린다. 판정에는 쓰지 않는다.
+        void ReportClimb(SiegeAttackerBrain brain, float verticalSpeed)
+        {
+            if (ladder != null) brain.Actor.SetLadderClimb(verticalSpeed, -ladder.OutwardWorld);
         }
 
         /// <summary>등반 진행도는 유지하면서 현재 사다리 기울기를 따라간다.</summary>
