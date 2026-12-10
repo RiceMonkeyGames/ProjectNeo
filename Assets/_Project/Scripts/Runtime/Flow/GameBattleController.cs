@@ -1,15 +1,11 @@
-using System.Collections;
 using System.Collections.Generic;
 using ProjectNeo.Combat;
-using ProjectNeo.Core;
-using ProjectNeo.Morale;
 using ProjectNeo.Run;
 using ProjectNeo.Siege;
 using ProjectNeo.Squads;
 using ProjectNeo.Stages;
 using ProjectNeo.Walls;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace ProjectNeo.Flow
 {
@@ -24,11 +20,10 @@ namespace ProjectNeo.Flow
         [SerializeField] FallSettings fallSettings;
         // 사다리 적이 들고 나올 사다리의 꺼진 원본(SIEGE-37). 전투마다 적 수만큼 복제한다.
         [SerializeField] SiegeLadder ladderTemplate;
+
         readonly List<SiegeAttacker> enemies = new List<SiegeAttacker>();
-        readonly Dictionary<Behaviour, bool> frozen = new Dictionary<Behaviour, bool>();
-        readonly List<Behaviour> freezeOrder = new List<Behaviour>();
-        readonly HashSet<SiegeAttacker> retreated = new HashSet<SiegeAttacker>();
-        readonly Dictionary<SiegeAttacker, Vector3> retreatTargets = new Dictionary<SiegeAttacker, Vector3>();
+        readonly BattleFreezeController freeze = new BattleFreezeController();
+        readonly BattleRetreatController retreat = new BattleRetreatController();
         // 처치 수를 적 종류별로 세기 위한 적 ID. 지금은 적 프리팹 이름을 쓴다.
         readonly Dictionary<SiegeAttacker, string> enemyIds = new Dictionary<SiegeAttacker, string>();
         // 웨이브(B-7.1). 적은 준비 단계에 모두 꺼진 채로 만들어 두고, 시간표가 내보낼 때 웨이브 단위로 켠다.
@@ -48,6 +43,9 @@ namespace ProjectNeo.Flow
         GameRunLink runLink;
         Transform enemyRoot;
         bool battleRunning;
+        GameSquadMorale morale;
+        Camera skillCamera;
+
         /// <summary>이번 전투의 적 편성. 스테이지 에셋 또는 단일 적 목록에서 만든다.</summary>
         public EncounterPlan Plan => plan;
         /// <summary>
@@ -92,6 +90,135 @@ namespace ProjectNeo.Flow
         public SiegeLadder LadderTemplate => ladderTemplate;
         /// <summary>런 데이터 연결(C-1~2). 씬 유닛의 런 번호와 이번 전투 입력을 읽을 때 쓴다.</summary>
         public GameRunLink RunLink => runLink ??= CreateRunLink();
+        /// <summary>아군 부대 사기 연결(B-8.2). 사기 설정이 없으면 null.</summary>
+        public GameSquadMorale Morale => morale;
+        public int BattleNumber { get; private set; }
+        public bool IsRunning => battleRunning;
+        public bool IsRetreating => retreat.IsRetreating;
+        public int RetreatedCount => retreat.RetreatedCount;
+        public bool CanStart => flow != null && flow.Phase == GamePhase.Preparation
+            && !world.IsRebuilding && !world.RebuildPending && !freeze.HasFrozen
+            && player.Health != null && !player.Health.IsDead;
+
+        public bool GateDestroyed
+        {
+            get
+            {
+                foreach (PlacedStructure piece in world.Structures)
+                    if (piece != null && piece.Placement.Definition.Kind == BuildPieceKind.Gate
+                        && piece.Health != null && !piece.Health.IsDead) return false;
+                return true;
+            }
+        }
+
+        /// <summary>남은 성문 체력 합과 최대 체력 합(UI-13 전투 상황판). 성문이 없으면 둘 다 0.</summary>
+        public void GateHealth(out float current, out float maximum)
+        {
+            current = maximum = 0f;
+            foreach (PlacedStructure piece in world.Structures)
+                if (piece != null && piece.Placement.Definition.Kind == BuildPieceKind.Gate && piece.Health != null)
+                {
+                    maximum += piece.Health.Maximum;
+                    if (!piece.Health.IsDead) current += Mathf.Max(0f, piece.Health.Current);
+                }
+        }
+
+        public int AlliesAlive
+        {
+            get { int count = 0; for (int i = 0; i < commander.Squads.Count; i++) count += commander.AliveCount(i); return count; }
+        }
+        /// <summary>남은 적 전체: 전장에 있는 적과 아직 나오지 않은 적.</summary>
+        public int EnemiesAlive => CountEnemies(true);
+        /// <summary>이미 나와서 전장에 살아 있는 적.</summary>
+        public int EnemiesOnField => CountEnemies(false);
+
+        /// <summary>전투·공성·분대 효과음(AUDIO-02).</summary>
+        public BattleSfxPresenter Sfx { get; private set; }
+        /// <summary>준비 단계 효과음(AUDIO-02).</summary>
+        public PrepSfxPresenter PrepSfx { get; private set; }
+        /// <summary>전투 효과 연출(ART-10). 효과 묶음이 없으면 null.</summary>
+        public BattleVfxPresenter Vfx { get; private set; }
+        /// <summary>플레이어 활(COMBAT-20). 활 수치가 없으면 null.</summary>
+        public PlayerBow Bow { get; private set; }
+        /// <summary>플레이어 방패 방어(COMBAT-21). 방어 수치가 없으면 null.</summary>
+        public PlayerGuard Guard { get; private set; }
+        /// <summary>플레이어 방향 근접 공격(COMBAT-23). 설정이 없으면 null.</summary>
+        public PlayerMelee Melee { get; private set; }
+        public ProjectNeo.UI.PlayerMeleeHud MeleeHud { get; private set; }
+        /// <summary>방패 방어 호(COMBAT-21).</summary>
+        public ProjectNeo.UI.PlayerGuardHud GuardHud { get; private set; }
+        /// <summary>화살 수 HUD(COMBAT-20).</summary>
+        public ProjectNeo.UI.PlayerArrowHud ArrowHud { get; private set; }
+        /// <summary>액티브 스킬 입력과 칸 구성(COMBAT-06). 플레이어가 없으면 null.</summary>
+        public GameSkills Skills { get; private set; }
+        /// <summary>플레이어 스킬 칸 HUD(COMBAT-06).</summary>
+        public ProjectNeo.UI.SkillHud SkillHud { get; private set; }
+        /// <summary>보스 체력바(SIEGE-09).</summary>
+        public ProjectNeo.UI.BossHealthHud BossHud { get; private set; }
+        /// <summary>전투 상황판(UI-13): 웨이브 머리 판과 아군·성문 칩.</summary>
+        public ProjectNeo.UI.BattleStatusHud StatusHud { get; private set; }
+        /// <summary>준비 단계 성문 열기(PREP-05).</summary>
+        public GamePrepGate PrepGate { get; private set; }
+        /// <summary>전투 중 소모품 사용(PREP-04).</summary>
+        public GameConsumables Consumables { get; private set; }
+        /// <summary>퍽 창(META-09). 퍽 트리가 없으면 null.</summary>
+        public GamePerkWindow PerkWindow { get; private set; }
+        /// <summary>준비 단계 Esc 메뉴(FLOW-04).</summary>
+        public GamePauseMenu PauseMenu { get; private set; }
+
+        /// <summary>이 씬의 승천 단계 표(RunStart.asset의 RunConfig.Ascension). 없으면 승천을 쓰지 않는다.</summary>
+        public AscensionTable AscensionTable
+        {
+            get
+            {
+                var build = GetComponent<GameBuildEconomy>();
+                return build != null && build.StartConfig != null ? build.StartConfig.Ascension : null;
+            }
+        }
+
+        /// <summary>엔딩에서 새로 열린 승천 단계. 열린 것이 없으면 0(FLOW-03).</summary>
+        public int AscensionUnlockedAtEnding { get; private set; }
+
+        internal void SetMorale(GameSquadMorale value) => morale = value;
+        internal void SetPrepGate(GamePrepGate value) => PrepGate = value;
+        internal void SetConsumables(GameConsumables value) => Consumables = value;
+        internal void SetPerkWindow(GamePerkWindow value) => PerkWindow = value;
+        internal void SetPauseMenu(GamePauseMenu value) => PauseMenu = value;
+        internal void SetBossHud(ProjectNeo.UI.BossHealthHud value) => BossHud = value;
+        internal void SetStatusHud(ProjectNeo.UI.BattleStatusHud value) => StatusHud = value;
+        internal void SetBow(PlayerBow bow, ProjectNeo.UI.PlayerArrowHud hud) { Bow = bow; ArrowHud = hud; }
+        internal void SetGuard(PlayerGuard guard, ProjectNeo.UI.PlayerGuardHud hud) { Guard = guard; GuardHud = hud; }
+        internal void SetMelee(PlayerMelee melee, ProjectNeo.UI.PlayerMeleeHud hud) { Melee = melee; MeleeHud = hud; }
+        internal void SetSkills(GameSkills skills, ProjectNeo.UI.SkillHud hud) { Skills = skills; SkillHud = hud; }
+        internal void SetVfx(BattleVfxPresenter value) => Vfx = value;
+        internal void SetSfx(BattleSfxPresenter battle, PrepSfxPresenter prep) { Sfx = battle; PrepSfx = prep; }
+
+        // 스킬 조준은 분대 지시와 같은 화면 가운데를 쓴다.
+        internal Camera ResolveSkillCamera()
+        {
+            if (skillCamera != null) return skillCamera;
+            SquadCommandInput input = FindAnyObjectByType<SquadCommandInput>();
+            skillCamera = input != null && input.View != null ? input.View : Camera.main;
+            return skillCamera;
+        }
+
+        public void Configure(ConstructionWorld castle, GameBattleSettings config, SquadCommandCenter center,
+            CharacterActor playerActor, FallSettings falling, SiegeLadder carriedLadderTemplate)
+        {
+            world = castle; settings = config; commander = center; player = playerActor; fallSettings = falling; ladderTemplate = carriedLadderTemplate;
+        }
+
+        void Awake()
+        {
+            flow = GameSession.Flow;
+            enemyRoot = new GameObject("BattleEnemies").transform;
+            enemyRoot.SetParent(transform, false);
+            BattleRuntimeSetup.AttachComponents(this, flow, world, settings, commander, player);
+        }
+
+        void OnEnable() { flow.PhaseChanged += OnPhaseChanged; GameSession.Quitting += SaveRunOnQuit; }
+        void OnDisable() { flow.PhaseChanged -= OnPhaseChanged; GameSession.Quitting -= SaveRunOnQuit; }
+        void Start() => OnPhaseChanged(flow.Phase);
 
         // 런 저장·이어 하기(FLOW-02)에 필요한 것을 붙여 만든다. ID 목록이 없으면 저장도 이어 하기도 하지 않는다.
         GameRunLink CreateRunLink()
@@ -123,288 +250,81 @@ namespace ProjectNeo.Flow
         {
             if (flow != null && flow.Phase == GamePhase.Preparation) SaveRun(RunSaveTrigger.QuitDuringPreparation);
         }
-        /// <summary>아군 부대 사기 연결(B-8.2). 사기 설정이 없으면 null.</summary>
-        public GameSquadMorale Morale => morale;
-        GameSquadMorale morale;
-        public int BattleNumber { get; private set; }
-        public bool IsRunning => battleRunning;
-        public bool IsRetreating { get; private set; }
-        public int RetreatedCount => retreated.Count;
-        public bool CanStart => flow != null && flow.Phase == GamePhase.Preparation
-            && !world.IsRebuilding && !world.RebuildPending && frozen.Count == 0
-            && player.Health != null && !player.Health.IsDead;
-        public bool GateDestroyed
-        {
-            get
-            {
-                foreach (PlacedStructure piece in world.Structures)
-                    if (piece != null && piece.Placement.Definition.Kind == BuildPieceKind.Gate
-                        && piece.Health != null && !piece.Health.IsDead) return false;
-                return true;
-            }
-        }
-        /// <summary>남은 성문 체력 합과 최대 체력 합(UI-13 전투 상황판). 성문이 없으면 둘 다 0.</summary>
-        public void GateHealth(out float current, out float maximum)
-        {
-            current = maximum = 0f;
-            foreach (PlacedStructure piece in world.Structures)
-                if (piece != null && piece.Placement.Definition.Kind == BuildPieceKind.Gate && piece.Health != null)
-                {
-                    maximum += piece.Health.Maximum;
-                    if (!piece.Health.IsDead) current += Mathf.Max(0f, piece.Health.Current);
-                }
-        }
-        public int AlliesAlive
-        {
-            get { int count = 0; for (int i = 0; i < commander.Squads.Count; i++) count += commander.AliveCount(i); return count; }
-        }
-        /// <summary>남은 적 전체: 전장에 있는 적과 아직 나오지 않은 적.</summary>
-        public int EnemiesAlive => CountEnemies(true);
-        /// <summary>이미 나와서 전장에 살아 있는 적.</summary>
-        public int EnemiesOnField => CountEnemies(false);
-        int CountEnemies(bool includePending)
-        {
-            int count = 0;
-            foreach (SiegeAttacker enemy in enemies)
-                if (enemy != null && !retreated.Contains(enemy) && (includePending || !unreleased.Contains(enemy)))
-                {
-                    var actor = enemy.GetComponent<CharacterActor>();
-                    if (actor.Health == null || !actor.Health.IsDead) count++;
-                }
-            return count;
-        }
-
-        public void Configure(ConstructionWorld castle, GameBattleSettings config, SquadCommandCenter center,
-            CharacterActor playerActor, FallSettings falling, SiegeLadder carriedLadderTemplate)
-        { world = castle; settings = config; commander = center; player = playerActor; fallSettings = falling; ladderTemplate = carriedLadderTemplate; }
-
-        void Awake()
-        {
-            flow = GameSession.Flow;
-            enemyRoot = new GameObject("BattleEnemies").transform;
-            enemyRoot.SetParent(transform, false);
-            // 아군 부대 사기(B-8.2). 사기 설정이 있으면 씬 파일을 바꾸지 않고 실행 중에 붙인다. 단계 변화는 스스로 받는다.
-            if (settings != null && settings.Morale != null && commander != null)
-            {
-                morale = gameObject.AddComponent<GameSquadMorale>();
-                morale.Configure(flow, commander, world, settings.Morale, settings.Outward, () => RunLink.State,
-                    new SeededRandom(System.Environment.TickCount));
-            }
-            // 준비 단계 성문 열기(PREP-05). 씬 파일을 바꾸지 않고 실행 중에 붙인다.
-            if (world != null && settings != null)
-            {
-                PrepGate = gameObject.AddComponent<GamePrepGate>();
-                PrepGate.Configure(world, FindAnyObjectByType<GamePhaseView>(), settings.Outward);
-            }
-            // 전투 중 소모품 사용(PREP-04). 씬 파일을 바꾸지 않고 실행 중에 붙인다.
-            if (settings != null && player != null)
-            {
-                Consumables = gameObject.AddComponent<GameConsumables>();
-                Consumables.Configure(flow, settings, player, () => RunLink.State);
-            }
-            // 퍽 창(META-09). Game.unity를 고치지 않고 실행 중에 붙인다. 퍽 트리는 새 런 설정(RunStart)에 있다.
-            var startFacilities = GetComponent<GameFacilities>();
-            ProjectNeo.Meta.PerkTreeCatalog perkTrees = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PerkTrees : null;
-            if (perkTrees != null)
-            {
-                PerkWindow = gameObject.AddComponent<GamePerkWindow>();
-                // 모양(금테 판·글꼴)은 Esc 메뉴와 같은 준비 HUD 공용 모양 값에서 가져온다(UI-13).
-                var perkStyleSource = FindAnyObjectByType<ProjectNeo.UI.PrepSquadCardsHud>();
-                PerkWindow.Configure(FindAnyObjectByType<GamePhaseView>(), perkTrees, perkStyleSource != null ? perkStyleSource.Style : null);
-            }
-            // 준비 단계 Esc 메뉴(FLOW-04). Game.unity를 고치지 않고 실행 중에 붙인다.
-            PauseMenu = gameObject.AddComponent<GamePauseMenu>();
-            // 모양(금테 판·글꼴)은 준비 HUD 공용 모양 값에서 가져온다(UI-07).
-            var squadCards = FindAnyObjectByType<ProjectNeo.UI.PrepSquadCardsHud>();
-            PauseMenu.Configure(FindAnyObjectByType<GamePhaseView>(), squadCards != null ? squadCards.Style : null);
-            // 보스 체력바(SIEGE-09). Game.unity를 고치지 않고 실행 중에 붙인다.
-            BossHud = gameObject.AddComponent<ProjectNeo.UI.BossHealthHud>();
-            BossHud.Configure(this);
-            // 전투 상황판(UI-13 전투 HUD A안): 준비 사이드바 자리의 웨이브 머리 판과 아군·성문 칩. 실행 중에 붙인다.
-            StatusHud = gameObject.AddComponent<ProjectNeo.UI.BattleStatusHud>();
-            StatusHud.Configure(this, squadCards != null ? squadCards.Style : null);
-            // 플레이어 활(COMBAT-20). Game.unity를 고치지 않고 실행 중에 붙인다. 수치는 새 런 설정(RunStart)에 있다.
-            PlayerBowSettings bowSettings = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PlayerBow : null;
-            if (player != null && bowSettings != null)
-            {
-                Bow = gameObject.AddComponent<PlayerBow>();
-                Bow.Configure(flow, bowSettings, player, SkillCamera);
-                ArrowHud = gameObject.AddComponent<ProjectNeo.UI.PlayerArrowHud>();
-                ArrowHud.Configure(Bow);
-            }
-            // 플레이어 방패 방어(COMBAT-21). 활과 같이 실행 중에 붙이고 수치는 새 런 설정(RunStart)에 있다.
-            PlayerGuardSettings guardSettings = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PlayerGuard : null;
-            if (player != null && guardSettings != null)
-            {
-                Guard = gameObject.AddComponent<PlayerGuard>();
-                Guard.Configure(flow, guardSettings, player, FindAnyObjectByType<SquadCommandInput>(FindObjectsInactive.Include));
-                GuardHud = gameObject.AddComponent<ProjectNeo.UI.PlayerGuardHud>();
-                GuardHud.Configure(Guard);
-            }
-            // 플레이어 방향 근접 공격(COMBAT-23). 방패 다음에 붙여 방패를 들면 준비한 공격을 거둔다.
-            PlayerMeleeSettings meleeSettings = startFacilities != null && startFacilities.StartConfig != null ? startFacilities.StartConfig.PlayerMelee : null;
-            if (player != null && meleeSettings != null)
-            {
-                Melee = gameObject.AddComponent<PlayerMelee>();
-                Melee.Configure(flow, meleeSettings, player, Guard);
-                MeleeHud = gameObject.AddComponent<ProjectNeo.UI.PlayerMeleeHud>();
-                MeleeHud.Configure(Melee);
-            }
-            // 액티브 스킬 입력·HUD(COMBAT-06). Game.unity를 고치지 않고 실행 중에 붙인다.
-            if (player != null)
-            {
-                Skills = gameObject.AddComponent<GameSkills>();
-                Skills.Configure(flow, settings, player, commander, morale, () => RunLink, SkillCamera);
-                // 플레이어 스킬은 찍은 전투 트리 퍽으로 배운 것 중 장착한 것(COMBAT-06, Q-72).
-                Skills.PlayerSkills = () => RunLink.State?.PlayerSkills();
-                Skills.HeroAuto = hero => hero.SkillAuto;
-                SkillHud = gameObject.AddComponent<ProjectNeo.UI.SkillHud>();
-                SkillHud.Configure(Skills);
-            }
-            // 전투 효과(ART-10). 효과 묶음은 Resources에 있고, 없으면 효과 없이 진행한다.
-            var vfxCues = Resources.Load<ProjectNeo.Vfx.BattleVfxCueSet>(ProjectNeo.Vfx.BattleVfxCueSet.ResourcePath);
-            if (vfxCues != null)
-            {
-                Vfx = gameObject.AddComponent<BattleVfxPresenter>();
-                Vfx.Configure(vfxCues, player, Guard, Consumables, world);
-            }
-            // 효과음(AUDIO-02). 소리 묶음은 Resources에 있고, 칸이 비어 있으면 그 소리는 내지 않는다.
-            Sfx = gameObject.AddComponent<BattleSfxPresenter>();
-            Sfx.Configure(player, Guard, Consumables, Bow, world, commander, morale);
-            PrepSfx = gameObject.AddComponent<PrepSfxPresenter>();
-            PrepSfx.Configure(() => RunLink.State, startFacilities, FindAnyObjectByType<PreparationInteraction>(FindObjectsInactive.Include),
-                FindAnyObjectByType<PlacementController>(FindObjectsInactive.Include));
-        }
-        /// <summary>전투·공성·분대 효과음(AUDIO-02).</summary>
-        public BattleSfxPresenter Sfx { get; private set; }
-        /// <summary>준비 단계 효과음(AUDIO-02).</summary>
-        public PrepSfxPresenter PrepSfx { get; private set; }
-        /// <summary>전투 효과 연출(ART-10). 효과 묶음이 없으면 null.</summary>
-        public BattleVfxPresenter Vfx { get; private set; }
-        /// <summary>플레이어 활(COMBAT-20). 활 수치가 없으면 null.</summary>
-        public PlayerBow Bow { get; private set; }
-        /// <summary>플레이어 방패 방어(COMBAT-21). 방어 수치가 없으면 null.</summary>
-        public PlayerGuard Guard { get; private set; }
-        /// <summary>플레이어 방향 근접 공격(COMBAT-23). 설정이 없으면 null.</summary>
-        public PlayerMelee Melee { get; private set; }
-        public ProjectNeo.UI.PlayerMeleeHud MeleeHud { get; private set; }
-        /// <summary>방패 방어 호(COMBAT-21).</summary>
-        public ProjectNeo.UI.PlayerGuardHud GuardHud { get; private set; }
-        /// <summary>화살 수 HUD(COMBAT-20).</summary>
-        public ProjectNeo.UI.PlayerArrowHud ArrowHud { get; private set; }
-        /// <summary>액티브 스킬 입력과 칸 구성(COMBAT-06). 플레이어가 없으면 null.</summary>
-        public GameSkills Skills { get; private set; }
-        /// <summary>플레이어 스킬 칸 HUD(COMBAT-06).</summary>
-        public ProjectNeo.UI.SkillHud SkillHud { get; private set; }
-        Camera skillCamera;
-        // 스킬 조준은 분대 지시와 같은 화면 가운데를 쓴다.
-        Camera SkillCamera()
-        {
-            if (skillCamera != null) return skillCamera;
-            SquadCommandInput input = FindAnyObjectByType<SquadCommandInput>();
-            skillCamera = input != null && input.View != null ? input.View : Camera.main;
-            return skillCamera;
-        }
-        /// <summary>보스 체력바(SIEGE-09).</summary>
-        public ProjectNeo.UI.BossHealthHud BossHud { get; private set; }
-        /// <summary>전투 상황판(UI-13): 웨이브 머리 판과 아군·성문 칩.</summary>
-        public ProjectNeo.UI.BattleStatusHud StatusHud { get; private set; }
-        /// <summary>준비 단계 성문 열기(PREP-05).</summary>
-        public GamePrepGate PrepGate { get; private set; }
-        /// <summary>전투 중 소모품 사용(PREP-04).</summary>
-        public GameConsumables Consumables { get; private set; }
-        /// <summary>퍽 창(META-09). 퍽 트리가 없으면 null.</summary>
-        public GamePerkWindow PerkWindow { get; private set; }
-        /// <summary>준비 단계 Esc 메뉴(FLOW-04).</summary>
-        public GamePauseMenu PauseMenu { get; private set; }
-        void OnEnable() { flow.PhaseChanged += OnPhaseChanged; GameSession.Quitting += SaveRunOnQuit; }
-        void OnDisable() { flow.PhaseChanged -= OnPhaseChanged; GameSession.Quitting -= SaveRunOnQuit; }
-        void Start() => OnPhaseChanged(flow.Phase);
 
         void OnPhaseChanged(GamePhase phase)
         {
-            if (phase == GamePhase.Preparation)
-            {
-                battleRunning = false;
-                ClearEnemies();
-                RunLink.OnPreparation();
-                var build = GetComponent<GameBuildEconomy>();
-                // 승천 규칙과 런 길이는 시작 골드·준비 시계·적 편성보다 먼저 정한다(FLOW-03).
-                if (RunLink.State != null && flow.Run != null)
-                {
-                    flow.SetStageCount(settings.Stages != null ? settings.Stages.Count : 0);
-                    RunLink.State.SetupAscension(AscensionTable, flow.Run.AscensionLevel);
-                }
-                // 시작 재화는 첫 저장 전에 정해져야 한다. 되살린 런에는 다시 주지 않는다(FLOW-02).
-                if (build != null && RunLink.State != null) build.OnRunReady(RunLink.WasRestored);
-                // 열린 해금 트랙의 시작 보너스도 첫 저장 전에 준다. 되살린 런에는 다시 주지 않는다(META-07).
-                var facilities = GetComponent<GameFacilities>();
-                if (facilities != null && RunLink.State != null) facilities.OnRunReady(RunLink.WasRestored);
-                // 기본 활(COMBAT-20). 되살린 예전 저장도 처음 한 번 받고, 이미 받았으면 다시 주지 않는다.
-                if (RunLink.State != null && facilities != null && facilities.StartConfig != null && facilities.StartConfig.PlayerBow != null)
-                    RunLink.State.GrantStartingBow(facilities.StartConfig.PlayerBow.StartingBow);
-                // 퍽 특수 효과(전투 시작·부대원 사망)는 이 런의 퍽을 쓴다(META-02).
-                var squadMorale = GetComponent<GameSquadMorale>();
-                if (squadMorale != null && RunLink.State != null) squadMorale.UsePerks(RunLink.State.Perks);
-                // 준비 시계는 저장 전에 이번 준비 예산으로 채운다. 되살린 런은 저장된 시계를 그대로 쓴다(PREP-06).
-                if (build != null && build.StartConfig != null && RunLink.State != null)
-                {
-                    RunLink.State.SetupPrepTime(build.StartConfig.PrepTime);
-                    // 영웅 등급 수치(PREP-10)도 첫 저장 전에 붙인다.
-                    RunLink.State.SetupHeroPromotion(build.StartConfig.HeroPromotion);
-                    // 등급 보너스(플레이어는 최고 등급)가 체력이 만들어진 뒤 최대 체력을 올리므로, 새 런의 첫 준비는 여기서
-                    // 가득 채운다. 전에는 플레이어가 100 / 130으로 시작했다(CONTENT-03에서 발견).
-                    if (!RunLink.WasRestored && RunLink.State.BattlesFought == 0) RunLink.RestoreAllHealth();
-                    RunLink.State.BeginPreparationClockIfNeeded();
-                }
-                // 되살린 런의 작업 주문을 다시 넣고 미완성 무기 표시를 맞춘다(SIEGE-08). 되살린 주문은 한 번만 쓴다.
-                if (build != null && build.Work != null)
-                {
-                    build.Work.OnPreparation(RunLink.Restorer != null ? RunLink.Restorer.RestoredWork : null);
-                    RunLink.Restorer?.RestoredWork.Clear();
-                }
-                // 지난 전투의 사다리는 적과 함께 지우고 새 편성에서 다시 만든다(SIEGE-37).
-                SetCannonsArmed(false);
-                StartCoroutine(RestoreWhenReady());
-                SpawnEnemies();
-                SaveRun(RunSaveTrigger.PreparationStart);
-            }
-            else if (phase == GamePhase.Battle)
-            {
-                battleRunning = true;
-                BattleNumber++;
-                // 전투 입력을 만들기 전에 저장한다. 전투 중에 끄면 이 준비 상태로 돌아온다.
-                SaveRun(RunSaveTrigger.BattleStart);
-                // 남은 작업 주문을 정리한다: 0%는 없애고 환불, 나머지는 진행률만큼 체력(SIEGE-08). 성 기록 전에 한다.
-                GetComponent<GameBuildEconomy>()?.Work?.FinishForBattle();
-                RunLink.OnBattleStart();
-                foreach (SiegeLadder ladder in Ladders) if (ladder != null) ladder.enabled = true;
-                schedule?.Reset();
-                ReleaseDueWaves(0f);
-                SetCannonsArmed(true);
-            }
+            if (phase == GamePhase.Preparation) EnterPreparation();
+            else if (phase == GamePhase.Battle) EnterBattle();
             else if (phase == GamePhase.Reward || phase == GamePhase.RunResult)
             {
                 battleRunning = false;
-                FreezeBattle();
+                freeze.FreezeBattle(gameObject.scene, enemies, player, commander, Ladders, world);
                 // 패배로 런이 끝나면 이어 할 런이 없다.
                 if (phase == GamePhase.RunResult && GameSession.RunSavePolicy.deleteOnDefeat) GameSession.DeleteRunSave();
             }
             else if (phase == GamePhase.Ending) FinishRunAsVictory();
         }
 
-        /// <summary>이 씬의 승천 단계 표(RunStart.asset의 RunConfig.Ascension). 없으면 승천을 쓰지 않는다.</summary>
-        public AscensionTable AscensionTable
+        void EnterPreparation()
         {
-            get
+            battleRunning = false;
+            ClearEnemies();
+            RunLink.OnPreparation();
+            var build = GetComponent<GameBuildEconomy>();
+            // 승천 규칙과 런 길이는 시작 골드·준비 시계·적 편성보다 먼저 정한다(FLOW-03).
+            if (RunLink.State != null && flow.Run != null)
             {
-                var build = GetComponent<GameBuildEconomy>();
-                return build != null && build.StartConfig != null ? build.StartConfig.Ascension : null;
+                flow.SetStageCount(settings.Stages != null ? settings.Stages.Count : 0);
+                RunLink.State.SetupAscension(AscensionTable, flow.Run.AscensionLevel);
             }
+            // 시작 재화는 첫 저장 전에 정해져야 한다. 되살린 런에는 다시 주지 않는다(FLOW-02).
+            if (build != null && RunLink.State != null) build.OnRunReady(RunLink.WasRestored);
+            // 열린 해금 트랙의 시작 보너스도 첫 저장 전에 준다. 되살린 런에는 다시 주지 않는다(META-07).
+            var facilities = GetComponent<GameFacilities>();
+            if (facilities != null && RunLink.State != null) facilities.OnRunReady(RunLink.WasRestored);
+            // 기본 활(COMBAT-20). 되살린 예전 저장도 처음 한 번 받고, 이미 받았으면 다시 주지 않는다.
+            if (RunLink.State != null && facilities != null && facilities.StartConfig != null && facilities.StartConfig.PlayerBow != null)
+                RunLink.State.GrantStartingBow(facilities.StartConfig.PlayerBow.StartingBow);
+            // 퍽 특수 효과(전투 시작·부대원 사망)는 이 런의 퍽을 쓴다(META-02).
+            var squadMorale = GetComponent<GameSquadMorale>();
+            if (squadMorale != null && RunLink.State != null) squadMorale.UsePerks(RunLink.State.Perks);
+            // 준비 시계는 저장 전에 이번 준비 예산으로 채운다. 되살린 런은 저장된 시계를 그대로 쓴다(PREP-06).
+            if (build != null && build.StartConfig != null && RunLink.State != null)
+            {
+                RunLink.State.SetupPrepTime(build.StartConfig.PrepTime);
+                // 영웅 등급 수치(PREP-10)도 첫 저장 전에 붙인다.
+                RunLink.State.SetupHeroPromotion(build.StartConfig.HeroPromotion);
+                // 등급 보너스(플레이어는 최고 등급)가 체력이 만들어진 뒤 최대 체력을 올리므로, 새 런의 첫 준비는 여기서 가득 채운다.
+                if (!RunLink.WasRestored && RunLink.State.BattlesFought == 0) RunLink.RestoreAllHealth();
+                RunLink.State.BeginPreparationClockIfNeeded();
+            }
+            // 되살린 런의 작업 주문을 다시 넣고 미완성 무기 표시를 맞춘다(SIEGE-08). 되살린 주문은 한 번만 쓴다.
+            if (build != null && build.Work != null)
+            {
+                build.Work.OnPreparation(RunLink.Restorer != null ? RunLink.Restorer.RestoredWork : null);
+                RunLink.Restorer?.RestoredWork.Clear();
+            }
+            // 지난 전투의 사다리는 적과 함께 지우고 새 편성에서 다시 만든다(SIEGE-37).
+            BattleFreezeController.SetCannonsArmed(world, false);
+            StartCoroutine(freeze.RestoreWhenReady(world, flow));
+            SpawnEnemies();
+            SaveRun(RunSaveTrigger.PreparationStart);
         }
 
-        /// <summary>엔딩에서 새로 열린 승천 단계. 열린 것이 없으면 0(FLOW-03).</summary>
-        public int AscensionUnlockedAtEnding { get; private set; }
+        void EnterBattle()
+        {
+            battleRunning = true;
+            BattleNumber++;
+            // 전투 입력을 만들기 전에 저장한다. 전투 중에 끄면 이 준비 상태로 돌아온다.
+            SaveRun(RunSaveTrigger.BattleStart);
+            // 남은 작업 주문을 정리한다: 0%는 없애고 환불, 나머지는 진행률만큼 체력(SIEGE-08). 성 기록 전에 한다.
+            GetComponent<GameBuildEconomy>()?.Work?.FinishForBattle();
+            RunLink.OnBattleStart();
+            foreach (SiegeLadder ladder in Ladders) if (ladder != null) ladder.enabled = true;
+            schedule?.Reset();
+            ReleaseDueWaves(0f);
+            BattleFreezeController.SetCannonsArmed(world, true);
+        }
 
         // 마지막 스테이지까지 깨서 런이 끝났다(FLOW-03): 이어 할 런은 지우고, 열린 가장 높은 단계를 깼으면 다음 단계를 연다.
         void FinishRunAsVictory()
@@ -434,12 +354,26 @@ namespace ProjectNeo.Flow
             SiegeOutcome outcome = Evaluate();
             if (outcome == SiegeOutcome.Ongoing)
             {
-                if (!IsRetreating && ShouldRetreat()) BeginRetreat();
-                if (retreatTargets.Count > 0) UpdateRetreat();
+                if (!retreat.IsRetreating && retreat.ShouldRetreat(enemies, unreleased, schedule, settings, world))
+                    retreat.BeginRetreat(enemies, unreleased, world, settings);
+                if (retreat.HasActiveTargets) retreat.UpdateRetreat(settings);
                 outcome = Evaluate();
             }
             Resolve(outcome);
         }
+
+        int CountEnemies(bool includePending)
+        {
+            int count = 0;
+            foreach (SiegeAttacker enemy in enemies)
+                if (enemy != null && !retreat.Contains(enemy) && (includePending || !unreleased.Contains(enemy)))
+                {
+                    var actor = enemy.GetComponent<CharacterActor>();
+                    if (actor.Health == null || !actor.Health.IsDead) count++;
+                }
+            return count;
+        }
+
         // 아직 나오지 않은 적이 있으면 전장이 비어도 승리가 아니다(Q-51).
         SiegeOutcome Evaluate() => SiegeOutcomeRules.Evaluate(player.Health == null || player.Health.IsDead,
             GateDestroyed, AlliesAlive, EnemiesOnField, EnemiesPending);
@@ -468,61 +402,7 @@ namespace ProjectNeo.Flow
                 WaveReleased?.Invoke(index);
             }
             // 새 적이 합류했으므로 후퇴 여부를 다시 판단한다. 이미 떠나던 적은 그대로 떠난다.
-            IsRetreating = false;
-        }
-
-        // 후퇴 판단 대상: 전장에 나와 살아 있고, 떠났거나 떠나는 중이 아닌 적. 보스는 물러나지 않고 끝까지 싸운다(SIEGE-09).
-        bool CanJudgeRetreat(SiegeAttacker enemy) => enemy != null && !unreleased.Contains(enemy)
-            && enemy.GetComponent<BossUnit>() == null
-            && !retreated.Contains(enemy) && !retreatTargets.ContainsKey(enemy)
-            && enemy.Actor != null && !enemy.Actor.Health.IsDead;
-
-        bool ShouldRetreat()
-        {
-            // 나올 웨이브가 남아 있으면 설정으로 허용한 경우에만 후퇴를 판단한다(Q-52).
-            if (schedule != null && !WaveSchedule.RetreatAllowed(schedule.PendingWaves, settings.RetreatWhileWavesPending))
-                return false;
-            int alive = 0, siegeUnits = 0;
-            foreach (SiegeAttacker enemy in enemies)
-            {
-                if (!CanJudgeRetreat(enemy)) continue;
-                alive++;
-                if (enemy.Role != SiegeAttackerRole.Archer) siegeUnits++;
-            }
-            if (!SiegeOutcomeRules.ShouldRetreat(alive, siegeUnits, false,
-                !world.IsRebuilding && !world.RebuildPending)) return false;
-            // 오르기·떨어지기 중이거나 자기 방식(걷기·날기)으로 아군에 닿는 적이 있으면 아직 후퇴하지 않는다.
-            foreach (SiegeAttacker enemy in enemies)
-                if (CanJudgeRetreat(enemy) && (enemy.IsMidAction || enemy.CanReachAnyEnemy())) return false;
-            return true;
-        }
-
-        void BeginRetreat()
-        {
-            IsRetreating = true;
-            foreach (SiegeAttacker enemy in enemies)
-            {
-                if (!CanJudgeRetreat(enemy)) continue;
-                // 판 바깥 끝, 분지 맵처럼 이미 끝을 지났으면 지금 자리보다 더 바깥(BUG-basin-retreat-outward).
-                float size = world.Grid.CellSize;
-                Vector3 local = SiegeRetreatRules.LocalPoint(world.LocalPoint(enemy.transform.position), settings.Outward,
-                    world.Grid.Width * size, world.Grid.Depth * size, settings.RetreatExitMargin, settings.RetreatOutwardDistance);
-                Vector3 target = world.transform.TransformPoint(local);
-                // 걷는 적은 NavMesh 출구로 걸어가고, 나는 적은 그 위로 날아간다.
-                retreatTargets[enemy] = enemy.BeginExit(target, settings.RetreatExitMargin);
-            }
-        }
-        void UpdateRetreat()
-        {
-            float distance = settings.RetreatArrivalDistance;
-            foreach (var pair in retreatTargets)
-            {
-                SiegeAttacker enemy = pair.Key;
-                if (enemy == null || enemy.Actor.Health.IsDead || retreated.Contains(enemy)) continue;
-                if ((enemy.transform.position - pair.Value).sqrMagnitude > distance * distance) continue;
-                retreated.Add(enemy);
-                enemy.gameObject.SetActive(false);
-            }
+            retreat.ResetRetreatingFlag();
         }
 
         void SpawnEnemies()
@@ -556,7 +436,8 @@ namespace ProjectNeo.Flow
                         var boss = unit != null ? unit.GetComponent<BossUnit>() : null;
                         if (boss == null) continue;
                         boss.Setup(wave.Groups[i].Boss, () => enemies, units);
-                        boss.SummonHandler = SpawnSummon;                    }
+                        boss.SummonHandler = SpawnSummon;
+                    }
                 }
                 waveUnits.Add(units);
             }
@@ -577,7 +458,7 @@ namespace ProjectNeo.Flow
             enemies.Add(unit);
             unit.gameObject.SetActive(true);
             ApplyAscension(unit, false);
-            IsRetreating = false;
+            retreat.ResetRetreatingFlag();
             return unit;
         }
 
@@ -588,26 +469,22 @@ namespace ProjectNeo.Flow
             {
                 int alive = 0;
                 foreach (SiegeAttacker enemy in groupUnits[group])
-                    if (enemy != null && !retreated.Contains(enemy)
+                    if (enemy != null && !retreat.Contains(enemy)
                         && (enemy.Actor == null || enemy.Actor.Health == null || !enemy.Actor.Health.IsDead)) alive++;
                 intel.SetRemaining(group, alive);
             }
         }
 
-        /// <summary>
-        /// 이번 스테이지의 편성을 고른다. 스테이지 목록이 있으면 스테이지 번호에 맞는 웨이브를,
-        /// 없으면 전투 설정의 단일 적 목록을 전투 시작과 함께 나오는 웨이브 하나로 쓴다.
-        /// </summary>
         EncounterPlan BuildPlan()
         {
             int stageNumber = flow != null && flow.Run != null ? flow.Run.StageNumber : 1;
             EncounterPlan custom = EncounterSourceOverride?.Invoke(settings, stageNumber);
             // 두 후보가 있는 스테이지는 런 시드로 고른 보스를 쓴다(CONTENT-02). 미리보기도 같은 편성을 읽는다.
             bool alternateBoss = RunLink.State != null && RunLink.State.UsesAlternateBoss(stageNumber);
-            EncounterPlan plan = custom ?? DefaultEncounter(settings, stageNumber, alternateBoss);
+            EncounterPlan built = custom ?? DefaultEncounter(settings, stageNumber, alternateBoss);
             // 승천의 적 수 증가(FLOW-03). 단계 0이면 수가 그대로라 같은 편성이 나온다.
             AscensionEffects ascension = RunLink.State != null ? RunLink.State.Ascension : AscensionEffects.None;
-            return ascension.Level > 0 ? plan.WithCounts(ascension.EnemyCount) : plan;
+            return ascension.Level > 0 ? built.WithCounts(ascension.EnemyCount) : built;
         }
 
         // 전장에 나온 적에게 승천의 체력·공격력·속도 규칙을 한 번 붙이고 늘어난 체력까지 채운다(FLOW-03).
@@ -665,73 +542,7 @@ namespace ProjectNeo.Flow
             bosses.Clear();
             waveUnits.Clear(); unreleased.Clear();
             groupUnits.Clear(); waveFirstGroup.Clear();
-            retreated.Clear(); retreatTargets.Clear(); IsRetreating = false;
-        }
-
-        void Freeze(Behaviour component)
-        {
-            if (component == null || frozen.ContainsKey(component)) return;
-            frozen.Add(component, component.enabled); freezeOrder.Add(component); component.enabled = false;
-        }
-        void FreezeActor(CharacterActor actor, bool restore)
-        {
-            if (actor == null) return;
-            var agent = actor.GetComponent<NavMeshAgent>();
-            if (agent != null && agent.enabled && agent.isOnNavMesh) { agent.ResetPath(); agent.isStopped = true; }
-            if (restore)
-            {
-                Freeze(actor); Freeze(actor.GetComponent<UnitCombatAI>()); Freeze(agent); Freeze(actor.GetComponent<UnitFallController>());
-            }
-            else
-            {
-                actor.enabled = false;
-                var ai = actor.GetComponent<UnitCombatAI>(); if (ai != null) ai.enabled = false;
-                if (agent != null) agent.enabled = false;
-                var falling = actor.GetComponent<UnitFallController>(); if (falling != null) falling.enabled = false;
-            }
-        }
-        void FreezeBattle()
-        {
-            foreach (SiegeAttacker enemy in enemies)
-                if (enemy != null) { enemy.enabled = false; FreezeActor(enemy.GetComponent<CharacterActor>(), false); }
-            FreezeActor(player, true);
-            foreach (var squad in commander.Squads)
-                foreach (UnitCombatAI member in squad.Members) if (member != null) FreezeActor(member.Actor, true);
-            foreach (SiegeLadder ladder in Ladders) if (ladder != null) ladder.enabled = false;
-            foreach (CombatProjectile shot in Object.FindObjectsByType<CombatProjectile>())
-                if (shot.gameObject.scene == gameObject.scene) { shot.enabled = false; Destroy(shot.gameObject); }
-            SetCannonsArmed(false);
-            // 결과가 난 뒤 날아가던 포탄이 피해를 주지 않게 터뜨리지 않고 없앤다.
-            for (int i = CannonShell.Active.Count - 1; i >= 0; i--)
-            {
-                CannonShell shell = CannonShell.Active[i];
-                if (shell != null && shell.gameObject.scene == gameObject.scene) { shell.enabled = false; Destroy(shell.gameObject); }
-            }
-            // 켜진 전투 효과도 거둔다. 만들어 둔 오브젝트는 다음 전투에 다시 쓴다(ART-10).
-            ProjectNeo.Vfx.VfxPoolDirector.ReturnAllIfPresent();
-        }
-
-        /// <summary>성 위 대포를 전투 중에만 자동 사격하게 한다(SIEGE-02).</summary>
-        void SetCannonsArmed(bool armed)
-        {
-            if (world == null) return;
-            foreach (PlacedSiegeWeapon weapon in world.Weapons)
-                if (weapon != null)
-                    foreach (CannonModule cannon in weapon.GetComponentsInChildren<CannonModule>())
-                        // 다 짓지 못한 무기는 쏘지 않는다(SIEGE-08).
-                        cannon.SetArmed(armed && !weapon.IsUnfinished);
-        }
-        IEnumerator RestoreWhenReady()
-        {
-            while (world.IsRebuilding || world.RebuildPending) yield return null;
-            if (flow.Phase != GamePhase.Preparation) yield break;
-            foreach (Behaviour component in freezeOrder)
-            {
-                if (component == null) continue;
-                var actor = component.GetComponent<CharacterActor>();
-                if (actor != null && actor.Health != null && !actor.Health.IsDead) component.enabled = frozen[component];
-            }
-            frozen.Clear(); freezeOrder.Clear();
+            retreat.Clear();
         }
 
         void Resolve(SiegeOutcome outcome)
@@ -742,8 +553,8 @@ namespace ProjectNeo.Flow
             // 런 데이터에 결과를 반영하고 단계를 넘긴다. 연결이 없으면 기존처럼 승패만 넘긴다.
             // 사기로 도망친 아군은 Fled로 적는다(B-8.2).
             if (!RunLink.TryFinish(result, EndReason(result), CountKills(),
-                morale != null ? morale.HasFled : (System.Func<CharacterActor, bool>)null, CountRetreats(), !GateDestroyed,
-                KilledBosses()))
+                morale != null ? morale.HasFled : (System.Func<CharacterActor, bool>)null, retreat.CountRetreats(enemyIds),
+                !GateDestroyed, KilledBosses()))
                 flow.FinishBattle(result);
         }
 
@@ -759,7 +570,7 @@ namespace ProjectNeo.Flow
         BattleEndReason EndReason(BattleOutcome outcome)
         {
             if (outcome == BattleOutcome.Victory)
-                return retreated.Count > 0 ? BattleEndReason.EnemiesRetreated : BattleEndReason.EnemiesDefeated;
+                return retreat.RetreatedCount > 0 ? BattleEndReason.EnemiesRetreated : BattleEndReason.EnemiesDefeated;
             return player.Health == null || player.Health.IsDead ? BattleEndReason.PlayerDied : BattleEndReason.GateAndAlliesLost;
         }
 
@@ -774,19 +585,6 @@ namespace ProjectNeo.Flow
                 kills[id] = count + 1;
             }
             return kills;
-        }
-
-        // 퇴각(Q-30)으로 빠진 적 종류별 수. 처치 수와 따로 결과에 적는다(Q-44).
-        Dictionary<string, int> CountRetreats()
-        {
-            var retreats = new Dictionary<string, int>();
-            foreach (SiegeAttacker enemy in retreated)
-            {
-                if (enemy == null || !enemyIds.TryGetValue(enemy, out string id)) continue;
-                retreats.TryGetValue(id, out int count);
-                retreats[id] = count + 1;
-            }
-            return retreats;
         }
     }
 }
