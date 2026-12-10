@@ -412,8 +412,21 @@ namespace ProjectNeo.Flow
 
         void OnSkillCast(SkillCastInfo info)
         {
-            if (info.Caster != null) PlayAt(SfxCue.SkillCast, info.Caster);
-            if (info.AffectedCount > 0) Sfx.PlayAt(SfxCue.SkillImpact, info.Center);
+            // 피해·경직이 있는 스킬은 무기 소리, 나머지(치유·버프·디버프·사기)는 마법 소리(AUDIO-04).
+            bool stagger = HasEffect(info.Skill, SkillEffectKind.Stagger);
+            bool physical = stagger || HasEffect(info.Skill, SkillEffectKind.Damage);
+            if (info.Caster != null) PlayAt(physical ? SfxCue.SkillStrikeCast : SfxCue.SkillCast, info.Caster);
+            if (info.AffectedCount <= 0) return;
+            SfxCue impact = stagger ? SfxCue.SkillBashImpact : physical ? SfxCue.SkillStrikeImpact : SfxCue.SkillImpact;
+            Sfx.PlayAt(impact, info.Center);
+        }
+
+        static bool HasEffect(SkillDefinition skill, SkillEffectKind kind)
+        {
+            if (skill == null) return false;
+            foreach (SkillEffect effect in skill.Effects)
+                if (effect.kind == kind) return true;
+            return false;
         }
 
         // ---------- 공성·성 ----------

@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_PrepWait
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 0073317c74c6a754986c55271ef24796, type: 3}
+  - {fileID: 8300000, guid: 6b2a502e100258e41a42a1c82fd61465, type: 3}
+  - {fileID: 8300000, guid: 08356ac60b5f5394aaf6d181564547f0, type: 3}
+  - {fileID: 8300000, guid: f07afe2d594ab93498f9c60cfe3c3262, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

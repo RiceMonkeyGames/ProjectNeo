@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_SkillStrikeImpact
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: 256675968a4544e058f7eedcaaa095b2, type: 3}
+  - {fileID: 8300000, guid: a55108afa8fb5447fbcbad029e0992bc, type: 3}
+  - {fileID: 8300000, guid: ae48ec9eba80f428893881231d97c1af, type: 3}
+  - {fileID: 8300000, guid: 065749410d64f41bc87b3fc7b17333c6, type: 3}
+  - {fileID: 8300000, guid: 7752b41ab1aa14f1ba6ef43602ba3ebe, type: 3}
+  - {fileID: 8300000, guid: 185b23057032e4a8a9ca550957d854fa, type: 3}
+  bus: 2
+  volume: 1
+  volumeJitter: 0.1
+  pitch: 1
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 45
+  priority: 170
+  cooldownSeconds: 0.1
+  maxVoices: 3

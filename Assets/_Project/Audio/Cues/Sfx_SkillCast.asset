@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_SkillCast
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 09b99d74303c4a948a15c6e03bdf7162, type: 3}
-  - {fileID: 8300000, guid: a0ef5b6f9780c024096f5937d110ba9f, type: 3}
+  - {fileID: 8300000, guid: 472d2efab9ce843e9a3f5b8a96db697b, type: 3}
+  - {fileID: 8300000, guid: a65a2563214c8464a8cb8088769fd572, type: 3}
+  - {fileID: 8300000, guid: 621b69ce700f640678583c3b3f96f67a, type: 3}
+  - {fileID: 8300000, guid: e0e7aa5cbbd014e86afdbc42294b8451, type: 3}
+  - {fileID: 8300000, guid: 6e3b0ed767b1d432d8ae1b8a04a955f5, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

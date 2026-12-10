@@ -13,9 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_BowDraw
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: ad7d5ffe028a1ff409d09d56194b7f92, type: 3}
-  - {fileID: 8300000, guid: 9d5f5e5429a194f4294521efb178859a, type: 3}
-  - {fileID: 8300000, guid: b83157a4f4352184782a5332c1cb9d9f, type: 3}
+  - {fileID: 8300000, guid: 761b0cedb27ce44c7a22ef7c09a4a919, type: 3}
+  - {fileID: 8300000, guid: c0dc2d932f5b94f4ca30fcc506f3d555, type: 3}
+  - {fileID: 8300000, guid: fb39304a7c6df4225ad7b893a63526ce, type: 3}
+  - {fileID: 8300000, guid: 8bafbb3992bba46f293285b01d87b7ef, type: 3}
+  - {fileID: 8300000, guid: 1512a337dd6dd42a69caaed0f61786a4, type: 3}
   bus: 2
   volume: 0.5
   volumeJitter: 0.1

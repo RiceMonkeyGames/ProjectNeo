@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Sfx_OrderMove
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 804595293a9735f44954bf2e16ac07ed, type: 3}
+  - {fileID: 8300000, guid: d53dced6c63f85245a0b07a4bb99d2de, type: 3}
+  - {fileID: 8300000, guid: 9766ce601e337f049ab49afa881d80d9, type: 3}
+  - {fileID: 8300000, guid: 930924af59a2c8f47be85e04f3423776, type: 3}
+  - {fileID: 8300000, guid: 034139a4a8d240540ba03997bf854b03, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

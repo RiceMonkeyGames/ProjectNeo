@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_PotionDrink
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 9031a3cbdb173484ab281874ef8d08c9, type: 3}
-  - {fileID: 8300000, guid: 436adb02bbca68d4ebec9fd0035660bb, type: 3}
-  - {fileID: 8300000, guid: 8fc86595465679941b364938f28a5d2e, type: 3}
+  - {fileID: 8300000, guid: fb20119279d6c6b4e980645372468aa2, type: 3}
+  - {fileID: 8300000, guid: 20853f72e037023419626fde57470065, type: 3}
+  - {fileID: 8300000, guid: 9f818413573832c4284bd1f7dcdb3988, type: 3}
+  - {fileID: 8300000, guid: 846c870e95791114a87aa01c3c9f3215, type: 3}
+  - {fileID: 8300000, guid: b02fa04fd74b21742a072c2521338e50, type: 3}
+  - {fileID: 8300000, guid: abc1f199824e7eb428cc0507465c0db1, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

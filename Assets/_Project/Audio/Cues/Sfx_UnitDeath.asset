@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: Sfx_UnitDeath
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 403945a5b030ebd42a1d2caf2605dc0f, type: 3}
-  - {fileID: 8300000, guid: 2c874e664b0b17048ba65dd8592f2da3, type: 3}
-  - {fileID: 8300000, guid: 6dd2f08316fa34b42b69f60ad9c8df23, type: 3}
-  - {fileID: 8300000, guid: 0db7bfd4a68915545861547ab7088cdd, type: 3}
-  - {fileID: 8300000, guid: c6c8489803e784c439d37e37980278e6, type: 3}
+  - {fileID: 8300000, guid: 94242d68ec7ee4d1e9f4c28f8b9845b9, type: 3}
+  - {fileID: 8300000, guid: 4a05ce304313549ad85795bcd9910e35, type: 3}
+  - {fileID: 8300000, guid: e87851df0132c4f5f90cf31d4530b8a4, type: 3}
+  - {fileID: 8300000, guid: 08f4b549cd5b64445af6f9d826d99bea, type: 3}
+  - {fileID: 8300000, guid: 012e7ccd997b1409286e80b9774b2492, type: 3}
+  - {fileID: 8300000, guid: 361ecf7ca2a5247719d9e0b2c7a719e1, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1
-  pitch: 1
+  pitch: 0.85
   pitchJitter: 0.08
   spatialBlend: 1
   minDistance: 2

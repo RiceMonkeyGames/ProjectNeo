@@ -13,11 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_FacilityUpgrade
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 715c8fb8eec7f264abd23be953b9e1b0, type: 3}
-  - {fileID: 8300000, guid: 934dff0410b47ce43994330f1668fd40, type: 3}
-  - {fileID: 8300000, guid: 604be923686d598428ff7fccd5098aad, type: 3}
-  - {fileID: 8300000, guid: 73191f24ed1ec8d4ab53e3860a20c081, type: 3}
-  - {fileID: 8300000, guid: 892b5bdd17cb6c24a841abaa74af176a, type: 3}
+  - {fileID: 8300000, guid: 0eabb5de3691bb140b268f0da23ac355, type: 3}
+  - {fileID: 8300000, guid: 00734c99b58283c40aa57663bc305480, type: 3}
+  - {fileID: 8300000, guid: d154760e791ecef4994789af9ecde0d5, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

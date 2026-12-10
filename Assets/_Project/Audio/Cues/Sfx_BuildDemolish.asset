@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_BuildDemolish
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 32d5a27b0aff4514886bc85cf012bccd, type: 3}
-  - {fileID: 8300000, guid: e098c6a395405274d95df9d0b89c5958, type: 3}
-  - {fileID: 8300000, guid: 2a4c7eccc4d3aba4b897047527d79fa4, type: 3}
-  - {fileID: 8300000, guid: 735760cf37d862d4ea6a0f2684c9e05c, type: 3}
-  - {fileID: 8300000, guid: 8690a991a0a21c64281f8a4ee838854d, type: 3}
+  - {fileID: 8300000, guid: 357df53c9deca49a1be33feb52397c82, type: 3}
+  - {fileID: 8300000, guid: 7c757f08f1cde4b0ab47ef07e36bf270, type: 3}
+  - {fileID: 8300000, guid: ab9b5bec0d9f74c408c506c26f1483e9, type: 3}
+  - {fileID: 8300000, guid: d9b7f6ae137b74f7cbebdc6235c18146, type: 3}
+  - {fileID: 8300000, guid: f4549f9e1af94487a972eb0c0e2b1728, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

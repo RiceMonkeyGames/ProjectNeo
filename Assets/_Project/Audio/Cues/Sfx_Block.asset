@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_Block
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: f3fdd6344a3990a4bb5204682134fa58, type: 3}
-  - {fileID: 8300000, guid: 1156f8c19735419468bdeaa6ce4299ba, type: 3}
-  - {fileID: 8300000, guid: 684b7311e6494754facc359a4e8091ec, type: 3}
-  - {fileID: 8300000, guid: 893888f7138c4484cbf60acc08a843c2, type: 3}
-  - {fileID: 8300000, guid: 30f39d75f1de39a4fa6d681019deee0c, type: 3}
+  - {fileID: 8300000, guid: f75045483151649998255c6e3c244fcd, type: 3}
+  - {fileID: 8300000, guid: f68121c5dbad948d882085b7505c4c9f, type: 3}
+  - {fileID: 8300000, guid: b593b4adc70f649a0902c944dd87f25b, type: 3}
+  - {fileID: 8300000, guid: 9e9c63533e5b54c77bc2af82384a5688, type: 3}
+  - {fileID: 8300000, guid: c8add81a23291455586514a7e4a2a0b2, type: 3}
+  - {fileID: 8300000, guid: fa21db624ad9147ebbf64b7ef740fa0e, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

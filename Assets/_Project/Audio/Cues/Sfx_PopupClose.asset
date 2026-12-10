@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Sfx_PopupClose
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 10e927f638585714ba091f7bd833debd, type: 3}
+  - {fileID: 8300000, guid: 18f0442f7520a1c4c910e61ea8681f66, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

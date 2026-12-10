@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_GateRepair
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: b678427443264b34dac07c3b4affe43f, type: 3}
+  - {fileID: 8300000, guid: 0d1bb56ff5b284a289acf6ec26f07ac7, type: 3}
+  - {fileID: 8300000, guid: 917ec26d7124b4d74b6868daf087a44e, type: 3}
+  - {fileID: 8300000, guid: 3c206b633b1d54eb6a7a06273520c018, type: 3}
+  - {fileID: 8300000, guid: 1ac3d8a1f9e794b7fac64295662a15be, type: 3}
+  - {fileID: 8300000, guid: 15cbf13017ff148c38d13ce46721957e, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_OrderHold
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 50361dde99419e442807160aa7079807, type: 3}
+  - {fileID: 8300000, guid: d0096ae126fd50d44a58e3014aefdddb, type: 3}
+  - {fileID: 8300000, guid: ca23104c13d61544c9cb27caadd0eb50, type: 3}
+  - {fileID: 8300000, guid: 46c4e9859a25e0340a923b57dde26b6b, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

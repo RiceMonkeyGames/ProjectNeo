@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Sfx_SquadSelect
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 8b26e248e4cfac844b473e5fdd4e7cf0, type: 3}
+  - {fileID: 8300000, guid: d5136c91faf83c04a9fe86fcf18c3cdd, type: 3}
+  - {fileID: 8300000, guid: 5b68a013e61b1f24a9c93d90373b4c17, type: 3}
+  - {fileID: 8300000, guid: 220fa10bd9e9a474d892da54dd2b6889, type: 3}
+  - {fileID: 8300000, guid: bbf666fbd2548f04ca50c962eb162bc8, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

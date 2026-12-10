@@ -13,11 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_SkillImpact
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: d1d451932992a404ab0cd83b576c504c, type: 3}
-  - {fileID: 8300000, guid: 88d4a6186b196b147b878f5fa98f6651, type: 3}
-  - {fileID: 8300000, guid: 33935cd6ef270fe418c4a653095dcce4, type: 3}
-  - {fileID: 8300000, guid: 574e52be25cfa8347958b3264e37f635, type: 3}
-  - {fileID: 8300000, guid: e69d989d90413f84d955a0cf53e3e10d, type: 3}
+  - {fileID: 8300000, guid: 322e5324bc53d4ca2bd0f5b621ae4e7a, type: 3}
+  - {fileID: 8300000, guid: 56855e88400bd4ffa91033318289e523, type: 3}
+  - {fileID: 8300000, guid: 788825a5df66d4aec8e2a525d2cab6a0, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

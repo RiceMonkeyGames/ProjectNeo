@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_ClimberDislodged
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 403945a5b030ebd42a1d2caf2605dc0f, type: 3}
-  - {fileID: 8300000, guid: 2c874e664b0b17048ba65dd8592f2da3, type: 3}
-  - {fileID: 8300000, guid: 6dd2f08316fa34b42b69f60ad9c8df23, type: 3}
-  - {fileID: 8300000, guid: 0db7bfd4a68915545861547ab7088cdd, type: 3}
-  - {fileID: 8300000, guid: c6c8489803e784c439d37e37980278e6, type: 3}
+  - {fileID: 8300000, guid: 02352cc8a6e904c07948319debcd95bd, type: 3}
+  - {fileID: 8300000, guid: 5a9021ff4aafb42b1a09c5dc88f75e16, type: 3}
+  - {fileID: 8300000, guid: 1218eb2985d144fb292b7c99fa093459, type: 3}
+  - {fileID: 8300000, guid: cbc109d6148604785859e8efed27bf99, type: 3}
+  - {fileID: 8300000, guid: 3e7f230775520457e8d731c370aa8d30, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

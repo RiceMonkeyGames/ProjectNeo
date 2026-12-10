@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_PerkActivate
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: b43bb78d79b379c46958412d0a3a6c05, type: 3}
+  - {fileID: 8300000, guid: 494be2cbf201f124db2bb97cfa2d26d8, type: 3}
+  - {fileID: 8300000, guid: 358cf32eb3aaa9647b193dc1c65c32c1, type: 3}
+  - {fileID: 8300000, guid: a923cac54d17c0349acac83601a7eebe, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

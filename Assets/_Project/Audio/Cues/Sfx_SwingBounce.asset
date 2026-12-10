@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_SwingBounce
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: ef90d0d022be35d49afbd6be2297708e, type: 3}
-  - {fileID: 8300000, guid: cf1fa5e6aaf605b4da38fe19c322e847, type: 3}
-  - {fileID: 8300000, guid: 531a55e15fc6d304f971bfbe30549359, type: 3}
-  - {fileID: 8300000, guid: 17eb1f724c67a5b41816591a697dcd05, type: 3}
-  - {fileID: 8300000, guid: 7c10aaaa5bbab764989480d75e3c497a, type: 3}
+  - {fileID: 8300000, guid: 7c897e2b7813447998a7ce0dcd7a5b6d, type: 3}
+  - {fileID: 8300000, guid: 523e389e603214bc684f2d169a285d1c, type: 3}
+  - {fileID: 8300000, guid: 786ffae32545747518c1691090bfb25d, type: 3}
+  - {fileID: 8300000, guid: 4efeb35994dd14a1780ee01a6c7595eb, type: 3}
+  - {fileID: 8300000, guid: e8ee5f242c7b04789a9fb37d55dde855, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

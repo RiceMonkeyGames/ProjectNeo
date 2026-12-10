@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Sfx_LowHealthWarning
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 21eff0712fd04524ea6cc8547f8b3435, type: 3}
+  - {fileID: 8300000, guid: 43a8f28efb10cbf4ab6595d393a15df0, type: 3}
+  - {fileID: 8300000, guid: 8b53a085073ffa348905ce8bacd8011e, type: 3}
+  - {fileID: 8300000, guid: 38b829734a0d1c242ba86dfe912fa265, type: 3}
+  - {fileID: 8300000, guid: a165ebb245d08044f90723c88b36fa31, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

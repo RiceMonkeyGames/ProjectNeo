@@ -21,6 +21,12 @@ namespace ProjectNeo.Audio
         SkillCast = 11,
         SkillImpact = 12,
         PotionDrink = 13,
+        /// <summary>물리 스킬(피해·경직) 시전 휘두르기(AUDIO-04).</summary>
+        SkillStrikeCast = 14,
+        /// <summary>경직 없는 물리 스킬 적중(회오리 베기 등).</summary>
+        SkillStrikeImpact = 15,
+        /// <summary>경직이 있는 물리 스킬 적중(방패 강타 등).</summary>
+        SkillBashImpact = 16,
 
         // 공성·성
         CannonReady = 100,

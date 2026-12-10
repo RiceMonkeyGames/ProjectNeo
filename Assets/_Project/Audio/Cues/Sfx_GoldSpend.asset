@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: Sfx_GoldSpend
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: cb0df0e46549f8c45879abeca5aac42a, type: 3}
+  - {fileID: 8300000, guid: 0f2e9232c5cc6e4429f3f50ddc7b248a, type: 3}
+  - {fileID: 8300000, guid: 1822145ded449644096945b332898db4, type: 3}
+  - {fileID: 8300000, guid: 1163348d312267043a2306389a7ad8a5, type: 3}
+  - {fileID: 8300000, guid: 3c82f976833a0e74f98ee18b6e272bec, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05
-  pitch: 0.9
+  pitch: 1
   pitchJitter: 0.03
   spatialBlend: 0
   minDistance: 2

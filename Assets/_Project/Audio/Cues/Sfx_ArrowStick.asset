@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: Sfx_ArrowStick
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: cc5fbadccc5a29a4bbe6a884b10f90dc, type: 3}
-  - {fileID: 8300000, guid: e2a67dcfdbf0cb04998c5530a48e37cc, type: 3}
-  - {fileID: 8300000, guid: e23d4ea42c19e99439e51226ef1d1ae4, type: 3}
-  - {fileID: 8300000, guid: 15a9bce16d421874baf97dc68be0e768, type: 3}
-  - {fileID: 8300000, guid: fc923110af7c32a4e81fd77ad87d3aef, type: 3}
+  - {fileID: 8300000, guid: 770906cec66cc401390d2d26589e7f3a, type: 3}
+  - {fileID: 8300000, guid: 844327d550f814ef585b20bdc9aaa634, type: 3}
+  - {fileID: 8300000, guid: 528e13b5cedfa4d16990a84386086080, type: 3}
+  - {fileID: 8300000, guid: 04054e36ffcae47fabb4da957e8881b4, type: 3}
+  - {fileID: 8300000, guid: 39ffd007313fb4b31b49abe70542238a, type: 3}
+  - {fileID: 8300000, guid: 4fe137fa0feab456794586a7c78a4cc7, type: 3}
+  - {fileID: 8300000, guid: 1c4ac27b6df4245eb92bc0163573205a, type: 3}
+  - {fileID: 8300000, guid: 1f66d0dcbbd5648cabdae410d3800193, type: 3}
   bus: 2
   volume: 0.6
   volumeJitter: 0.1

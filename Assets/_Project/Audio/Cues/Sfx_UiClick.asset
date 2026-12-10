@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: Sfx_UiClick
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 933368523844d8141942fe9fc326ce51, type: 3}
+  - {fileID: 8300000, guid: e971faf9aa9ab914ab2104dbf53fe4bd, type: 3}
+  - {fileID: 8300000, guid: 6f2e1b6fc0eab104a93810ad0ee7db7f, type: 3}
+  - {fileID: 8300000, guid: 726cfe4924f8b484cabe03497952e3ae, type: 3}
+  - {fileID: 8300000, guid: f1ff1f68450afc44c9b8568845991fb1, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

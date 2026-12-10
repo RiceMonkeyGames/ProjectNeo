@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_Stagger
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 5afbc55828d8a554080a75d8fc95e59b, type: 3}
-  - {fileID: 8300000, guid: c789484a8f86fc344ab5bc3f2f473d70, type: 3}
-  - {fileID: 8300000, guid: f68907aeda33d174681538de425f3b9d, type: 3}
-  - {fileID: 8300000, guid: adb31acc5436d414c92e81beb1cdbf35, type: 3}
-  - {fileID: 8300000, guid: 7285e4c91621b8b448b8b9c9ef3d0ee6, type: 3}
+  - {fileID: 8300000, guid: b62ddaa568bdf43d699065c13700016b, type: 3}
+  - {fileID: 8300000, guid: 7d139de0f63a245bbb0c132e029e0a22, type: 3}
+  - {fileID: 8300000, guid: e021e932b584041898d4c2171b5e1858, type: 3}
+  - {fileID: 8300000, guid: 2a980138e37604a85a91c7efe1858d04, type: 3}
+  - {fileID: 8300000, guid: 3aaa418bcc3fb41eb99210007a27ad11, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

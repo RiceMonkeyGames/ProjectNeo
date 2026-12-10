@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Sfx_FormationCycle
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 1965b27db89e53b4792f1d2018bd2b07, type: 3}
+  - {fileID: 8300000, guid: 3ab38a5de36af2e47a2126d838a79282, type: 3}
+  - {fileID: 8300000, guid: 8045382adccce4346b3e509692a70851, type: 3}
+  - {fileID: 8300000, guid: 6cd580b9048f67f4fbc0aa7188617597, type: 3}
   bus: 3
   volume: 0.7
   volumeJitter: 0.05

@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_PlayerHurt
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: e53ac33a8cdde3c49a8b9e472651c404, type: 3}
-  - {fileID: 8300000, guid: acab46b039c4495498725cd56094163e, type: 3}
-  - {fileID: 8300000, guid: e529c85ae687d8e448f16b21c8ae1bf0, type: 3}
-  - {fileID: 8300000, guid: 5dd1edc900fcadd41b5e1770896f07b1, type: 3}
-  - {fileID: 8300000, guid: fb2eec5d8d2341441b986e568458700e, type: 3}
+  - {fileID: 8300000, guid: a50b16e74913e4fb7a313d11596705ba, type: 3}
+  - {fileID: 8300000, guid: 317a0828f7fa8418299a9145c133c508, type: 3}
+  - {fileID: 8300000, guid: 9cc866a15fdbf41a7a4c3989ec130531, type: 3}
+  - {fileID: 8300000, guid: 7ab55a0439b11499aba2dc7361d14dc6, type: 3}
+  - {fileID: 8300000, guid: 9d01ec5f6dc014fe5929a11d4c0455eb, type: 3}
+  - {fileID: 8300000, guid: e58964659607e46baad71dd520f811ad, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.05

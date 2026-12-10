@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_MeleeSwing
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 316e1379e3600d449a5f43d2fe9811a7, type: 3}
-  - {fileID: 8300000, guid: c155f052fb686fa46abf2322b8d884d0, type: 3}
+  - {fileID: 8300000, guid: 6c400571b758a4c05805c25cfbc12151, type: 3}
+  - {fileID: 8300000, guid: 9765752cd06794a3a98fe018a07fea77, type: 3}
+  - {fileID: 8300000, guid: fcf61d0a3b1bc4077ac796b2dbaa569d, type: 3}
+  - {fileID: 8300000, guid: eb591cff4e1a64053b721753ad872766, type: 3}
+  - {fileID: 8300000, guid: 1bf6ab81b54a64e8a8e1a0dcb7f7d607, type: 3}
   bus: 2
   volume: 0.6
   volumeJitter: 0.1

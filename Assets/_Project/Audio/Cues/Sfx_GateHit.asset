@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_GateHit
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 4dcf308eaeeb14c459f0c91f377b016b, type: 3}
-  - {fileID: 8300000, guid: ac2032fe6100a984eb99e0682edee3d2, type: 3}
-  - {fileID: 8300000, guid: cd3b1d8803b91644fbdee1c2305fd7d7, type: 3}
-  - {fileID: 8300000, guid: b16c31f01de88ca47a5925fb79f4dfaf, type: 3}
-  - {fileID: 8300000, guid: 413d9f1d36070504eaadf1e66220713c, type: 3}
+  - {fileID: 8300000, guid: dccc0b77db2dc455b9cdbbf3eb7339eb, type: 3}
+  - {fileID: 8300000, guid: c6b2718b239e541a88f7cfa3628e9572, type: 3}
+  - {fileID: 8300000, guid: e45ba55e6015242a5a38c296190b2a87, type: 3}
+  - {fileID: 8300000, guid: bb84e05fc202142c5b3b768f118d5cce, type: 3}
+  - {fileID: 8300000, guid: ceb376c44e9384aea822967f84d289a7, type: 3}
+  - {fileID: 8300000, guid: 72f1e243c8e7c4b35918e1c4ce80bd3b, type: 3}
   bus: 2
   volume: 0.8
   volumeJitter: 0.1

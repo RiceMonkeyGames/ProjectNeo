@@ -13,15 +13,14 @@ MonoBehaviour:
   m_Name: Sfx_MoraleRout
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: a9459068a2ffd0545bc75788d402ee17, type: 3}
-  - {fileID: 8300000, guid: d95fab6bf2786254eb3a8e3b6fcce426, type: 3}
-  - {fileID: 8300000, guid: dc6c968ea82fdc64f9d99a074bfe0d21, type: 3}
-  - {fileID: 8300000, guid: 0fb4308343ed562428a16ea7e5ef6b41, type: 3}
-  - {fileID: 8300000, guid: 63876387461b5ab47bdfb95e5b4a46b5, type: 3}
+  - {fileID: 8300000, guid: b1812b7e2b4abf845b3a0a090e180cd2, type: 3}
+  - {fileID: 8300000, guid: 9461a8a7a03d6af44a4da211fe351e65, type: 3}
+  - {fileID: 8300000, guid: 3442f783556080c4eb04f349ba413b43, type: 3}
+  - {fileID: 8300000, guid: d6778b574c6c5cf439cca3a0ea1f6d6a, type: 3}
   bus: 2
   volume: 0.7
   volumeJitter: 0.05
-  pitch: 0.55
+  pitch: 0.85
   pitchJitter: 0.03
   spatialBlend: 0
   minDistance: 2

@@ -13,9 +13,12 @@ MonoBehaviour:
   m_Name: Sfx_UiHover
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 4ac69ac2cac6dbc49a2e102f12d58ef7, type: 3}
+  - {fileID: 8300000, guid: baa40a07a66bdc14ab0a4c371b60dd98, type: 3}
+  - {fileID: 8300000, guid: 6abb871a2d9dc8e4eb60fe4c200039fc, type: 3}
+  - {fileID: 8300000, guid: a06f5056958de5b4cbee38155fb5772b, type: 3}
+  - {fileID: 8300000, guid: 78928e1705e65ef4bb792b4b076e1416, type: 3}
   bus: 3
-  volume: 0.4
+  volume: 0.35
   volumeJitter: 0.05
   pitch: 1
   pitchJitter: 0.03

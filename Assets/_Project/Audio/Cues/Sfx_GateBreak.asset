@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Sfx_GateBreak
   m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
   clips:
-  - {fileID: 8300000, guid: 4dcf308eaeeb14c459f0c91f377b016b, type: 3}
-  - {fileID: 8300000, guid: ac2032fe6100a984eb99e0682edee3d2, type: 3}
-  - {fileID: 8300000, guid: cd3b1d8803b91644fbdee1c2305fd7d7, type: 3}
-  - {fileID: 8300000, guid: b16c31f01de88ca47a5925fb79f4dfaf, type: 3}
-  - {fileID: 8300000, guid: 413d9f1d36070504eaadf1e66220713c, type: 3}
+  - {fileID: 8300000, guid: 22be456444a164f9589011a44dafbd0a, type: 3}
+  - {fileID: 8300000, guid: 2371b756360b347a28878dd4dfe41af6, type: 3}
+  - {fileID: 8300000, guid: e5d645f7ee01045dca47a9d8b70ba63c, type: 3}
+  - {fileID: 8300000, guid: 8884068786f404e25b88f788b11a299c, type: 3}
+  - {fileID: 8300000, guid: de21993cc5afb492aae576718955d1ed, type: 3}
   bus: 2
   volume: 1
   volumeJitter: 0.1
