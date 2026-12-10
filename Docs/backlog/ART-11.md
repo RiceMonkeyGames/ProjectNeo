@@ -1,9 +1,9 @@
 ---
 id: ART-11
 title: Ladder Climb Animation Integration
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/art-11
 area: ART
 depends_on: []
 created: 2026-11-26
