@@ -14,6 +14,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>B-7.1 Game 씬 웨이브: 시간표대로 한 번씩 등장, 남은 웨이브 중 승리·후퇴 판정, 실제 스테이지 에셋 연결.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameWavePlayTests
     {
         static int cleanup;

@@ -16,6 +16,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>Game 씬 성벽 맨 위 자동 성가퀴(SIEGE-10): 바깥 면, 사다리 빈틈, 쌓기, 방어 시설 업그레이드, 아군만 통과.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameBattlementPlayTests
     {
         const int North = 1 << 0;

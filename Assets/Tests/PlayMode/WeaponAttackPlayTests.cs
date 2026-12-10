@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>장착한 무기의 공격 데이터가 CharacterActor에 적용되는지(COMBAT-19).</summary>
+    [Category(PlayModeCategories.Fast)]
     public class WeaponAttackPlayTests
     {
         readonly List<Object> created = new List<Object>();

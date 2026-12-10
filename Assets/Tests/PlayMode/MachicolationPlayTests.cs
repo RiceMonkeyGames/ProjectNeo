@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// SIEGE-12 마치콜레이션: 성문 위 구멍에 선 아군 궁수가 성문 앞에 붙은 적을 아래로 쏜다.
     /// 3m 높이, 바깥면 z = +1.5인 성문 상자 위에 구멍 하나(사격 자리 z = 0.65)를 직접 놓아 확인한다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class MachicolationPlayTests
     {
         const float GateHeight = 3f;

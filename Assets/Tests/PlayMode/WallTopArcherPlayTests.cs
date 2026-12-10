@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// 성벽 위 궁수가 아래의 적을 쏠 때의 사거리와 화살 도달(BUG-wall-archer-los).
     /// 3층(9m) 성벽 위와 땅을 만든 시험 지형에서, 사거리 11의 궁수로 확인한다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class WallTopArcherPlayTests
     {
         const float WallHeight = 9f;

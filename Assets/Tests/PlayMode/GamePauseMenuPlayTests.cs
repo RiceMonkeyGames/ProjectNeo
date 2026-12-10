@@ -16,6 +16,7 @@ namespace ProjectNeo.Tests
     /// FLOW-04: 준비 단계 Esc 메뉴. 다른 창이 없을 때 Esc로 열고 닫으며, '저장 후 타이틀로'는 저장한 뒤 타이틀로 가고
     /// 이어 하기로 같은 준비가 돌아온다. 저장하지 못하면 게임에 남는다. 전투·다른 창을 닫는 Esc로는 열리지 않는다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePauseMenuPlayTests
     {
         static int cleanup;

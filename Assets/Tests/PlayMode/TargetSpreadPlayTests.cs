@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// COMBAT-17: 근접 유닛은 안쪽 자리가 다 찬 적 대신 옆의 빈 적으로, 원거리 유닛은 일반 적에게 몰린 화력을 나눠 쏘고
     /// (보스는 계속 집중), 구조물에 막혀 못 쏘는 수비병은 근처 빈 크레넬로 옮겨 그곳을 새 지킬 자리로 삼는다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class TargetSpreadPlayTests
     {
         readonly List<Object> assets = new List<Object>();

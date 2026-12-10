@@ -12,6 +12,7 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.Prototype)]
     public class CombatPrototypePlayTests
     {
         const string SceneName = "CombatPrototype";
@@ -21,10 +22,13 @@ namespace ProjectNeo.Tests
         PlayerInputController input;
         CursorLockMode cursorLock;
         bool cursorVisible;
+        float previousCapture;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            previousCapture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
             cursorLock = Cursor.lockState;
             cursorVisible = Cursor.visible;
             yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Additive);
@@ -43,6 +47,7 @@ namespace ProjectNeo.Tests
         public IEnumerator TearDown()
         {
             yield return SceneManager.UnloadSceneAsync(scene);
+            Time.captureDeltaTime = previousCapture;
             Cursor.lockState = cursorLock;
             Cursor.visible = cursorVisible;
         }

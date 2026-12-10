@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// FLOW-03 승천 단계(Q-78)를 실제 Game 씬에서 본다: 고른 단계의 규칙이 시작 골드·준비 시계·적 편성·적 스탯·부대 사기에 붙고,
     /// 마지막 스테이지의 보상 뒤 'Finish run'으로 엔딩에 가면 다음 단계가 열린다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameAscensionPlayTests
     {
         static int cleanup;

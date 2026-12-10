@@ -15,6 +15,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>D-0: 안뜰 시설 건물에서 F로 팝업을 열고 Esc로 닫는다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameFacilityPlayTests
     {
         static int cleanup;
@@ -22,34 +23,67 @@ namespace ProjectNeo.Tests
         GamePhaseView view;
         PlayerInputController player;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (sceneLoaded && !sceneDirty && facilities != null && facilities.IsOpen)
+            {
+                facilities.Close();
+                yield return null;
+            }
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
             facilities = Object.FindAnyObjectByType<GameFacilities>();
             view = Object.FindAnyObjectByType<GamePhaseView>();
             player = Object.FindAnyObjectByType<PlayerInputController>();
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameFacilityCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
         FacilityStation Station(FacilityType type) =>
             Object.FindObjectsByType<FacilityStation>().Single(station => station.Type == type);
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator CursorCapture_RestoresAfterFocusOnlyWhileGameplayIsEnabled()
         {
             Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState, "Game starts captured.");
@@ -67,7 +101,7 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator CursorCapture_IgnoresTheEscapeThatClosedAPanel()
         {
             using var inputScope = new FocusIndependentInputScope();
@@ -102,7 +136,7 @@ namespace ProjectNeo.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 런_데이터에_시설_여섯_곳이_시작_레벨로_붙는다()
         {
             Assert.IsNotNull(facilities, "Game 씬 전투 오브젝트에 시설 컴포넌트가 있어야 한다.");
@@ -117,9 +151,10 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 영웅의_전당에서_고용한_영웅의_등급을_보고_경험치가_모자라면_승급을_거부한다()
         {
+            sceneDirty = true;
             ProjectNeo.Run.RunState state = GameSession.Flow.Run.State;
             state.Wallet.AddGold(500);
             Assert.IsTrue(Station(FacilityType.Tavern).Interact());
@@ -148,7 +183,7 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 건물_네_곳에서_각자의_팝업이_열리고_닫힌다()
         {
             foreach (FacilityType type in new[] { FacilityType.Tavern, FacilityType.Shop, FacilityType.TrainingGround, FacilityType.Smithy })
@@ -172,9 +207,10 @@ namespace ProjectNeo.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 상점_팝업에서_매물을_사고_보관함_아이템을_판다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Shop).Interact());
             Assert.IsNotNull(state.Shop, "시작 설정의 거래 수치로 상점 창구가 생긴다.");
@@ -199,9 +235,10 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(2, state.Shop.Stock.Count, "같은 준비에서는 다시 열어도 새로 뽑지 않는다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 상점_팝업에서_골드를_내고_리롤하며_다른_시설에는_리롤_버튼이_없다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Shop).Interact());
             Assert.IsTrue(facilities.IsRerollVisible, "Game 씬 시설 팝업에 리롤 버튼이 있어야 한다.");
@@ -230,9 +267,10 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(facilities.TryReroll());
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 대장간_팝업에서_레시피로_만들고_장비를_판다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Smithy).Interact());
             var recipes = state.CraftableRecipes();
@@ -263,9 +301,10 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 시설_팝업에서_업그레이드하고_비용이_모자라면_거부한다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Tavern).Interact());
             StringAssert.Contains("60골드", facilities.UpgradeText);
@@ -283,9 +322,10 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 대장간_장비를_강화하고_착용_능력치와_판매_환급에_반영한다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Smithy).Interact());
             Assert.IsNotNull(state.EquipmentUpgrades, "RunStart에 강화 설정이 연결되어 있어야 한다.");
@@ -340,9 +380,10 @@ namespace ProjectNeo.Tests
             StringAssert.Contains($"{sell}골드", facilities.BodyText);
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 대장간_강화_재료는_아이템별_목표단계에_비례하고_부족하면_거부한다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Smithy).Interact());
             var recipe = state.CraftableRecipes().First(r => r.cost.materials != null && r.cost.materials.Count > 0);
@@ -362,9 +403,10 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 상점을_바라보고_F로_열고_Esc로_닫으며_전투_중에는_열리지_않는다()
         {
+            sceneDirty = true;
             var interaction = Object.FindAnyObjectByType<PreparationInteraction>();
             var camera = Object.FindAnyObjectByType<FirstPersonCamera>();
             camera.ForceFirstPerson = true; // 카메라를 직접 돌려 조준하는 1인칭 검사다. 3인칭은 GameViewPlayTests가 본다.
@@ -436,9 +478,10 @@ namespace ProjectNeo.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 상점_팝업에서_매물을_잠그면_리롤에도_남고_사면_잠금이_풀린다()
         {
+            sceneDirty = true;
             var state = GameSession.Flow.Run.State;
             Assert.IsTrue(Station(FacilityType.Shop).Interact());
             Assert.AreEqual(3, facilities.OfferRows);

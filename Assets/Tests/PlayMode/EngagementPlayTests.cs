@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// COMBAT-12 교전: 다른 적에게 사선이 막힌 원거리 유닛은 뛰어들지 않고 막은 적을 쏘며,
     /// 근접 유닛 여럿은 대상 둘레 자리로 나뉘어 붙고 자리가 차면 바깥 링에서 기다린다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class EngagementPlayTests
     {
         readonly List<Object> assets = new List<Object>();

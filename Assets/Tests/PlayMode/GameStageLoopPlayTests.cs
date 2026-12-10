@@ -17,16 +17,21 @@ namespace ProjectNeo.Tests
     /// B-9.3: 실제 스테이지 에셋으로 1→2→3 스테이지를 이어서 치르며, 매 준비 단계마다 지난 전투의 적·웨이브·투사체·사다리·
     /// 사기 상태가 남지 않고, 보상은 전투당 한 번만 지급되는지 본다(B-7.2의 전투 후 정리 확인을 흡수).
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameStageLoopPlayTests
     {
         static int cleanup;
         GameBattleController battle;
         float capture;
+        float timeScale;
+        float fixedDelta;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            timeScale = Time.timeScale;
+            fixedDelta = Time.fixedDeltaTime;
             GameSession.Reset();
             GameBattleController.EncounterSourceOverride = null;
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
@@ -43,7 +48,10 @@ namespace ProjectNeo.Tests
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
+            GameSession.Reset();
+            Time.timeScale = timeScale;
+            Time.fixedDeltaTime = fixedDelta;
+            Time.captureDeltaTime = capture;
         }
 
         static void Kill(CharacterActor actor) => actor.ReceiveDamage(actor.Health.Current + 1f);
@@ -97,15 +105,38 @@ namespace ProjectNeo.Tests
             shot.Launch(first.Actor, 1f, Vector3.up * 18f);
 
             int releasedSeen = 0;
-            // 마지막 웨이브는 80초 → 1/30초 프레임 기준 약 2400프레임. 여유를 둔다.
-            for (int frame = 0; frame < 4000 && GameSession.Flow.Phase == GamePhase.Battle; frame++)
+            // Wait for wave timers using accelerated simulation steps while the field is empty
+            // so all 7 real stage wave schedules complete without burning thousands of idle frames.
+            try
             {
-                Assert.LessOrEqual(battle.WavesReleased, battle.WaveCount, at + "웨이브가 정해진 수보다 많이 나오면 안 된다.");
-                Assert.GreaterOrEqual(battle.WavesReleased, releasedSeen, at + "웨이브 수는 줄지 않는다.");
-                releasedSeen = battle.WavesReleased;
-                foreach (SiegeAttacker enemy in battle.Enemies)
-                    if (enemy != null && enemy.gameObject.activeSelf && enemy.Actor.Health.Current > 0f) Kill(enemy.Actor);
-                yield return null;
+                for (int frame = 0; frame < 4000 && GameSession.Flow.Phase == GamePhase.Battle; frame++)
+                {
+                    Assert.LessOrEqual(battle.WavesReleased, battle.WaveCount, at + "웨이브가 정해진 수보다 많이 나오면 안 된다.");
+                    Assert.GreaterOrEqual(battle.WavesReleased, releasedSeen, at + "웨이브 수는 줄지 않는다.");
+                    releasedSeen = battle.WavesReleased;
+                    foreach (SiegeAttacker enemy in battle.Enemies)
+                        if (enemy != null && enemy.gameObject.activeSelf && enemy.Actor.Health.Current > 0f) Kill(enemy.Actor);
+                    bool waitingForNextWave = battle.EnemiesOnField == 0 && battle.EnemiesPending > 0;
+                    if (waitingForNextWave)
+                    {
+                        Time.captureDeltaTime = 0.1f;
+                        Time.timeScale = 10f;
+                        Time.fixedDeltaTime = 0.1f;
+                    }
+                    else
+                    {
+                        Time.timeScale = 1f;
+                        Time.fixedDeltaTime = fixedDelta;
+                        Time.captureDeltaTime = 1f / 30f;
+                    }
+                    yield return null;
+                }
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                Time.fixedDeltaTime = fixedDelta;
+                Time.captureDeltaTime = 1f / 30f;
             }
             Assert.AreEqual(GamePhase.Reward, GameSession.Flow.Phase, at + "모든 웨이브를 처치하면 보상으로 가야 한다.");
             Assert.AreEqual(BattleOutcome.Victory, GameSession.Flow.LastOutcome, at + "결과");

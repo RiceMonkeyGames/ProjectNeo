@@ -12,6 +12,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>맞은 자리에 박혀 남는 화살(ART-05).</summary>
+    [Category(PlayModeCategories.Fast)]
     public class StuckArrowPlayTests
     {
         const float Speed = 300f;

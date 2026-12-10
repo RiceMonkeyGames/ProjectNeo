@@ -14,6 +14,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>PREP-06 Game 씬 준비 시간: 시계 표시, T 누르고 있기로 기다리기, 시간 소진, 다음 준비의 새 예산.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePrepTimePlayTests
     {
         static int cleanup;
@@ -22,7 +23,7 @@ namespace ProjectNeo.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 0f;
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
             GameSession.Reset();
             yield return null;
         }
@@ -56,6 +57,16 @@ namespace ProjectNeo.Tests
             var corners = new Vector3[4];
             target.GetWorldCorners(corners);
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        static IEnumerator StepUnscaled(float seconds)
+        {
+            float elapsed = 0f;
+            for (int i = 0; i < 300 && elapsed < seconds; i++)
+            {
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
         }
 
         [UnityTest]
@@ -112,12 +123,12 @@ namespace ProjectNeo.Tests
 
                 // 1초 누르면 한 번만 기다린다. 계속 누르고 있어도 다시 떼었다 눌러야 한다.
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.T));
-                yield return new WaitForSecondsRealtime(0.3f);
+                yield return StepUnscaled(0.3f);
                 Assert.Greater(interaction.WaitProgress, 0f);
                 Assert.AreEqual(budget, state.Clock.Remaining, 0.0001f, "다 누르기 전에는 시간이 가지 않는다.");
-                yield return new WaitForSecondsRealtime(1.0f);
+                yield return StepUnscaled(1.0f);
                 Assert.AreEqual(budget - wait, state.Clock.Remaining, 0.0001f);
-                yield return new WaitForSecondsRealtime(1.2f);
+                yield return StepUnscaled(1.2f);
                 Assert.AreEqual(budget - wait, state.Clock.Remaining, 0.0001f, "누르고 있는 채로는 다시 기다리지 않는다.");
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null; yield return null;

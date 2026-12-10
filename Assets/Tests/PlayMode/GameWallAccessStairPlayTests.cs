@@ -15,17 +15,41 @@ namespace ProjectNeo.Tests
     /// SIEGE-44 성벽 뒤 고정 계단(사용자 결정 2026-11-30): 성 안쪽 땅에서 성벽 통로까지 길이 이어지고,
     /// 계단이 붙은 성벽 칸이 무너지면 그 계단도 사라진다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameWallAccessStairPlayTests
     {
         static int cleanup;
         ConstructionWorld world;
         CastleKitDresser dresser;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
@@ -33,17 +57,17 @@ namespace ProjectNeo.Tests
             dresser = world.GetComponent<CastleKitDresser>();
             Assert.IsNotNull(dresser.AccessStairs, "Game 성에는 성벽 뒤 고정 계단 설정이 있어야 한다(SIEGE-44).");
             while (world.IsRebuilding) yield return null;
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameWallAccessStairCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
         float Size => world.Grid.CellSize;
@@ -79,7 +103,7 @@ namespace ProjectNeo.Tests
             return hit.position;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 성_안쪽_땅에서_계단마다_성벽_통로까지_길이_이어진다()
         {
             yield return null;
@@ -93,9 +117,10 @@ namespace ProjectNeo.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 계단이_붙은_성벽이_무너지면_계단도_사라진다()
         {
+            sceneDirty = true;
             yield return null;
             int column = dresser.AccessStairs.Columns[0];
             var wallCell = new Vector2Int(column, dresser.AccessStairs.WallRow);
@@ -109,7 +134,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(HasStairs(new Vector2Int(other, dresser.AccessStairs.WallRow)), "다른 성벽 칸의 계단은 남아야 한다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator EachStair_ConnectsItsOwnFlightsAndLandings_WithoutRoutingToAnotherStair()
         {
             yield return null;
@@ -145,7 +170,7 @@ namespace ProjectNeo.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator ShortStairTopLandings_AlignSourceSurface_Collision_AndNavigation()
         {
             yield return null;
@@ -176,9 +201,10 @@ namespace ProjectNeo.Tests
             Assert.GreaterOrEqual(checkedLandings, 4, "Exercise the actual short stair source variants, not only ordinary flights.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 내려갈_계단이_없는_성벽_위_아군은_성_안쪽으로_뛰어내린다()
         {
+            sceneDirty = true;
             yield return null;
             WallAccessStairSettings stairs = dresser.AccessStairs;
             // 성문 동쪽의 평평한 구간(뒤가 강가가 아닌 곳). 성문탑 쪽 계단 칸도 해체하므로 성문탑으로도 이어지지 않는다.
@@ -213,7 +239,7 @@ namespace ProjectNeo.Tests
             Assert.Less(world.transform.InverseTransformPoint(unit.transform.position).y, WallDropRules.MinHeight, "성 안쪽 땅에 내려와야 한다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 계단이_남아_있으면_성벽_위_아군은_뛰어내리지_않고_계단으로_내려온다()
         {
             yield return null;
@@ -221,22 +247,34 @@ namespace ProjectNeo.Tests
                 .First(ai => ai.Actor.Team == CombatTeam.Allied && ai.GetComponent<UnitFallController>() != null);
             var agent = unit.GetComponent<NavMeshAgent>();
             var fall = unit.GetComponent<UnitFallController>();
+            Vector3 original = unit.transform.position;
             int column = dresser.AccessStairs.Columns[4];
             Assert.IsTrue(agent.Warp(WallTopPoint(column - 2)), "아군을 성벽 위에 올려야 한다.");
             Vector3 town = TownPoint(column);
             unit.SetDirective(UnitDirective.Move, town);
-            for (int frame = 0; frame < 900; frame++)
+            Time.captureDeltaTime = 1f / 15f;
+            try
             {
-                if ((unit.transform.position - town).sqrMagnitude < 2f * 2f) break;
-                yield return null;
+                for (int frame = 0; frame < 450; frame++)
+                {
+                    if ((unit.transform.position - town).sqrMagnitude < 2f * 2f) break;
+                    yield return null;
+                }
+                Assert.AreEqual(0f, fall.LastFallDamage, "계단이 있으면 뛰어내리지 않는다.");
+                Assert.Less(Vector3.Distance(unit.transform.position, town), 2f, "계단으로 내려와 목적지에 닿아야 한다.");
             }
-            Assert.AreEqual(0f, fall.LastFallDamage, "계단이 있으면 뛰어내리지 않는다.");
-            Assert.Less(Vector3.Distance(unit.transform.position, town), 2f, "계단으로 내려와 목적지에 닿아야 한다.");
+            finally
+            {
+                Time.captureDeltaTime = 1f / 30f;
+                unit.SetDirective(UnitDirective.Hold, original);
+                agent.Warp(original);
+            }
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 계단_칸을_덮는_자리에는_망루를_놓지_못한다()
         {
+            sceneDirty = true;
             yield return null;
             BuildPieceDefinition tower = Object.FindObjectsByType<ProjectNeo.UI.ConstructionHud>(FindObjectsInactive.Include)
                 .Select(hud => hud.Tower).FirstOrDefault(piece => piece != null);
@@ -252,9 +290,10 @@ namespace ProjectNeo.Tests
                 "계단 칸을 비켜 가면 망루를 놓을 수 있어야 한다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 계단이_붙은_성벽을_높이면_계단도_새_통로_높이까지_오른다()
         {
+            sceneDirty = true;
             yield return null;
             // 양옆 칸에 2층 문루(성문 칸)가 있을 수 있어 3층까지 여는 5등급으로 올린다(SIEGE-28).
             CastleTierTestSupport.Raise(CastleTierTestSupport.ThreeStoreys);

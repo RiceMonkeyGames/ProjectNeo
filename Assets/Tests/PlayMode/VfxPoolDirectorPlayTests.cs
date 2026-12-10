@@ -18,12 +18,15 @@ namespace ProjectNeo.Tests
     {
         static int cleanup;
         bool loadedScenes;
+        float capture;
         GameObject template;
         readonly List<Object> created = new List<Object>();
 
         [SetUp]
         public void SetUp()
         {
+            capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
             template = new GameObject("VfxTestTemplate");
             template.SetActive(false);
             template.AddComponent<ParticleSystem>();
@@ -52,6 +55,7 @@ namespace ProjectNeo.Tests
                 for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                     if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
             }
+            Time.captureDeltaTime = capture;
         }
 
         VfxPoolDirector CreateDirector(int maxActive = 96)
@@ -77,7 +81,7 @@ namespace ProjectNeo.Tests
             return count;
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Prewarm_CreatesCapInstancesInactiveAndPresentationOnly()
         {
             VfxPoolDirector director = CreateDirector();
@@ -99,7 +103,7 @@ namespace ProjectNeo.Tests
             }
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator AllowLights_KeepsLightOnlyForThatCue()
         {
             VfxPoolDirector director = CreateDirector();
@@ -111,7 +115,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(light.enabled, "대포 불꽃처럼 허용한 효과만 조명을 남긴다.");
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator SpawnPastCueCap_RecyclesOldestWithoutNewObjects()
         {
             VfxPoolDirector director = CreateDirector();
@@ -129,7 +133,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(objectsBefore, director.GetComponentsInChildren<Transform>(true).Length, "돌려 쓰는 동안 오브젝트를 새로 만들지 않는다.");
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator SpawnPastGlobalCap_StaysWithinBudget()
         {
             VfxPoolDirector director = CreateDirector(maxActive: 4);
@@ -144,7 +148,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(3, director.ActiveCountOf(second));
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator ExpiredEffects_ReturnToPool()
         {
             VfxPoolDirector director = CreateDirector();
@@ -160,7 +164,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(2, director.PooledCountOf(cue), "끝난 효과는 지우지 않고 다시 쓴다.");
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator SameSourceWithinCooldown_IsSkipped()
         {
             VfxPoolDirector director = CreateDirector();
@@ -178,7 +182,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(director.Spawn(cue, Vector3.zero, Quaternion.identity, unitA), "대기가 끝나면 다시 낸다.");
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator FarFromCamera_IsCulled()
         {
             var cameraObject = new GameObject("VfxTestCamera", typeof(Camera)) { tag = "MainCamera" };
@@ -194,7 +198,7 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(director.Spawn(blast, new Vector3(0f, 0f, 201f), Quaternion.identity));
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator ReturnAllIfPresent_StopsEverythingAndDoesNotCreateDirector()
         {
             VfxPoolDirector.ReturnAllIfPresent();
@@ -213,7 +217,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(4, director.PooledCountOf(cue));
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.GameScene)]
         public IEnumerator SceneTransitions_KeepOneDirectorAndNoLeakedEffects()
         {
             loadedScenes = true;

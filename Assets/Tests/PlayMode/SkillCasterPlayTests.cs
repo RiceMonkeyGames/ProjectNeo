@@ -16,6 +16,7 @@ namespace ProjectNeo.Tests
     /// COMBAT-06 2단계: 전투 중 스킬 시전(<see cref="SkillCaster"/>)의 대상 고르기, 효과 적용, 쿨다운, 시전 신호.
     /// 길찾기 없이 서 있는 유닛만 쓴다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class SkillCasterPlayTests
     {
         readonly List<Object> assets = new List<Object>();

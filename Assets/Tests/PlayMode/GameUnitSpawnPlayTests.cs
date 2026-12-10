@@ -15,6 +15,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>D-0b·UI-07: 준비 중에 모집한 잡졸은 시설 앞에 숨겨진 채 보관되고, 부대에 넣으면 나타나 지휘·전투 집계에 들어간다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameUnitSpawnPlayTests
     {
         static int cleanup;

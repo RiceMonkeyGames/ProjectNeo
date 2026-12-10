@@ -10,6 +10,7 @@ using ProjectNeo.Run;
 namespace ProjectNeo.Tests
 {
     /// <summary>META-08: 승리마다 해금 포인트를 주지 않고, 패배로 런이 끝날 때 클리어한 스테이지만큼 한 번 준다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameRunEndPlayTests
     {
         static int cleanup;

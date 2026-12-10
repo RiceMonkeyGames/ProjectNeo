@@ -14,6 +14,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>D-7: 준비 중 I로 장비 화면을 열고 런 플레이어에게 장비를 끼우면 씬 플레이어 스탯이 바뀐다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameEquipmentPlayTests
     {
         static int cleanup;
@@ -21,38 +22,84 @@ namespace ProjectNeo.Tests
         GamePhaseView view;
         CharacterActor player;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+            else
+                ClearPlayerEquipmentAndStash();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (sceneLoaded && !sceneDirty)
+            {
+                if (equipment != null && equipment.IsOpen) equipment.Close();
+                ClearPlayerEquipmentAndStash();
+                if (player != null) player.Health.Heal(player.Health.Maximum);
+            }
+            yield return null;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
             equipment = Object.FindAnyObjectByType<GameEquipment>();
             view = Object.FindAnyObjectByType<GamePhaseView>();
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
-            // 기본 활(COMBAT-20)은 GamePlayerBowPlayTests가 본다. 여기서는 빈 장비에서 시작한다.
-            Inventory stash = GameSession.Flow.Run.State.Inventory;
-            ItemInstance bow = player.Character.EquippedIn(EquipmentSlot.Bow);
-            if (bow != null && player.Character.TryUnequip(bow, stash)) stash.Remove(bow);
+            ClearPlayerEquipmentAndStash();
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        void ClearPlayerEquipmentAndStash()
+        {
+            if (player == null || GameSession.Flow.Run == null) return;
+            Inventory stash = GameSession.Flow.Run.State.Inventory;
+            var equipped = new System.Collections.Generic.List<ItemInstance>(player.Character.Equipment);
+            foreach (ItemInstance item in equipped)
+                player.Character.TryUnequip(item, stash);
+            var stored = new System.Collections.Generic.List<ItemInstance>(stash.Items);
+            foreach (ItemInstance item in stored)
+                stash.Remove(item);
+        }
+
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameEquipmentCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
         static ItemDefinition Sword() =>
             ItemDefinition.Create("test_sword", ItemKind.Equipment, new Cost(40), true, StatModifier.Flat(StatType.Attack, 4f));
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 런_플레이어는_씬_플레이어와_같은_캐릭터다()
         {
             Assert.IsNotNull(equipment, "Game 씬 전투 오브젝트에 장비 화면 컴포넌트가 있어야 한다.");
@@ -60,7 +107,7 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator I로_장비_화면을_열고_끼우면_씬_스탯이_오르며_벗으면_돌아온다()
         {
             var state = GameSession.Flow.Run.State;
@@ -134,10 +181,11 @@ namespace ProjectNeo.Tests
             {
                 InputSystem.RemoveDevice(keyboard);
                 if (originalKeyboard != null && originalKeyboard.added) originalKeyboard.MakeCurrent();
+                Object.Destroy(sword);
             }
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 투구로_최대_체력이_오르면_가득_찼던_체력은_같이_차고_다친_체력은_그대로다()
         {
             // CONTENT-03: 준비 중 투구를 끼워도 체력이 가득 찼던 유닛은 가득 찬 채로 전투에 나간다.
@@ -168,9 +216,10 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 전투_중에는_장비_화면이_열리지_않는다()
         {
+            sceneDirty = true;
             Assert.IsTrue(equipment.Open());
             Assert.IsTrue(GameSession.Flow.StartBattle());
             yield return null;

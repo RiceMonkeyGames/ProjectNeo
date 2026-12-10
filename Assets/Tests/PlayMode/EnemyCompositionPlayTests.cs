@@ -18,6 +18,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>B-6.4: 실제 생성기로 만든 혼합 편성 씬에서 스폰/행동/변종/집계를 검증한다.</summary>
+    [Category(PlayModeCategories.Prototype)]
     public class EnemyCompositionPlayTests
     {
         const string ScenePath = "Assets/_Project/Scenes/EnemyCompositionVerification.unity";

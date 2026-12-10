@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -14,6 +14,7 @@ namespace ProjectNeo.Tests
     /// AUDIO-02: 여러 웨이브가 한꺼번에 싸우는 상황처럼 전투 효과음을 몰아서 낼 때, 소리 정의의 동시 재생 상한과
     /// 재생기의 자리 수를 넘지 않는지 본다. 실제 프로젝트 효과음 묶음(Resources)을 쓴다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class SfxMassBattlePlayTests
     {
         const int SpatialVoices = 32;

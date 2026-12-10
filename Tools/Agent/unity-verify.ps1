@@ -2,8 +2,10 @@ param(
     [ValidateSet('all', 'edit', 'play', 'compile')]
     [string]$Mode = 'all',
     [string]$Filter = '',
+    [string]$Category = '',
     [switch]$SkipDotnet,
     [switch]$IncludeExplicit,
+    [int]$PlayTimeoutSeconds = 600,
     [int]$MaxErrorLines = 30,
     [string]$ProjectPath = '',
     [switch]$DryRun
@@ -76,8 +78,13 @@ try {
         Write-Output "DOTNET_PRECHECK=SKIPPED (-SkipDotnet)"
     }
 
+    if ($Filter -and $Category) {
+        Write-Output "USAGE=FAILED (Cannot combine -Filter and -Category; pass one)"
+        exit 1
+    }
+
     if ($DryRun) {
-        Write-Output "DRY_RUN=True (Mode=$Mode, Filter=$Filter)"
+        Write-Output "DRY_RUN=True (Mode=$Mode, Filter=$Filter, Category=$Category)"
         exit 0
     }
 
@@ -146,13 +153,23 @@ try {
 
     if ($Mode -eq 'compile') { exit 0 }
 
-    $commonFilter = @()
-    if ($Filter) { $commonFilter += @('--filter', $Filter) }
-    if ($IncludeExplicit) { $commonFilter += '--include-explicit' }
+    $editFilter = @()
+    $playFilter = @()
+    if ($Filter) {
+        $editFilter += @('--filter', $Filter)
+        $playFilter += @('--filter', $Filter)
+    } elseif ($Category) {
+        if ($Mode -eq 'edit') { $editFilter += @('--filter-type', 'category', '--filter', $Category) }
+        $playFilter += @('--filter-type', 'category', '--filter', $Category)
+    }
+    if ($IncludeExplicit) {
+        $editFilter += '--include-explicit'
+        $playFilter += '--include-explicit'
+    }
 
     # 5. EditMode tests
     if ($Mode -in @('all', 'edit')) {
-        $editRes = Invoke-StdoutOnly -FilePath 'unity' -Arguments (@('command', 'test', 'run', '--caller', 'plugin', '--skill', 'unity-cli', '--mode', 'editor', '--result-only') + $commonFilter + $projArgs)
+        $editRes = Invoke-StdoutOnly -FilePath 'unity' -Arguments (@('command', 'test', 'run', '--caller', 'plugin', '--skill', 'unity-cli', '--mode', 'editor', '--result-only') + $editFilter + $projArgs)
         $editJson = Try-ParseJson $editRes.StdOut
         $editOk = ($editRes.ExitCode -eq 0) -and $editJson -and $editJson.success -and ($editJson.Summary.Failed -eq 0)
         if (-not $editOk) {
@@ -167,7 +184,7 @@ try {
     # 6. PlayMode tests
     if ($Mode -in @('all', 'play')) {
         $null = Invoke-StdoutOnly -FilePath 'unity' -Arguments (@('command', 'editor', 'set_auto_tick', '--caller', 'plugin', '--skill', 'unity-cli', '--result-only') + $projArgs)
-        $playStart = Invoke-StdoutOnly -FilePath 'unity' -Arguments (@('command', 'test', 'run', '--caller', 'plugin', '--skill', 'unity-cli', '--mode', 'playmode', '--async-tests', '--result-only') + $commonFilter + $projArgs)
+        $playStart = Invoke-StdoutOnly -FilePath 'unity' -Arguments (@('command', 'test', 'run', '--caller', 'plugin', '--skill', 'unity-cli', '--mode', 'playmode', '--async-tests', '--result-only') + $playFilter + $projArgs)
         $playStartJson = Try-ParseJson $playStart.StdOut
         if ($playStart.ExitCode -ne 0 -or ($playStartJson -and -not $playStartJson.success)) {
             Write-Output "PLAYMODE=START_FAILED"
@@ -178,7 +195,7 @@ try {
         $playDone = $false
         $playJson = $null
         $playRaw = ''
-        $deadline = (Get-Date).AddSeconds(180)
+        $deadline = (Get-Date).AddSeconds($PlayTimeoutSeconds)
         while ((Get-Date) -lt $deadline) {
             Start-Sleep -Seconds 2
             $stRes = Invoke-StdoutOnly -FilePath 'unity' -Arguments (@('command', 'test', 'status', '--caller', 'plugin', '--skill', 'unity-cli', '--result-only') + $projArgs)

@@ -12,6 +12,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>Game 씬의 플레이어 방패 방어와 명령 뒤 선택 해제(COMBAT-21).</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePlayerGuardPlayTests
     {
         static int cleanup;
@@ -23,39 +24,99 @@ namespace ProjectNeo.Tests
         SoldierDefinition soldier;
         CombatProfile profile;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            shield = ItemDefinition.CreateEquipment("test_shield", EquipmentSlot.Offhand, new Cost(1));
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (attacker != null) { Object.Destroy(attacker.gameObject); attacker = null; }
+            if (soldier != null) { Object.Destroy(soldier); soldier = null; }
+            if (profile != null) { Object.Destroy(profile); profile = null; }
+            if (sceneLoaded && !sceneDirty && player != null && guard != null)
+            {
+                if (player.Character.BowInHand && GameSession.Flow.Phase == GamePhase.Battle)
+                    battle.Bow.TrySwap();
+                ItemInstance worn = player.Character.EquippedIn(EquipmentSlot.Offhand);
+                if (worn != null) player.Character.TryUnequip(worn, new Inventory());
+                guard.enabled = false;
+                guard.Tick(2f, false, false);
+                player.Health.Heal(player.Health.Maximum);
+                var input = Object.FindAnyObjectByType<SquadCommandInput>();
+                if (input != null && input.Center != null) input.Center.Commander.ClearSelection();
+            }
+            yield return null;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            if (shield != null) { Object.Destroy(shield); shield = null; }
+            if (soldier != null) { Object.Destroy(soldier); soldier = null; }
+            if (profile != null) { Object.Destroy(profile); profile = null; }
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
             battle = Object.FindAnyObjectByType<GameBattleController>();
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
             guard = battle.Guard;
-            shield = ItemDefinition.CreateEquipment("test_shield", EquipmentSlot.Offhand, new Cost(1));
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GamePlayerGuardCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            Object.Destroy(shield);
-            if (soldier != null) Object.Destroy(soldier);
-            if (profile != null) Object.Destroy(profile);
-            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator EnsurePreparation()
+        {
+            if (GameSession.Flow.Phase != GamePhase.Preparation)
+                yield return LoadFreshGame();
         }
 
         IEnumerator StartBattle()
         {
-            for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
-            Assert.IsTrue(battle.TryStartBattle());
-            yield return null; yield return null;
+            if (GameSession.Flow.Phase == GamePhase.Preparation)
+            {
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.IsTrue(battle.TryStartBattle());
+                yield return null; yield return null;
+            }
+            else if (GameSession.Flow.Phase != GamePhase.Battle)
+            {
+                yield return LoadFreshGame();
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.IsTrue(battle.TryStartBattle());
+                yield return null; yield return null;
+            }
             battle.GetComponent<PlayerGuard>().enabled = false;
             var input = Object.FindAnyObjectByType<SquadCommandInput>();
             input.Center.Commander.ClearSelection();
@@ -89,7 +150,7 @@ namespace ProjectNeo.Tests
             return before - player.Health.Current;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Guard_NeedsShieldAndMeleeWeapon()
         {
             Assert.IsNotNull(guard, "RunStart에 방어 수치가 연결돼 있어야 한다.");
@@ -113,7 +174,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(guard.IsGuarding);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Guard_ReducesFrontDamageOnly()
         {
             yield return StartBattle();
@@ -126,7 +187,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(10f, Hit(), 0.01f);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Guard_BreaksByStrongHit_ThenRecovers()
         {
             yield return StartBattle();
@@ -140,7 +201,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(guard.IsGuarding);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Guard_BossStaggerOverride_BreaksWhereTheProfileDoesNot()
         {
             yield return StartBattle();
@@ -164,7 +225,7 @@ namespace ProjectNeo.Tests
             return before - player.Health.Current;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Parry_MeleeHitRightAfterRaising_TakesNoDamage_AndStaggersTheAttacker()
         {
             yield return StartBattle();
@@ -174,15 +235,16 @@ namespace ProjectNeo.Tests
             attacker.gameObject.SetActive(true);
             yield return null;
             Assert.IsTrue(attacker.TryAttack());
+            int parriesBefore = guard.ParryCount;
             guard.Tick(0.01f, true, true);
             Assert.AreEqual(0f, MeleeHit(), 0.01f, "패리한 공격은 피해가 없다.");
-            Assert.AreEqual(1, guard.ParryCount);
+            Assert.AreEqual(parriesBefore + 1, guard.ParryCount);
             Assert.IsTrue(attacker.IsStaggered);
             Assert.IsFalse(attacker.IsAttacking, "하던 공격은 취소된다.");
             Assert.IsTrue(guard.IsGuarding);
             guard.Tick(0.25f, false, true);
             Assert.AreEqual(3f, MeleeHit(), 0.01f, "패리 시간이 지나면 막기만 한다.");
-            Assert.AreEqual(1, guard.ParryCount);
+            Assert.AreEqual(parriesBefore + 1, guard.ParryCount);
             for (int i = 0; i < 90 && (attacker.IsStaggered || attacker.CooldownRemaining > 0f); i++)
             {
                 Assert.IsFalse(attacker.IsStaggered && attacker.TryAttack(), "경직 중에는 공격하지 못한다.");
@@ -192,20 +254,21 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(attacker.TryAttack(), "경직이 풀리면 다시 공격한다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Parry_ArrowsAndRearHits_AreNotParried()
         {
             yield return StartBattle();
             Equip();
             PlaceAttacker(0f, 10f);
+            int parriesBefore = guard.ParryCount;
             guard.Tick(0.01f, true, true);
             Assert.AreEqual(3f, Hit(), 0.01f, "근접이 아닌 공격은 패리 시간 안이어도 막기만 한다.");
             attacker.transform.position = player.transform.position - player.transform.forward * 2f;
             Assert.AreEqual(10f, MeleeHit(), 0.01f, "방어 각도 밖은 패리하지 못한다.");
-            Assert.AreEqual(0, guard.ParryCount);
+            Assert.AreEqual(parriesBefore, guard.ParryCount);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Parry_BossInWindow_IsBlockedWithoutBreaking_AndNotStaggered()
         {
             yield return StartBattle();
@@ -215,11 +278,12 @@ namespace ProjectNeo.Tests
                 .WithStaggerPower(30f);
             attacker.gameObject.AddComponent<ProjectNeo.Siege.BossUnit>().Setup(boss, null, null);
             Assert.IsTrue(attacker.IsBoss);
+            int parriesBefore = guard.ParryCount;
             guard.Tick(0.01f, true, true);
             Assert.AreEqual(3f, MeleeHit(), 0.01f);
             Assert.IsFalse(guard.IsBroken, "패리 시간 안의 보스 공격은 방어를 깨지 않는다.");
             Assert.IsFalse(attacker.IsStaggered);
-            Assert.AreEqual(0, guard.ParryCount);
+            Assert.AreEqual(parriesBefore, guard.ParryCount);
             guard.Tick(0.25f, false, true);
             Assert.AreEqual(3f, MeleeHit(), 0.01f);
             Assert.IsTrue(guard.IsBroken, "패리 시간이 지나면 보스 공격은 방어를 깬다.");
@@ -227,7 +291,7 @@ namespace ProjectNeo.Tests
             Object.Destroy(boss);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Hud_ShowsArcWhileGuarding_AndBrokenArcAfterBreak()
         {
             yield return StartBattle();
@@ -251,7 +315,7 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(arc.gameObject.activeSelf);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Model_PlaysBlockPose_BlockHit_AndHitReactionOnBreak()
         {
             yield return StartBattle();
@@ -288,9 +352,11 @@ namespace ProjectNeo.Tests
             yield return WaitState(animator, CharacterModelAnimator.EmptyState);
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator Shield_ShowsWhileEquipped_AndHidesWithBowOrUnequip()
         {
+            yield return EnsurePreparation();
+            sceneDirty = true;
             var model = player.GetComponentInChildren<CharacterModelAnimator>(true);
             var inventory = new Inventory();
             if (player.Character.EquippedIn(EquipmentSlot.Offhand) != null)
@@ -327,9 +393,10 @@ namespace ProjectNeo.Tests
             Assert.Fail("동작 상태가 되지 않음: " + state);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Order_ClearsSelectionInBattle_ButNotInPreparationOrOnFormationChange()
         {
+            yield return EnsurePreparation();
             var input = Object.FindAnyObjectByType<SquadCommandInput>();
             SquadCommander commander = input.Center.Commander;
             Assert.Greater(commander.SquadCount, 0);

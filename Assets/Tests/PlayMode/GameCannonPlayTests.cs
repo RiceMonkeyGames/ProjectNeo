@@ -13,6 +13,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>Game 씬에 연결된 실제 대포가 전투에서 무장·사격하고, 플레이어가 탈 수 있는지(SIEGE-02 7단계).</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameCannonPlayTests
     {
         static int cleanup;

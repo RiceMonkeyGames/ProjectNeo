@@ -14,6 +14,7 @@ using UnityEngine.TestTools;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.Prototype)]
     public class UnitCombatPlayTests
     {
         readonly List<Object> assets = new List<Object>();

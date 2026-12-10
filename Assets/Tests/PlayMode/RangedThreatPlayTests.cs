@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// COMBAT-14: 원거리 유닛은 위협이 큰 대상(사다리 적 등)을 먼저 쏘고, 붙은 근접 적으로 바로 대상을 바꿔 짧게 물러나며,
     /// 대형 방향을 받은 자리 지키기는 싸울 대상이 없으면 그 방향으로 돌아선다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class RangedThreatPlayTests
     {
         sealed class FixedThreat : ITargetThreatSource

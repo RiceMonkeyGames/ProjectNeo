@@ -15,6 +15,7 @@ namespace ProjectNeo.Tests
     /// SIEGE-08 Game 씬 작업 주문(Q-53): 놓으면 짓는 중, 시계만큼 진행, 작업대 둘, 미완성 위 쌓기 금지, 전투 시작 정리
     /// (0% 환불·진행률 체력·미완성 대포는 쏘지 않음·수리 남은 몫 환불·성문은 완료 때 닫힘), 저장 기록.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameConstructionWorkPlayTests
     {
         static int cleanup;

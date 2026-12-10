@@ -16,6 +16,7 @@ using UnityEngine.TestTools;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.GameScene)]
     public class GameBattlePlayTests
     {
         static int cleanup;

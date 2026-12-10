@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>Game 씬의 플레이어 방향 근접 공격(COMBAT-23): 누르기·놓기, 방향, 방패로 거두기, 활 교체.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePlayerMeleePlayTests
     {
         static int cleanup;
@@ -20,11 +21,53 @@ namespace ProjectNeo.Tests
         CharacterModelAnimator model;
         ItemDefinition shield;
         float capture;
+        bool sceneLoaded;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            shield = ItemDefinition.CreateEquipment("melee_test_shield", EquipmentSlot.Offhand, new Cost(1));
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded) yield return LoadFreshGame();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (sceneLoaded && battle != null && player != null && melee != null)
+            {
+                melee.Cancel();
+                if (battle.Guard != null)
+                {
+                    battle.Guard.enabled = false;
+                    battle.Guard.Tick(2f, false, false);
+                }
+                if (player.Character.BowInHand && GameSession.Flow.Phase == GamePhase.Battle)
+                    battle.Bow.TrySwap();
+                ItemInstance worn = player.Character.EquippedIn(EquipmentSlot.Offhand);
+                if (worn != null) player.Character.TryUnequip(worn, new Inventory());
+            }
+            yield return null;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            if (shield != null) { Object.Destroy(shield); shield = null; }
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
@@ -32,26 +75,33 @@ namespace ProjectNeo.Tests
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
             melee = battle.Melee;
             model = player.GetComponentInChildren<CharacterModelAnimator>(true);
-            shield = ItemDefinition.CreateEquipment("melee_test_shield", EquipmentSlot.Offhand, new Cost(1));
+            sceneLoaded = true;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GamePlayerMeleeCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            Object.Destroy(shield);
-            GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
         IEnumerator StartBattle()
         {
-            for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
-            Assert.IsTrue(battle.TryStartBattle());
-            yield return null; yield return null;
+            if (GameSession.Flow.Phase == GamePhase.Preparation)
+            {
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.IsTrue(battle.TryStartBattle());
+                yield return null; yield return null;
+            }
+            else if (GameSession.Flow.Phase != GamePhase.Battle)
+            {
+                yield return LoadFreshGame();
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.IsTrue(battle.TryStartBattle());
+                yield return null; yield return null;
+            }
             // 테스트가 입력을 직접 흘리므로 부품의 Update는 끈다.
             melee.enabled = false;
         }

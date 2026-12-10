@@ -18,6 +18,7 @@ namespace ProjectNeo.Tests
     /// SIEGE-09 Game 씬 보스: 마지막 웨이브와 함께 등장, 보스 능력치·크기, 적 목록의 보스 줄, 보스 체력바,
     /// 지휘형 강화와 죽을 때 웨이브 약화, 보스 처치 보상과 런 점수 기록.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameBossPlayTests
     {
         static int cleanup;

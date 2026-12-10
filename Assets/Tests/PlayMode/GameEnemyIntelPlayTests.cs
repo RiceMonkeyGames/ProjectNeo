@@ -14,6 +14,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>C-5 Game 씬 적 목록: 준비 단계 미리보기(숨긴 무리 "? × 수"), 전투 중 실시간 남은 수, 등장 시 공개.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameEnemyIntelPlayTests
     {
         static int cleanup;

@@ -13,6 +13,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>Game 씬의 3인칭 시점과 1인칭 전환(COMBAT-26).</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameViewPlayTests
     {
         static int cleanup;
@@ -20,31 +21,80 @@ namespace ProjectNeo.Tests
         float capture;
         FirstPersonCamera view;
         PlayerInputController player;
+        Vector3 startPosition;
+        float startYaw;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            folder = Path.Combine(Path.GetTempPath(), "ProjectNeoView_" + Path.GetRandomFileName());
+            PlayerViewPreference.UseStore(new PlayerViewStore(folder));
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            folder = Path.Combine(Path.GetTempPath(), "ProjectNeoView_" + Path.GetRandomFileName());
-            PlayerViewPreference.UseStore(new PlayerViewStore(folder));
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+            else
+                ResetViewState();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (sceneLoaded && !sceneDirty) ResetViewState();
+            yield break;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+            PlayerViewPlayModeSetUp.UseShared();
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
             view = Object.FindAnyObjectByType<FirstPersonCamera>();
             player = Object.FindAnyObjectByType<PlayerInputController>();
+            startPosition = player.transform.position;
+            startYaw = view.Yaw;
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        void ResetViewState()
+        {
+            view.ForceFirstPerson = false;
+            if (!view.IsThirdPerson) view.ToggleView();
+            player.SetMovementSuspended(false);
+            var motor = player.GetComponent<CharacterController>();
+            motor.enabled = false;
+            player.transform.position = startPosition;
+            motor.enabled = true;
+            view.SetOrientation(startYaw, 0f);
+            Physics.SyncTransforms();
+        }
+
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameViewCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
-            PlayerViewPlayModeSetUp.UseShared();
-            if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
 
         static IEnumerator Frames(int count) { for (int i = 0; i < count; i++) yield return null; }
@@ -70,10 +120,20 @@ namespace ProjectNeo.Tests
             motor.enabled = true;
             view.SetOrientation(view.Yaw, 0f);
             Physics.SyncTransforms();
-            yield return new WaitForSeconds(1f);
+            yield return WaitForDefaultDistance();
         }
 
-        [UnityTest]
+        IEnumerator WaitForDefaultDistance()
+        {
+            float target = player.Settings.ThirdPersonDistance;
+            for (int i = 0; i < 45; i++)
+            {
+                yield return null;
+                if (Mathf.Abs(target - Behind) < 0.05f && !view.HidesHead) yield break;
+            }
+        }
+
+        [UnityTest, Order(0)]
         public IEnumerator Default_IsThirdPerson_BehindTheRightShoulder_WithTheHeadShown()
         {
             yield return Lift();
@@ -84,7 +144,7 @@ namespace ProjectNeo.Tests
                 Vector3.Dot(view.transform.position - view.Pivot, view.transform.right), 0.05f);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator WallBehind_PullsTheCameraIn_AndHidesTheHeadWhenTooClose()
         {
             yield return Lift();
@@ -98,12 +158,12 @@ namespace ProjectNeo.Tests
             yield return Frames(3);
             Assert.IsTrue(view.HidesHead);
             Object.Destroy(wall);
-            yield return new WaitForSeconds(1f);
+            yield return WaitForDefaultDistance();
             Assert.AreEqual(player.Settings.ThirdPersonDistance, Behind, 0.1f);
             Assert.IsFalse(view.HidesHead);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator AimRay_IgnoresThingsBetweenCameraAndPlayer()
         {
             yield return Lift();
@@ -117,9 +177,10 @@ namespace ProjectNeo.Tests
             Object.Destroy(ahead);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Key_TogglesView_InPreparation_AndBattle()
         {
+            sceneDirty = true;
             using var inputScope = new FocusIndependentInputScope();
             Keyboard original = Keyboard.current;
             var keyboard = InputSystem.AddDevice<Keyboard>();
@@ -154,7 +215,7 @@ namespace ProjectNeo.Tests
             yield return Frames(2);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Interaction_FindsTheNpcUnderTheCrosshair_InThirdPerson()
         {
             var interaction = Object.FindAnyObjectByType<PreparationInteraction>();
@@ -177,7 +238,7 @@ namespace ProjectNeo.Tests
             Assert.AreSame(npc, interaction.Target.Npc);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator ForcedFirstPerson_BlocksToggle_AndReturns()
         {
             view.ForceFirstPerson = true;
@@ -189,7 +250,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(view.IsThirdPerson);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator ArrowInThePlayer_ShowsInThirdPerson_AndHidesInFirstPerson()
         {
             yield return Lift();

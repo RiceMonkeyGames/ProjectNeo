@@ -14,18 +14,43 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>게임 씬에서 층 쌓기를 확인한다. 땅 계단과 자동 계단으로 이어지는 2·3층 길, 미리보기 높이, 아래가 부서질 때 내려앉기.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class StackedConstructionPlayTests
     {
         static int cleanupCount;
         ConstructionWorld world;
         BuildPieceDefinition wall, stairs;
         float previousCapture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            previousCapture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            previousCapture = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset();
+            Time.captureDeltaTime = previousCapture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
@@ -37,10 +62,11 @@ namespace ProjectNeo.Tests
             // 이 시험들은 성벽·보루를 3층까지 쌓는다. 1등급은 1층까지라(SIEGE-28) 5등급으로 올린다.
             yield return null;
             CastleTierTestSupport.Raise(CastleTierTestSupport.ThreeStoreys);
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             Scene empty = SceneManager.CreateScene("StackedConstructionCleanup" + cleanupCount++);
             SceneManager.SetActiveScene(empty);
@@ -49,8 +75,6 @@ namespace ProjectNeo.Tests
                 Scene scene = SceneManager.GetSceneAt(i);
                 if (scene != empty) yield return SceneManager.UnloadSceneAsync(scene);
             }
-            GameSession.Reset();
-            Time.captureDeltaTime = previousCapture;
         }
 
         IEnumerator WaitForNavigation()
@@ -72,7 +96,7 @@ namespace ProjectNeo.Tests
         // 성벽 앞 띠의 빈 칸(성벽 줄 z 0에서 떨어지고 성문 x 19와 떨어진 곳).
         static readonly Vector2Int OpenFieldCell = new Vector2Int(8, 6);
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator OneCellGroundStairs_PlayerAndUnitAscendAndDescend(
             [ValueSource(nameof(StairRotations))] int rotation)
         {
@@ -88,59 +112,81 @@ namespace ProjectNeo.Tests
                 "Game 격자에서 계단은 땅 위에만 놓는다(SIEGE-27).");
             yield return WaitForNavigation();
 
-            Vector3 ground = world.WorldCenter(wall, cell - direction, 0);
-            Vector3 top = upperWall.transform.position + Vector3.up * wall.Height;
+            var player = Object.FindAnyObjectByType<ProjectNeo.Characters.PlayerInputController>();
+            Vector3 playerStart = player.transform.position;
+            bool playerWasEnabled = player.enabled;
             var unit = Object.FindAnyObjectByType<SquadCommandCenter>().Squads[0].Members[0];
             var agent = unit.GetComponent<NavMeshAgent>();
             Vector3 original = unit.transform.position;
-            Assert.IsTrue(agent.Warp(ground));
-            foreach (Vector3 target in new[] { top, ground })
+            const float walkStep = 1f / 15f;
+            try
             {
-                unit.SetDirective(UnitDirective.Move, target);
-                int frame = 0;
-                while (frame++ < 900 && unit.Directive != UnitDirective.Hold) yield return null;
-                Assert.AreEqual(UnitDirective.Hold, unit.Directive);
-                Assert.Less(Vector3.Distance(target, unit.transform.position), 0.6f,
-                    $"Unit rotation={rotation}, target={target}, position={unit.transform.position}");
-            }
-            Assert.IsTrue(agent.Warp(original));
-
-            var player = Object.FindAnyObjectByType<ProjectNeo.Characters.PlayerInputController>();
-            player.enabled = false;
-            var motor = player.GetComponent<CharacterController>();
-            var actor = player.GetComponent<ProjectNeo.Combat.CharacterActor>();
-            float health = actor.Health.Current;
-            motor.enabled = false;
-            player.transform.position = ground + Vector3.up * 0.05f;
-            motor.enabled = true;
-            Physics.SyncTransforms();
-            foreach (Vector3 target in new[] { top, ground })
-            {
-                int frame = 0;
-                while (frame++ < 900)
+                Vector3 ground = world.WorldCenter(wall, cell - direction, 0);
+                Vector3 top = upperWall.transform.position + Vector3.up * wall.Height;
+                Assert.IsTrue(agent.Warp(ground));
+                Time.captureDeltaTime = walkStep;
+                foreach (Vector3 target in new[] { top, ground })
                 {
-                    Vector3 delta = target - player.transform.position;
-                    delta.y = 0f;
-                    if (delta.magnitude < 0.15f && Mathf.Abs(target.y - player.transform.position.y) < 0.2f) break;
-                    float yaw = Quaternion.LookRotation(delta.normalized).eulerAngles.y;
-                    player.Move(delta.magnitude > 0.1f ? Vector2.up : Vector2.zero, yaw, 1f / 30f);
-                    yield return null;
+                    unit.SetDirective(UnitDirective.Move, target);
+                    int frame = 0;
+                    while (frame++ < 450 && unit.Directive != UnitDirective.Hold) yield return null;
+                    Assert.AreEqual(UnitDirective.Hold, unit.Directive);
+                    Assert.Less(Vector3.Distance(target, unit.transform.position), 0.6f,
+                        $"Unit rotation={rotation}, target={target}, position={unit.transform.position}");
                 }
-                Assert.Less(Vector3.Distance(target, player.transform.position), 0.3f,
-                    $"Player rotation={rotation}, target={target}, position={player.transform.position}");
+                Assert.IsTrue(agent.Warp(original));
+
+                player.enabled = false;
+                var motor = player.GetComponent<CharacterController>();
+                var actor = player.GetComponent<ProjectNeo.Combat.CharacterActor>();
+                float health = actor.Health.Current;
+                motor.enabled = false;
+                player.transform.position = ground + Vector3.up * 0.05f;
+                motor.enabled = true;
+                Physics.SyncTransforms();
+                foreach (Vector3 target in new[] { top, ground })
+                {
+                    int frame = 0;
+                    while (frame++ < 450)
+                    {
+                        Vector3 delta = target - player.transform.position;
+                        delta.y = 0f;
+                        if (delta.magnitude < 0.15f && Mathf.Abs(target.y - player.transform.position.y) < 0.2f) break;
+                        float yaw = Quaternion.LookRotation(delta.normalized).eulerAngles.y;
+                        player.Move(delta.magnitude > 0.1f ? Vector2.up : Vector2.zero, yaw, walkStep);
+                        yield return null;
+                    }
+                    Assert.Less(Vector3.Distance(target, player.transform.position), 0.3f,
+                        $"Player rotation={rotation}, target={target}, position={player.transform.position}");
+                }
+                Assert.AreEqual(health, actor.Health.Current, "Walking stairs must not cause fall damage.");
+                Time.captureDeltaTime = 1f / 30f;
+                groundStair.ReceiveDamage(groundStair.Health.Current);
+                yield return WaitForNavigation();
+                var disconnected = new NavMeshPath();
+                Assert.IsTrue(NavMesh.CalculatePath(ground, top, NavMesh.AllAreas, disconnected));
+                Assert.AreEqual(NavMeshPathStatus.PathPartial, disconnected.status,
+                    "Removing the only ground stair must leave vertical wall faces impassable.");
             }
-            Assert.AreEqual(health, actor.Health.Current, "Walking stairs must not cause fall damage.");
-            groundStair.ReceiveDamage(groundStair.Health.Current);
-            yield return WaitForNavigation();
-            var disconnected = new NavMeshPath();
-            Assert.IsTrue(NavMesh.CalculatePath(ground, top, NavMesh.AllAreas, disconnected));
-            Assert.AreEqual(NavMeshPathStatus.PathPartial, disconnected.status,
-                "Removing the only ground stair must leave vertical wall faces impassable.");
+            finally
+            {
+                Time.captureDeltaTime = 1f / 30f;
+                if (groundStair != null && !groundStair.Health.IsDead) world.TryDismantle(groundStair);
+                if (upperWall != null && !upperWall.Health.IsDead) world.TryDismantle(upperWall);
+                if (agent != null && agent.enabled) agent.Warp(original);
+                var motor = player.GetComponent<CharacterController>();
+                motor.enabled = false;
+                player.transform.position = playerStart;
+                motor.enabled = true;
+                player.enabled = playerWasEnabled;
+                Physics.SyncTransforms();
+            }
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 적층_성벽은_맨_위부터_철거하고_점유와_길찾기를_갱신한다()
         {
+            sceneDirty = true;
             var cell = NorthWallCell;
             PlacedStructure lower = Lower(cell);
             Assert.IsTrue(world.TryPlace(wall, cell, 0, out PlacedStructure upper));
@@ -158,9 +204,10 @@ namespace ProjectNeo.Tests
             yield return WaitForNavigation();
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 플레이어와_여러_병력이_겹쳐도_건설하고_새_성벽_위로_피해없이_옮긴다()
         {
+            sceneDirty = true;
             var player = Object.FindAnyObjectByType<ProjectNeo.Characters.PlayerInputController>();
             var playerActor = player.GetComponent<ProjectNeo.Combat.CharacterActor>();
             var members = Object.FindAnyObjectByType<SquadCommandCenter>().Squads[0].Members.Take(2).ToArray();
@@ -203,9 +250,10 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(controller.enabled, "전투에서는 여전히 건설할 수 없다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 성문_위_성벽은_성문을_부숴도_아치와_함께_유지되고_아래_통로가_열린다()
         {
+            sceneDirty = true;
             var player = Object.FindAnyObjectByType<ProjectNeo.Characters.PlayerInputController>();
             PlacedStructure gate = world.Structures.Single(piece => piece.Placement.Definition.Kind == BuildPieceKind.Gate);
             // 분지 맵의 성 안 땅은 고르지 않다(SIEGE-40). 성문 윗면보다 한참 아래면 성문 위가 아닌 성 안 땅이다.
@@ -245,9 +293,10 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(NavMeshPathStatus.PathComplete, open.status, "성문 파괴 후 문 아래 통로로 지상 이동 경로가 열려야 한다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 성벽을_2층과_3층으로_올리면_1층_통로에서_자동_계단으로_맨_위까지_길이_이어진다()
         {
+            sceneDirty = true;
             // 북쪽 성벽 칸을 올린다. 1층 통로를 따라 와서 1↔2층은 자동 바깥 계단으로, 3층은 계단실로 오른다(SIEGE-27).
             // 분지 맵에는 성 안에서 성벽 위로 오르는 길이 아직 없어(QA-basin-stacked-tests에서 확인, 별도 작업) 1층 통로에서 출발한다.
             var cell = NorthWallCell;
@@ -287,9 +336,10 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(NavMeshPathStatus.PathComplete, path.status, "1층 통로에서 자동 계단을 이어 " + label + "에 닿아야 한다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 아래_보루가_부서지면_위_보루와_그_위의_무기가_함께_무너진다()
         {
+            sceneDirty = true;
             // 2층 성벽 앞에 2층 보루를 쌓는다(SIEGE-11: 쌓은 층도 그 층의 성벽과 맞닿아야 하고, 무기는 보루에만 놓는다).
             // 사다리 줄과 성문·모서리 탑을 피한 북쪽 성벽 칸.
             var wallCell = NorthWallCell;
