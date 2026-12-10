@@ -39,3 +39,11 @@ MonoBehaviour:
   landingSeconds: 0.18
   airBlendSeconds: 0.08
   maximumGaitSpeed: 7.270601
+  climbUpSpeed: 1.3162038
+  climbDownSpeed: 0.9409019
+  climbStillSpeed: 0.05
+  minimumClimbRate: 0.5
+  maximumClimbRate: 2.5
+  climbReach: 0.33082405
+  climbSurfaceOffset: 0.06
+  fallPose: 0

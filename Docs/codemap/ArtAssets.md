@@ -32,7 +32,7 @@ All paths are under `Assets/ThirdParty/`.
 | Allied soldiers and heroes | `PolygonFantasyKingdom`, `PolygonElvenRealm` | `PolygonKnights` |
 | Enemies | `PolygonFantasyRivals` | `Synty/PolygonGoblinWarCamp`, `PolygonDarkFantasy` |
 | Weapons and projectiles | Pack of the unit's model; `PolygonFantasyKingdom` for generic bows and arrows | — |
-| Animation | `Synty/AnimationBaseLocomotion`, `Kevin Iglesias/Human Animations` | `ExplosiveLLC` (archer walk only) |
+| Animation | `Synty/AnimationBaseLocomotion`, `Kevin Iglesias/Human Animations` | `ExplosiveLLC`: archer walk, Crafting pack ladder-climb clips (ART-11), artisan hammer (ART-09) |
 | UI | `Synty/InterfaceFantasyWarriorHUD` | — |
 | VFX (Q-84, ART-10, applied) | `PolygonParticleFX` (project variants; see the VFX section under Applied assets) | Small custom URP trail for arrows (`Vfx_ArrowTrail`); code in [Vfx](Vfx.md) |
 | Audio (Q-83, not applied yet) | Free CC0/royalty-free packs added to the submodule; see [Audio](Audio.md#asset-sourcing-q-83) | Asset Store packs where free ones fall short |
@@ -154,7 +154,7 @@ User-approved model: `PolygonFantasyKingdom/Prefabs/Characters/SM_Chr_Blacksmith
 
 Project prefab `Art/Town/Artisans/Artisan.prefab` has no collider or combat actor; the model, Animator, `ArtisanWorkVisual` and hammer remain under `Visual`. `AC_Artisan.controller` copies female Town locomotion and adds the `Working` bool state. `HammerWall.anim` is a project-owned looping copy of `ExplosiveLLC/Crafting Mecanim Animation Pack/Animations/Crafter@Item-Hammer-Wall.FBX`; root motion is off. Runtime parameters and prefab reference live in `Data/GameFlow/Artisans.asset`. Apply on an open `Game.unity` through `ProjectNeo/Setup/Apply Artisan NPCs (ART-09)`.
 
-### Animation (`CharacterModelSetup`; ART-03, ART-04)
+### Animation (`CharacterModelSetup`, `LadderClimbAnimationSetup`; ART-03, ART-04, ART-11)
 
 No preview images (clips, not prefabs).
 
@@ -164,6 +164,8 @@ No preview images (clips, not prefabs).
 | Melee attacks, combat idle, bow load/hold/release, hit, death, crouch | `Kevin Iglesias/Human Animations/Animations/` (`HumanM@` clips) |
 | Archer forward walk while drawing | `ExplosiveLLC/Warrior Pack Bundle 2 FREE/Archer Warrior Mecanim Animation Pack/Animations/` (`Archer@Walk`) |
 | Flyer hover | `Synty/AnimationBaseLocomotion` (`A_InAir_FallShort_Masc`) |
+| Ladder climb up, down and hang (ART-11) | `ExplosiveLLC/Crafting Mecanim Animation Pack/Animations/` (`Crafter@Climb-Up-Loop`, `Crafter@Climb-Down-Loop`, `Crafter@Climb-Idle`), used unchanged. Humanoid, looping, no events. The main animation packs have no ladder clip. Applied by `ProjectNeo/Setup/Ladder Climb Animation (ART-11)` (`LadderClimbAnimationSetup`) to the melee and bow controllers of units and player; measured speeds up 1.316 m/s, down 0.941 m/s. |
+| AI fall pose (ART-11) | `Synty/AnimationBaseLocomotion/Animations/Polygon/Masculine/InAir/A_InAir_FallShort_Masc` (same clip as the player Fall state). Non-player units only (`fallPose` in `CAP_Unit_*`), shown while `IFallState.IsFalling`. |
 | Player directional locomotion and jump (ART-14) | Player-only `AC_Player_Melee` / `AC_Player_Bow`: eight-direction Synty walks/runs, `A_Sprint_F_Masc`, idle/running/sprinting jump clips, `A_InAir_FallShort_Masc`, `A_Land_IdleSoft_Masc`. Existing combat clips remain on a copied upper-body mask. Source packs stay unchanged. |
 | Player thrust (COMBAT-23) | `Synty/AnimationSwordCombat` (`A_Attack_HeavyStab01_Sword`), appended as `Attack5` on `CAP_Player_Melee` by `PlayerMeleeSetup`. The other player directions keep the Kevin `HumanM@` attack clips in the row above. |
 

@@ -305,6 +305,71 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(enemy.GetComponent<NavMeshAgent>().enabled, "착지 후 길찾기가 복구되지 않았다.");
         }
 
+        // ART-11: 실제 사다리에서 오르기 동작 → 밀리는 동안 매달림 → 떨어질 때 공중 자세 → 착지 후 이동 자세.
+        [UnityTest]
+        public IEnumerator Ladder_ClimberAnimatesClimbHangAndFall()
+        {
+            yield return CloseWalls();
+            UnitCombatAI defender = IsolateSharedLadder();
+            SiegeLadder ladder = ladders[0];
+            CharacterActor enemy = PlaceStillEnemy(SiegeAttackerRole.Ladder, ladder.BasePoint);
+            var brain = enemy.GetComponent<SiegeAttackerBrain>();
+            var fall = enemy.GetComponent<UnitFallController>();
+            var view = enemy.GetComponentInChildren<CharacterModelAnimator>();
+            var animator = view.GetComponentInChildren<Animator>();
+            Assert.IsTrue(view.Profile.HasClimbMotion && view.Profile.HasFallPose, "Run ProjectNeo/Setup/Ladder Climb Animation (ART-11).");
+            brain.Bind(world, new[] { ladder }, Vector2Int.up);
+            brain.enabled = true;
+            int frames = 0;
+            while ((!brain.IsClimbing || enemy.transform.position.y < ladder.BasePoint.y + 1.5f) && frames++ < 600) yield return null;
+            Assert.IsTrue(brain.IsClimbing, "적이 사다리에 탑승하지 않았다.");
+            Assert.IsTrue(view.Climbing);
+            Assert.IsTrue(InBaseState(animator, CharacterModelAnimator.ClimbState));
+            Assert.Greater(animator.GetFloat(CharacterModelAnimator.ClimbDirectionParameter), 0.8f, "오르는 중에는 오르기 클립을 섞는다.");
+            Assert.Less(Vector3.Angle(Horizontal(animator.transform.forward), -ladder.OutwardWorld), 10f, "모델이 성벽 쪽 가로대를 본다.");
+            Assert.IsFalse(view.Weapon.gameObject.activeInHierarchy, "오르는 동안 무기를 숨긴다.");
+            Assert.Greater(Vector3.Dot(animator.transform.position - enemy.transform.position, ladder.OutwardWorld), 0.2f,
+                "모델을 사다리 바깥으로 물려 몸이 사다리를 뚫지 않는다.");
+
+            Assert.IsTrue(defender.GetComponent<NavMeshAgent>().Warp(ladder.TopPoint));
+            bool hung = false;
+            frames = 0;
+            while (!fall.IsFalling && frames++ < 300)
+            {
+                yield return null;
+                if (ladder.State.PushProgress > 0f && view.Climbing)
+                    hung |= Mathf.Abs(animator.GetFloat(CharacterModelAnimator.ClimbDirectionParameter)) < 0.2f;
+            }
+            Assert.IsTrue(fall.IsFalling, "자동 밀기가 등반자를 떨어뜨리지 못했다.");
+            Assert.IsTrue(hung, "사다리가 밀리는 동안 매달린 자세(방향 0)로 멈추지 않았다.");
+            bool airborne = false;
+            frames = 0;
+            while (fall.IsFalling && frames++ < 300)
+            {
+                yield return null;
+                Assert.IsFalse(view.Climbing);
+                airborne |= InBaseState(animator, CharacterModelAnimator.FallState);
+            }
+            Assert.IsTrue(airborne, "떨어지는 동안 공중 자세를 보이지 않았다.");
+            if (!enemy.Health.IsDead)
+            {
+                frames = 0;
+                while (!InBaseState(animator, CharacterModelAnimator.LocomotionState) && !InBaseState(animator, CharacterModelAnimator.CombatLocomotionState)
+                    && frames++ < 60) yield return null;
+                Assert.IsTrue(InBaseState(animator, CharacterModelAnimator.LocomotionState) || InBaseState(animator, CharacterModelAnimator.CombatLocomotionState),
+                    "착지 뒤 이동 자세로 돌아오지 않았다.");
+            }
+        }
+
+        static Vector3 Horizontal(Vector3 direction) { direction.y = 0f; return direction; }
+
+        static bool InBaseState(Animator animator, string state)
+        {
+            int hash = Animator.StringToHash(state);
+            return animator.GetCurrentAnimatorStateInfo(0).shortNameHash == hash
+                || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == hash);
+        }
+
         UnitCombatAI IsolateSharedLadder()
         {
             foreach (var unit in center.Squads.SelectMany(squad => squad.Members)) unit.enabled = false;

@@ -249,6 +249,7 @@ namespace ProjectNeo.Siege
             if (agentWasEnabled) agent.enabled = false;
             if (motorWasEnabled) motor.enabled = false;
             actor.SetOnLadder(true); IsTraversing = true;
+            actor.SetLadderClimb(0f, -ladder.OutwardWorld);
             player?.SetMovementSuspended(true);
             transform.position = Position(progress);
         }
@@ -263,9 +264,16 @@ namespace ProjectNeo.Siege
         {
             if (ladder == null || !ladder.isActiveAndEnabled || !ladder.HasWall || ladder.State.Phase != LadderPhase.Up)
             { Drop(); return; }
-            if (ladder.State.PushProgress > 0f) { FollowLadderTilt(); return; }
+            if (ladder.State.PushProgress > 0f)
+            {
+                // 밀리는 동안은 오르지 않고 매달려 멈춘 자세를 보인다(ART-11).
+                actor.SetLadderClimb(0f, -ladder.OutwardWorld);
+                FollowLadderTilt(); return;
+            }
+            float before = Position(progress).y;
             progress = Mathf.Clamp01(progress + Mathf.Clamp(direction, -1f, 1f) * Time.deltaTime / ladder.ClimbSeconds);
             transform.position = Position(progress);
+            actor.SetLadderClimb(Time.deltaTime > 0f ? (transform.position.y - before) / Time.deltaTime : 0f, -ladder.OutwardWorld);
             if ((direction > 0f && progress >= 1f) || (direction < 0f && progress <= 0f)) Finish();
         }
         void Finish()

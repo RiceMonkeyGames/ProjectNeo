@@ -98,6 +98,8 @@ namespace ProjectNeo.Editor
                 ApplyTo(unit, model, body, weapon, style, set.controller, set.profile, converted);
             }
             AssetDatabase.SaveAssets();
+            // 다시 만든 지상 컨트롤러에 사다리 오르기·낙하 자세를 다시 더한다(ART-11).
+            LadderClimbAnimationSetup.Apply();
         }
 
         const string PlayerPrefab = "Assets/_Project/Prefabs/CombatPrototype/Player.prefab";
