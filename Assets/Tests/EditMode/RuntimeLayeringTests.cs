@@ -8,7 +8,7 @@ namespace ProjectNeo.Tests
 {
     /// <summary>
     /// TOOL-runtime-layering(Q-79): Runtime 모듈(네임스페이스 <c>ProjectNeo.&lt;모듈&gt;</c>)은 같은 계층이나 아래 계층만 참조한다.
-    /// 계층(아래→위): 1 Core·Stats·Controls·Audio, 2 Meta·Morale, 3 Economy·Characters·Combat·Squads·Skills(전투 핵심),
+    /// 계층(아래→위): 1 Core·Stats·Controls·Audio·Vfx, 2 Meta·Morale, 3 Economy·Characters·Combat·Squads·Skills(전투 핵심),
     /// 4 Walls·Stages·Facilities, 5 Siege, 6 Run, 7 Flow·UI·Town(앱 최상위). 같은 계층 안에서는 서로 참조해도 된다.
     /// 위 계층이 필요하면 공용 타입을 아래로 내리거나 아래 계층에 인터페이스·훅을 둔다(예: Combat의 IUnitTraversal).
     /// </summary>
@@ -16,7 +16,7 @@ namespace ProjectNeo.Tests
     {
         static readonly Dictionary<string, int> Layers = new Dictionary<string, int>
         {
-            ["Core"] = 1, ["Stats"] = 1, ["Controls"] = 1, ["Audio"] = 1,
+            ["Core"] = 1, ["Stats"] = 1, ["Controls"] = 1, ["Audio"] = 1, ["Vfx"] = 1,
             ["Meta"] = 2, ["Morale"] = 2,
             ["Economy"] = 3, ["Characters"] = 3, ["Combat"] = 3, ["Squads"] = 3, ["Skills"] = 3,
             ["Walls"] = 4, ["Stages"] = 4, ["Facilities"] = 4,

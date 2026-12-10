@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb7ec2e34695cdc4cad3570429a74059, type: 3}
+  m_Name: BattleVfxCueSet
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Vfx.BattleVfxCueSet
+  blockSpark: {fileID: 11400000, guid: f5244441124d02e47b63d5d4105da02f, type: 2}
+  fleshHit: {fileID: 11400000, guid: d38fbeb0284ec534b906643e6a7e5b11, type: 2}
+  stagger: {fileID: 11400000, guid: f1e949df0e91cb243ae9f2206f175cb5, type: 2}
+  heal: {fileID: 11400000, guid: 10bd0636deec1fb4291365b27b1b75b5, type: 2}
+  cannonMuzzle: {fileID: 11400000, guid: 0beb19cec1da9a04b83dd0afe671f52b, type: 2}
+  cannonReady: {fileID: 11400000, guid: 40cf89483336fd242bee0abe0a85f7ff, type: 2}
+  shellExplosion: {fileID: 11400000, guid: 5d95df35b2fe37a4bbf6aaeefacaa292, type: 2}
+  wallCollapse: {fileID: 11400000, guid: b973a6b308f6e4d429dd805549aea905, type: 2}
+  collapseDust: {fileID: 11400000, guid: 8135d967cca18b544a30be04e65d9359, type: 2}
+  gateBreak: {fileID: 11400000, guid: 2390c40d630a4f34881566b29c0cb2a4, type: 2}
+  chestHeightFraction: 0.65
+  surfaceOffset: 0.05
+  overheadOffset: 0.25

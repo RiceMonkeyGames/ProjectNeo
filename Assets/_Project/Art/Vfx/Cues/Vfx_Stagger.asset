@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a32d1d069e20514485af74bc9995cde, type: 3}
+  m_Name: Vfx_Stagger
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Vfx.VfxCueDefinition
+  prefab: {fileID: 3523049764343146252, guid: bb0dee9246460ba4ba4b705820e53450, type: 3}
+  poolCap: 12
+  perSourceCooldownSeconds: 0.15
+  cullDistance: 60
+  lifetimeSeconds: 1.5
+  allowLights: 0
