@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_ClimberDislodged
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: 403945a5b030ebd42a1d2caf2605dc0f, type: 3}
+  - {fileID: 8300000, guid: 2c874e664b0b17048ba65dd8592f2da3, type: 3}
+  - {fileID: 8300000, guid: 6dd2f08316fa34b42b69f60ad9c8df23, type: 3}
+  - {fileID: 8300000, guid: 0db7bfd4a68915545861547ab7088cdd, type: 3}
+  - {fileID: 8300000, guid: c6c8489803e784c439d37e37980278e6, type: 3}
+  bus: 2
+  volume: 0.8
+  volumeJitter: 0.1
+  pitch: 0.9
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 120
+  priority: 160
+  cooldownSeconds: 0.2
+  maxVoices: 3

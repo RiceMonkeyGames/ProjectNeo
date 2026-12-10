@@ -60,6 +60,10 @@ namespace ProjectNeo.Flow
         public Vector3 PanicRetreatPoint => panicPoint != null ? panicPoint.position : RetreatPoint;
         public bool BattleActive => battleActive;
         public MoraleSettings Settings => settings;
+        /// <summary>아군 부대가 한계 판정을 받았다(결과는 <see cref="BattleSquadMorale.State"/>). AUDIO-02 연출용.</summary>
+        public event Action<BattleSquadMorale> SquadBreakingPoint;
+        /// <summary>아군 부대가 도망을 시작했다. AUDIO-02 연출용.</summary>
+        public event Action<BattleSquadMorale> SquadRouted;
 
         public void Configure(GameFlow gameFlow, SquadCommandCenter squads, ConstructionWorld castle, MoraleSettings morale,
             Vector2Int enemyOutward, Func<RunState> run, IRandomSource randomSource)
@@ -175,6 +179,7 @@ namespace ProjectNeo.Flow
         {
             int squad = battles.IndexOf(battle);
             if (squad >= 0) SetNotice(squad, "한계 판정 - " + StateOfBattle(battle));
+            SquadBreakingPoint?.Invoke(battle);
         }
 
         static string StateOfBattle(BattleSquadMorale battle) => battle.State == MoraleState.Awakened
@@ -345,6 +350,7 @@ namespace ProjectNeo.Flow
         {
             int index = battles.IndexOf(battle);
             if (index < 0) return;
+            SquadRouted?.Invoke(battle);
             Squad<UnitCombatAI> squad = center.Squads[index];
             bool hasCenter = TryGetCenter(index, out Vector3 point);
             foreach (UnitCombatAI member in squad.Members) StartRout(member);

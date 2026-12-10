@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_GateClose
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: cd84ede543bc11b4fabda48ccba3f281, type: 3}
+  - {fileID: 8300000, guid: d0aa20dbd5aed0149b1936b0efb49aa5, type: 3}
+  - {fileID: 8300000, guid: 20c546b43e6e01c41a073c38f455ae2f, type: 3}
+  - {fileID: 8300000, guid: 4e369aafdb20ad14cae6983da870895e, type: 3}
+  bus: 2
+  volume: 0.8
+  volumeJitter: 0.1
+  pitch: 0.8
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 120
+  priority: 150
+  cooldownSeconds: 0.2
+  maxVoices: 2

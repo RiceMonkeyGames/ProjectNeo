@@ -34,6 +34,10 @@ namespace ProjectNeo.Siege
         public event Action<bool> Toppled;
         /// <summary>밀기가 수직 균형점을 넘어 탑승자가 떨어진다. 완전히 눕는 시점과 구분한다.</summary>
         public event Action ClimberDislodged;
+        /// <summary>바닥에 놓인 사다리를 세우기 시작했다(AUDIO-02 연출용).</summary>
+        public event Action RaiseStarted;
+        /// <summary>다 세워져 성벽에 기댔다(AUDIO-02 연출용).</summary>
+        public event Action Settled;
 
         /// <param name="pushSeconds">눕는 전체 회전 시간. 균형점 이후 자동 안착과 취소 복귀의 속도다.</param>
         /// <param name="pushTuning">균형점까지 밀어야 하는 시간과 무게·협동 배율. 없으면 pushSeconds 속도로 민다.</param>
@@ -88,7 +92,11 @@ namespace ProjectNeo.Siege
             switch (Phase)
             {
                 case LadderPhase.Down:
-                    if (raiserPresent) Phase = LadderPhase.Raising;
+                    if (raiserPresent)
+                    {
+                        Phase = LadderPhase.Raising;
+                        RaiseStarted?.Invoke();
+                    }
                     break;
                 case LadderPhase.Raising:
                     if (!committed && !raiserPresent) returning = true;
@@ -100,7 +108,12 @@ namespace ProjectNeo.Siege
                     }
                     RaiseProgress = Math.Min(1f, RaiseProgress + deltaTime / raiseSeconds);
                     if (RaiseProgress >= BalancePoint) committed = true;
-                    if (RaiseProgress >= 1f) { Phase = LadderPhase.Up; committed = false; }
+                    if (RaiseProgress >= 1f)
+                    {
+                        Phase = LadderPhase.Up;
+                        committed = false;
+                        Settled?.Invoke();
+                    }
                     break;
                 case LadderPhase.Up:
                     if (!committed && (!pusherPresent || pushBlocked)) returning = PushProgress > 0f;

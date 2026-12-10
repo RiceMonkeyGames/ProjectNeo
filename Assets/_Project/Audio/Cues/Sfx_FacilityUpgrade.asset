@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_FacilityUpgrade
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: 715c8fb8eec7f264abd23be953b9e1b0, type: 3}
+  - {fileID: 8300000, guid: 934dff0410b47ce43994330f1668fd40, type: 3}
+  - {fileID: 8300000, guid: 604be923686d598428ff7fccd5098aad, type: 3}
+  - {fileID: 8300000, guid: 73191f24ed1ec8d4ab53e3860a20c081, type: 3}
+  - {fileID: 8300000, guid: 892b5bdd17cb6c24a841abaa74af176a, type: 3}
+  bus: 3
+  volume: 0.7
+  volumeJitter: 0.05
+  pitch: 1
+  pitchJitter: 0.03
+  spatialBlend: 0
+  minDistance: 2
+  maxDistance: 45
+  priority: 150
+  cooldownSeconds: 0.2
+  maxVoices: 1

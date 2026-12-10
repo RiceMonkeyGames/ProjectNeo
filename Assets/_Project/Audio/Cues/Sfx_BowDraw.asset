@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_BowDraw
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: ad7d5ffe028a1ff409d09d56194b7f92, type: 3}
+  - {fileID: 8300000, guid: 9d5f5e5429a194f4294521efb178859a, type: 3}
+  - {fileID: 8300000, guid: b83157a4f4352184782a5332c1cb9d9f, type: 3}
+  bus: 2
+  volume: 0.5
+  volumeJitter: 0.1
+  pitch: 1
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 45
+  priority: 80
+  cooldownSeconds: 0.05
+  maxVoices: 4

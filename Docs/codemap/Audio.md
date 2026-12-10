@@ -4,7 +4,7 @@
 
 Base path: `Assets/_Project/Scripts/Runtime/Audio/`. Assembly: `ProjectNeo.Runtime`. Namespace: `ProjectNeo.Audio`.
 
-Status: no gameplay code calls the director yet. Production SFX wiring is `AUDIO-02` and BGM wiring is `AUDIO-03`. The director lives across scenes (`DontDestroyOnLoad`), so `Title` <-> `Game` loads do not duplicate it or its `AudioListener`.
+Status: sound effects are wired (`AUDIO-02`, see "Sound effects" below). BGM wiring is `AUDIO-03`. The director lives across scenes (`DontDestroyOnLoad`), so `Title` <-> `Game` loads do not duplicate it or its `AudioListener`.
 
 | Folder | Key Classes | Role |
 |---|---|---|
@@ -25,6 +25,60 @@ Status: no gameplay code calls the director yet. Production SFX wiring is `AUDIO
 | Tests (EditMode) | `AudioSettingsTests`, `AudioPlaybackRulesTests` (`Assets/Tests/EditMode/`) | dB math, settings sanitize and JSON round trip, store defaults and broken-file handling, cue clip pick without repeats, jitter ranges, cooldown gate, voice cap, priority and distance stealing. |
 | Tests (PlayMode) | `AudioDirectorPlayTests` (`Assets/Tests/PlayMode/`) | Pool reuse and reclaim, cooldown, cap and distance skip, priority stealing, null no-ops, crossfade, mixer routing and dB, no-mixer volume, and `Title` -> `Game` -> `Title` persistence with one `AudioListener`. |
 
+## Sound effects (AUDIO-02)
+
+| Folder | Key Classes | Role |
+|---|---|---|
+| Audio (data) | `SfxCue` | Persistent enum of every sound effect, grouped by hundreds: combat `0~`, siege and castle `100~`, squad and morale `200~`, UI and preparation `300~`. Values are saved in the cue set, so do not renumber. |
+| Audio (data) | `SfxCueSet` | ScriptableObject, `ResourcePath = "Audio/SfxCueSet"`. List of (`SfxCue`, `AudioCueDefinition`) entries. `Get(cue)` returns the first non-empty entry or null. |
+| Audio (runtime) | `Sfx` | Static helper: `Play(cue)` (2D), `PlayAt(cue, position)` (3D, or 2D if the definition is flat), `Resolve(cue)`, `UseCueSet(set)` for tests. Loads the set from Resources once. A missing entry or a definition without clips returns `false` and does not create the `AudioDirector`. |
+| Flow (runtime) | `BattleSfxPresenter` (`Runtime/Flow/`) | Added by `GameBattleController.Awake` (`GameBattleController.Sfx`). Rescans actors, skill casters, ladders, castle pieces and cannons every 0.25 s like `BattleVfxPresenter`. Listens to the signals in the table below. |
+| Flow (runtime) | `PrepSfxPresenter` (`Runtime/Flow/`) | Added by `GameBattleController.Awake` (`GameBattleController.PrepSfx`). Rebinds when `RunLink.State` changes (no sound on rebind). Facility window open and close by polling `GameFacilities.IsOpen`. |
+| UI (runtime) | `UiSfxListener` (`Runtime/UI/`) | Created once at game start (`RuntimeInitializeOnLoadMethod`, `DontDestroyOnLoad`). Raycasts the uGUI `EventSystem` under the mouse: a new interactable `Selectable` plays `UiHover`, a left click on it plays `UiClick`. Skipped while the cursor is locked. No per-button setup. |
+| Editor | `Editor/SfxSetup` | Menu `ProjectNeo/Setup/Sound Effects (AUDIO-02)`. Creates one `AudioCueDefinition` per `SfxCue` in `Assets/_Project/Audio/Cues/Sfx_<Cue>.asset` and the set in `Assets/_Project/Resources/Audio/SfxCueSet.asset`. Idempotent: keeps tuned values, fills clips only when a definition has none, adds only missing entries. The `Specs` table holds the starting clip, bus, priority, cooldown and voice cap per cue. |
+| Tests (EditMode) | `SfxCueSetTests` | Enum values, set lookup, no-clip definitions stay silent without creating the director, the project set covers every cue with clips (needs the submodule). |
+| Tests (PlayMode) | `SfxMassBattlePlayTests` | 15 battle cues x 20 requests per frame for 30 frames stay within each cue's voice cap and the pool size; cooldown drops repeats; far world sounds are skipped. |
+
+New presentation-only signals added for sound (no rule changes): `CombatProjectile.Launched` / `Impacted` (static), `SiegeLadderState.RaiseStarted` / `Settled`, `ConstructionWorld.GateHeldOpenChanged` / `GateRepaired` / `PieceDismantling`, `GameSquadMorale.SquadBreakingPoint` / `SquadRouted`.
+
+| Signal | Cue |
+|---|---|
+| `CharacterActor.AttackStarted` | `MeleeSwing` (melee), `BowDraw` (ranged units other than the player) |
+| `PlayerBow.IsDrawing` turns on (polled) | `BowDraw` |
+| `CombatProjectile.Launched` | `BowRelease` |
+| `CombatProjectile.Impacted` with no unit hit | `ArrowStick` |
+| `CharacterActor.HitReceivedFrom` / `Died` / `Staggered` / `SwingBounced` | `HitFlesh` / `UnitDeath` / `Stagger` / `SwingBounce` |
+| `PlayerGuard.Blocked` | `Block` |
+| Player `Health.Changed` (drop) / ratio at or below 0.3 (re-arms at 0.4) | `PlayerHurt` / `LowHealthWarning` |
+| `SkillCaster.Cast` | `SkillCast` at the caster, `SkillImpact` at the center when a unit was affected |
+| `GameConsumables.Used` | `PotionDrink` |
+| `CannonModule.Reload` becomes ready (polled) / `Fired` / `CannonShell.Exploded` | `CannonReady` / `CannonFire` / `ShellExplosion` |
+| `SiegeLadderState.RaiseStarted` / `Settled` / `Toppled` / `ClimberDislodged` | `LadderRaise` / `LadderSettle` / `LadderTopple` / `ClimberDislodged` |
+| Castle piece `Health.Changed` (drop, not dead) | `GateHit` (gate) or `WallHit` |
+| `ConstructionWorld.PieceCollapsing` | `GateBreak` (gate) or `WallCollapse` |
+| `GateHeldOpenChanged` / `GateRepaired` / `PieceDismantling` | `GateOpen` or `GateClose` / `GateRepair` / `BuildDemolish` |
+| `PlacementController.PiecePlaced` / `WeaponMounted` | `BuildPlace` |
+| `SquadCommander.SelectionChanged` / `FormationChanged` | `SquadSelect` / `FormationCycle` |
+| `SquadCommander.OrderChanged` (not the Move -> Hold arrival) | `OrderMove` / `OrderAttack` / `OrderHold` |
+| `GameSquadMorale.SquadBreakingPoint` (state) / `SquadRouted` | `MoraleAwaken` or `MoraleCollapse` / `MoraleRout` |
+| `Wallet.Changed` (gold up / down) | `GoldEarn` / `GoldSpend` |
+| `FacilityState.Upgraded` / `RunState.PerkAllocated` / `PrepClock.Stepped` / `PreparationInteraction.Waited` | `FacilityUpgrade` / `PerkActivate` / `PrepClockTick` / `PrepWait` |
+| `GameFacilities.IsOpen` changes (polled) | `PopupOpen` / `PopupClose` |
+
+Not wired yet: cannon barrel swivel, equipment upgrade in the smithy (only its gold spend plays), unlock screen, and wordless voice (war cries, screams) on the `Voice` bus.
+
 ## Asset sourcing (Q-83)
 
-No production audio is applied yet. External audio files live in the `Assets/ThirdParty` submodule (`ProjectNeo-Assets`), each under 100 MB, with the source and license noted beside the files. Free CC0 or royalty-free sources come first; Asset Store packs only where free ones fall short. Voice is wordless (shouts, war cries, grunts, screams). BGM is one track per phase plus stingers, with a boss track crossfade. Record each applied clip's full path here when `AUDIO-02` / `AUDIO-03` apply them. Rules: [Decisions-Resolved](../plan/Decisions-Resolved.md) (Q-83 row).
+External audio files live in the `Assets/ThirdParty` submodule (`ProjectNeo-Assets`), each under 100 MB. Free CC0 or royalty-free sources come first; Asset Store packs only where free ones fall short. Voice is wordless (shouts, war cries, grunts, screams). BGM is one track per phase plus stingers, with a boss track crossfade. Rules: [Decisions-Resolved](../plan/Decisions-Resolved.md) (Q-83 row).
+
+Applied sound effect sources (all CC0 1.0, downloaded 2026-12-10). The Kenney folders keep the pack's `License.txt`; the OpenGameArt files have no license file, so this table is their record:
+
+| Folder under `Assets/ThirdParty/Audio/` | Pack | Author | Source |
+|---|---|---|---|
+| `Kenney/RpgAudio` (51 `.ogg`) | RPG Audio | Kenney Vleugels (Kenney.nl) | https://kenney.nl/assets/rpg-audio |
+| `Kenney/ImpactSounds` (130 `.ogg`) | Impact Sounds | Kenney Vleugels (Kenney.nl) | https://kenney.nl/assets/impact-sounds |
+| `Kenney/InterfaceSounds` (100 `.ogg`) | Interface Sounds | Kenney Vleugels (Kenney.nl) | https://kenney.nl/assets/interface-sounds |
+| `Kenney/UiAudio` (51 `.ogg`) | UI Audio | Kenney Vleugels (Kenney.nl) | https://kenney.nl/assets/ui-audio |
+| `OpenGameArt/BattleAtSea` (5 `.ogg`: `cannon_fire`, `cannon_hit`, `cannon_hit_wall`, `cannon_hit_wall_no_splash`, `cannon_miss`) | Battle at sea | Thimras | https://opengameart.org/content/battle-at-sea |
+
+Placeholders until horn, drum and voice files are found (Q-83): squad order cues use Kenney interface chimes, and the morale stingers use the Kenney heavy bell at different pitches. The full clip-to-cue table is `SfxSetup.Specs`.

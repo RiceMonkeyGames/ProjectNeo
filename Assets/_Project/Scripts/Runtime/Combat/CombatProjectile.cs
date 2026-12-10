@@ -29,6 +29,14 @@ namespace ProjectNeo.Combat
         float stopRadius;
         System.Action stopped;
 
+        /// <summary>발사체가 날아가기 시작했다(AUDIO-02 시위 소리). 플레이어·유닛 화살 모두.</summary>
+        public static event System.Action<CombatProjectile> Launched;
+        /// <summary>
+        /// 발사체가 무엇에 닿아 멈췄다(AUDIO-02). 위치와 맞은 유닛(유닛이 아니면 null)을 알린다.
+        /// 피해 판정 뒤에 부르며, 듣는 쪽은 연출만 한다.
+        /// </summary>
+        public static event System.Action<CombatProjectile, Vector3, CharacterActor> Impacted;
+
         /// <summary>
         /// 유닛이 아닌 지점을 향해 쏜다(SIEGE-32, 충돌체 없는 수성 무기). 날아가는 모습은 <see cref="Launch"/>와 같다.
         /// 이동 구간이 <paramref name="point"/>에서 <paramref name="radius"/> 안을 지나거나, 무엇에든 닿거나, 수명이 다하면
@@ -69,6 +77,7 @@ namespace ProjectNeo.Combat
             elapsed = 0f;
             launched = true;
             Face(launchVelocity);
+            Launched?.Invoke(this);
         }
 
         void Update()
@@ -154,6 +163,7 @@ namespace ProjectNeo.Combat
                 target.ReceiveDamage(DamageRules.Calculate(attack, target.Stats.GetValue(StatType.Defense), profile.MinimumDamage)
                     * (target.Airborne != null ? 1f : DamageRules.ElevationMultiplier(target.transform.position.y - launchHeight,
                         profile.UpwardShotMinimumRise, profile.UpwardShotDamageRatio)), owner);
+            Impacted?.Invoke(this, contact, target);
             // 화살 프리팹(StuckArrow)은 맞은 자리에 박혀 남고, 그렇지 않은 발사체는 사라진다(ART-05).
             if (!TryGetComponent(out StuckArrow arrow) || !arrow.Stick(collider, profile.ProjectileRadius)) Destroy(gameObject);
             launched = false;

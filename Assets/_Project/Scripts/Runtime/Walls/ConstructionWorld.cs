@@ -54,6 +54,12 @@ namespace ProjectNeo.Walls
         public event Action<PlacedStructure> PieceCollapsing;
         /// <summary>받침을 잃은 조각이 한 층 내려앉기 직전에 알린다. 아직 원래 자리에 있다.</summary>
         public event Action<PlacedStructure> PieceDropping;
+        /// <summary>준비 단계에 성문을 열어 두거나(true) 닫았다(false). AUDIO-02 연출용.</summary>
+        public event Action<PlacedStructure, bool> GateHeldOpenChanged;
+        /// <summary>부서진 성문을 고쳤다. AUDIO-02 연출용.</summary>
+        public event Action<PlacedStructure> GateRepaired;
+        /// <summary>준비 중 철거로 조각을 없애기 직전이다(아직 제자리에 있다). AUDIO-02 연출용.</summary>
+        public event Action<PlacedStructure> PieceDismantling;
         public event Action Changed;
 
         public void Configure(BuildGridDefinition definition, Transform geometryRoot,
@@ -489,6 +495,7 @@ namespace ProjectNeo.Walls
                 || structure.Placement.Definition.Kind != BuildPieceKind.Gate || structure.IsHeldOpen == open) return false;
             structure.SetHeldOpen(open);
             rebuildPending = true;
+            GateHeldOpenChanged?.Invoke(structure, open);
             Changed?.Invoke();
             return true;
         }
@@ -498,6 +505,7 @@ namespace ProjectNeo.Walls
             if (!IsLive(structure)) return;
             structure.ApplyDoorState(false);
             rebuildPending = true;
+            GateRepaired?.Invoke(structure);
             Changed?.Invoke();
         }
 
@@ -582,6 +590,7 @@ namespace ProjectNeo.Walls
                 if (actor != null && actor.gameObject.scene == gameObject.scene
                     && actor.Health != null && !actor.Health.IsDead) return false;
             }
+            PieceDismantling?.Invoke(structure);
             Layout.Remove(placement.Id);
             RemoveBody(structure);
             rebuildPending = true;
