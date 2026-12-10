@@ -261,7 +261,16 @@ namespace ProjectNeo.Flow
                 SkillHud = gameObject.AddComponent<ProjectNeo.UI.SkillHud>();
                 SkillHud.Configure(Skills);
             }
+            // 전투 효과(ART-10). 효과 묶음은 Resources에 있고, 없으면 효과 없이 진행한다.
+            var vfxCues = Resources.Load<ProjectNeo.Vfx.BattleVfxCueSet>(ProjectNeo.Vfx.BattleVfxCueSet.ResourcePath);
+            if (vfxCues != null)
+            {
+                Vfx = gameObject.AddComponent<BattleVfxPresenter>();
+                Vfx.Configure(vfxCues, player, Guard, Consumables, world);
+            }
         }
+        /// <summary>전투 효과 연출(ART-10). 효과 묶음이 없으면 null.</summary>
+        public BattleVfxPresenter Vfx { get; private set; }
         /// <summary>플레이어 활(COMBAT-20). 활 수치가 없으면 null.</summary>
         public PlayerBow Bow { get; private set; }
         /// <summary>플레이어 방패 방어(COMBAT-21). 방어 수치가 없으면 null.</summary>
@@ -688,6 +697,8 @@ namespace ProjectNeo.Flow
                 CannonShell shell = CannonShell.Active[i];
                 if (shell != null && shell.gameObject.scene == gameObject.scene) { shell.enabled = false; Destroy(shell.gameObject); }
             }
+            // 켜진 전투 효과도 거둔다. 만들어 둔 오브젝트는 다음 전투에 다시 쓴다(ART-10).
+            ProjectNeo.Vfx.VfxPoolDirector.ReturnAllIfPresent();
         }
 
         /// <summary>성 위 대포를 전투 중에만 자동 사격하게 한다(SIEGE-02).</summary>

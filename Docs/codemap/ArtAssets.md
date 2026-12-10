@@ -34,7 +34,7 @@ All paths are under `Assets/ThirdParty/`.
 | Weapons and projectiles | Pack of the unit's model; `PolygonFantasyKingdom` for generic bows and arrows | — |
 | Animation | `Synty/AnimationBaseLocomotion`, `Kevin Iglesias/Human Animations` | `ExplosiveLLC` (archer walk only) |
 | UI | `Synty/InterfaceFantasyWarriorHUD` | — |
-| VFX (Q-84, not applied yet) | `PolygonParticleFX` | Small custom URP particles or trails where the pack has no fit |
+| VFX (Q-84, ART-10, applied) | `PolygonParticleFX` (project variants; see the VFX section under Applied assets) | Small custom URP trail for arrows (`Vfx_ArrowTrail`); code in [Vfx](Vfx.md) |
 | Audio (Q-83, not applied yet) | Free CC0/royalty-free packs added to the submodule; see [Audio](Audio.md#asset-sourcing-q-83) | Asset Store packs where free ones fall short |
 | Environment (not applied yet) | — | `PolygonNature`, `PolygonNatureBiomes` |
 
@@ -160,6 +160,25 @@ No preview images (clips, not prefabs).
 | Flyer hover | `Synty/AnimationBaseLocomotion` (`A_InAir_FallShort_Masc`) |
 | Player directional locomotion and jump (ART-14) | Player-only `AC_Player_Melee` / `AC_Player_Bow`: eight-direction Synty walks/runs, `A_Sprint_F_Masc`, idle/running/sprinting jump clips, `A_InAir_FallShort_Masc`, `A_Land_IdleSoft_Masc`. Existing combat clips remain on a copied upper-body mask. Source packs stay unchanged. |
 | Player thrust (COMBAT-23) | `Synty/AnimationSwordCombat` (`A_Attack_HeavyStab01_Sword`), appended as `Attack5` on `CAP_Player_Melee` by `PlayerMeleeSetup`. The other player directions keep the Kevin `HumanM@` attack clips in the row above. |
+
+### VFX (`VfxSetup`, menu `ProjectNeo/Setup/Battle VFX (ART-10)`; ART-10)
+
+Synty `PolygonParticleFX` sources are used unchanged in `Assets/ThirdParty`. Each applied effect is a project variant (copy) in `Assets/_Project/Art/Vfx/Prefabs`, with its cue asset in `Assets/_Project/Art/Vfx/Cues` and the budget and cue set in `Assets/_Project/Resources/Vfx` (`VfxBudgetSettings`, `BattleVfxCueSet`). Budget values and the runtime design are in [Vfx](Vfx.md).
+
+| Cue | Synty source (`PolygonParticleFX`) | Project variant |
+|---|---|---|
+| Block / parry spark | `FX_Impact_Metal_01` | `Vfx_BlockSpark` |
+| Damage (small blood) | `FX_BloodSplat_Small_01` | `Vfx_FleshHit` |
+| Stagger (stars, loop kept) | `FX_StarStunned_01` | `Vfx_Stagger` |
+| Heal | `FX_Heal_01` | `Vfx_Heal` |
+| Cannon muzzle flash | `FX_CannonShot_01` | `Vfx_CannonMuzzle` |
+| Cannon fire-ready spark | `FX_Sparks_01` | `Vfx_CannonReady` |
+| Shell explosion | `FX_Explosion_01` | `Vfx_ShellExplosion` |
+| Wall collapse | `FX_ShardRock_Explosion_01` | `Vfx_WallCollapse` |
+| Collapse dust | `FX_Dust_Big_01` | `Vfx_CollapseDust` |
+| Gate break | `FX_Impact_Wood_01` | `Vfx_GateBreak` |
+
+Arrow trail (custom, no pack fit): `Visual/Trail` child (`TrailRenderer` driven by `VfxProjectileTrail`) on `Assets/_Project/Prefabs/UnitBattlePrototype/StraightProjectile.prefab`. Material `Assets/_Project/Art/Vfx/Materials/Vfx_ArrowTrail.mat` (URP Particles/Unlit, transparent). Settings `Assets/_Project/Art/Vfx/Vfx_ArrowTrail.asset` (`VfxTrailSettings`).
 
 ### UI (`FantasyHudStyle`, `HudStyleLook`; UI-05, UI-06, UI-10)
 

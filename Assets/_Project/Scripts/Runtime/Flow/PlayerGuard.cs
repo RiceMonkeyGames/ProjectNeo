@@ -123,6 +123,8 @@ namespace ProjectNeo.Flow
         public float LastParryTime { get; private set; } = float.NegativeInfinity;
         /// <summary>패리할 때마다 늘어나는 수(COMBAT-22). 테스트와 표시가 읽는다.</summary>
         public int ParryCount { get; private set; }
+        /// <summary>방패로 막거나 패리한 순간(때린 쪽). 외형(효과·소리)이 듣는다(ART-10).</summary>
+        public event System.Action<CharacterActor> Blocked;
 
         public float FilterDamage(float damage, CharacterActor attacker, bool melee)
         {
@@ -144,9 +146,11 @@ namespace ProjectNeo.Flow
                     LastParryTime = Time.time;
                     ParryCount++;
                     if (model != null) model.PlayBlockHit();
+                    Blocked?.Invoke(attacker);
                     break;
                 case GuardOutcome.Blocked:
                     if (model != null) model.PlayBlockHit();
+                    Blocked?.Invoke(attacker);
                     break;
             }
             return GuardRules.DamageAfter(outcome, damage, settings.DamageReduction);

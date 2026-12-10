@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a32d1d069e20514485af74bc9995cde, type: 3}
+  m_Name: Vfx_CannonMuzzle
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Vfx.VfxCueDefinition
+  prefab: {fileID: 641124719486397347, guid: 5c0ffd9ac5da3434abb6622c64c59f6d, type: 3}
+  poolCap: 8
+  perSourceCooldownSeconds: 0
+  cullDistance: 200
+  lifetimeSeconds: 3
+  allowLights: 1

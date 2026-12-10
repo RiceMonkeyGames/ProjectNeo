@@ -62,6 +62,8 @@ namespace ProjectNeo.Editor
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
             AssetDatabase.SaveAssets();
+            // Visual을 새로 만들었으므로 화살 궤적(ART-10)을 다시 붙인다.
+            VfxSetup.ApplyArrowTrail();
         }
 
         /// <summary>모델 원점에서 화살촉 끝(+Z 최댓값)까지의 거리.</summary>
