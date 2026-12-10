@@ -29,13 +29,13 @@ Status: sound effects are wired (`AUDIO-02`, see "Sound effects" below). BGM wir
 
 | Folder | Key Classes | Role |
 |---|---|---|
-| Audio (data) | `SfxCue` | Persistent enum of every sound effect, grouped by hundreds: combat `0~`, siege and castle `100~`, squad and morale `200~`, UI and preparation `300~`. Values are saved in the cue set, so do not renumber. |
+| Audio (data) | `SfxCue` | Persistent enum of every sound effect, grouped by hundreds: combat `0~`, siege and castle `100~`, squad and morale `200~`, UI and preparation `300~`. Values are saved in the cue set, so do not renumber. AUDIO-04 added `SkillStrikeCast = 14`, `SkillStrikeImpact = 15`, `SkillBashImpact = 16`. |
 | Audio (data) | `SfxCueSet` | ScriptableObject, `ResourcePath = "Audio/SfxCueSet"`. List of (`SfxCue`, `AudioCueDefinition`) entries. `Get(cue)` returns the first non-empty entry or null. |
 | Audio (runtime) | `Sfx` | Static helper: `Play(cue)` (2D), `PlayAt(cue, position)` (3D, or 2D if the definition is flat), `Resolve(cue)`, `UseCueSet(set)` for tests. Loads the set from Resources once. A missing entry or a definition without clips returns `false` and does not create the `AudioDirector`. |
 | Flow (runtime) | `BattleSfxPresenter` (`Runtime/Flow/`) | Added by `GameBattleController.Awake` (`GameBattleController.Sfx`). Rescans actors, skill casters, ladders, castle pieces and cannons every 0.25 s like `BattleVfxPresenter`. Listens to the signals in the table below. |
 | Flow (runtime) | `PrepSfxPresenter` (`Runtime/Flow/`) | Added by `GameBattleController.Awake` (`GameBattleController.PrepSfx`). Rebinds when `RunLink.State` changes (no sound on rebind). Facility window open and close by polling `GameFacilities.IsOpen`. |
 | UI (runtime) | `UiSfxListener` (`Runtime/UI/`) | Created once at game start (`RuntimeInitializeOnLoadMethod`, `DontDestroyOnLoad`). Raycasts the uGUI `EventSystem` under the mouse: a new interactable `Selectable` plays `UiHover`, a left click on it plays `UiClick`. Skipped while the cursor is locked. No per-button setup. |
-| Editor | `Editor/SfxSetup` | Menu `ProjectNeo/Setup/Sound Effects (AUDIO-02)`. Creates one `AudioCueDefinition` per `SfxCue` in `Assets/_Project/Audio/Cues/Sfx_<Cue>.asset` and the set in `Assets/_Project/Resources/Audio/SfxCueSet.asset`. Idempotent: keeps tuned values, fills clips only when a definition has none, adds only missing entries. The `Specs` table holds the starting clip, bus, priority, cooldown and voice cap per cue. |
+| Editor | `Editor/SfxSetup` | Menu `ProjectNeo/Setup/Sound Effects (AUDIO-02)`. Creates one `AudioCueDefinition` per `SfxCue` in `Assets/_Project/Audio/Cues/Sfx_<Cue>.asset` and the set in `Assets/_Project/Resources/Audio/SfxCueSet.asset`. Idempotent: keeps tuned values, fills clips only when a definition has none, adds only missing entries. The `Specs` table holds the starting clip, bus, priority, cooldown and voice cap per cue. Menu `ProjectNeo/Setup/Sound Effects - Replace All Clips (AUDIO-04)` (`ApplyReplace`) overwrites every existing definition with its `Specs` values in place (`EditorUtility.CopySerialized`, GUID kept); a definition whose clips are not all found is left untouched. |
 | Tests (EditMode) | `SfxCueSetTests` | Enum values, set lookup, no-clip definitions stay silent without creating the director, the project set covers every cue with clips (needs the submodule). |
 | Tests (PlayMode) | `SfxMassBattlePlayTests` | 15 battle cues x 20 requests per frame for 30 frames stay within each cue's voice cap and the pool size; cooldown drops repeats; far world sounds are skipped. |
 
@@ -50,7 +50,7 @@ New presentation-only signals added for sound (no rule changes): `CombatProjecti
 | `CharacterActor.HitReceivedFrom` / `Died` / `Staggered` / `SwingBounced` | `HitFlesh` / `UnitDeath` / `Stagger` / `SwingBounce` |
 | `PlayerGuard.Blocked` | `Block` |
 | Player `Health.Changed` (drop) / ratio at or below 0.3 (re-arms at 0.4) | `PlayerHurt` / `LowHealthWarning` |
-| `SkillCaster.Cast` | `SkillCast` at the caster, `SkillImpact` at the center when a unit was affected |
+| `SkillCaster.Cast` | At the caster: `SkillStrikeCast` for skills with a `Damage` or `Stagger` effect, else `SkillCast`. At the center when a unit was affected: `SkillBashImpact` (has `Stagger`), `SkillStrikeImpact` (`Damage` only), else `SkillImpact` (AUDIO-04) |
 | `GameConsumables.Used` | `PotionDrink` |
 | `CannonModule.Reload` becomes ready (polled) / `Fired` / `CannonShell.Exploded` | `CannonReady` / `CannonFire` / `ShellExplosion` |
 | `SiegeLadderState.RaiseStarted` / `Settled` / `Toppled` / `ClimberDislodged` | `LadderRaise` / `LadderSettle` / `LadderTopple` / `ClimberDislodged` |
@@ -81,4 +81,11 @@ Applied sound effect sources (all CC0 1.0, downloaded 2026-12-10). The Kenney fo
 | `Kenney/UiAudio` (51 `.ogg`) | UI Audio | Kenney Vleugels (Kenney.nl) | https://kenney.nl/assets/ui-audio |
 | `OpenGameArt/BattleAtSea` (5 `.ogg`: `cannon_fire`, `cannon_hit`, `cannon_hit_wall`, `cannon_hit_wall_no_splash`, `cannon_miss`) | Battle at sea | Thimras | https://opengameart.org/content/battle-at-sea |
 
-Placeholders until horn, drum and voice files are found (Q-83): squad order cues use Kenney interface chimes, and the morale stingers use the Kenney heavy bell at different pitches. The full clip-to-cue table is `SfxSetup.Specs`.
+Purchased Asset Store packs added in AUDIO-04 (licensed; repository stays private):
+
+| Folder under `Assets/ThirdParty/Audio/` | Pack | Used for |
+|---|---|---|
+| `Book of the Dead - URP/New Content/Audio/Battle Sound Library` (3,800 `.wav`, about 1.1 GB) | Book of the Dead (Infinity PBR / Magic Pig Games) battle sound library | Melee swing, hits, blocks, bow, arrow impacts, physical and magic skills, gate hit/break, demolish, gate repair |
+| `User Interface Dark Fantasy/AUDIO` (390 `.wav`) | User Interface Dark Fantasy sound pack | UI hover/click, gold, facility upgrade, perk, prep wait, potion, low health, squad orders, morale stingers |
+
+The pack's shared `Magic Pig Games (Infinity PBR)` code and art were not kept; only the audio folders were moved into the submodule. Kenney and OpenGameArt clips remain for cannons, ladders, wall hit/collapse, gate open/close, build place, the prep clock tick, and popup open/close (Kenney RPG `bookOpen` / `bookClose`). Horns, drums and wordless voices are still missing (Q-83), so squad order and morale cues use UI pack sounds. The full clip-to-cue table is `SfxSetup.Specs`.
