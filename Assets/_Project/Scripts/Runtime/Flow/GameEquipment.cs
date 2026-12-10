@@ -1,10 +1,8 @@
-using ProjectNeo.Controls;
 using System.Collections.Generic;
-using System.Text;
+using ProjectNeo.Controls;
 using ProjectNeo.Economy;
 using ProjectNeo.Run;
 using ProjectNeo.Skills;
-using ProjectNeo.Stats;
 using ProjectNeo.UI;
 using TMPro;
 using UnityEngine;
@@ -24,8 +22,6 @@ namespace ProjectNeo.Flow
     [RequireComponent(typeof(GameBattleController))]
     public sealed class GameEquipment : MonoBehaviour
     {
-        static readonly StatType[] ShownStats = { StatType.MaxHealth, StatType.Attack, StatType.Defense, StatType.AttackSpeed, StatType.MoveSpeed };
-
         [SerializeField] GamePhaseView phaseView;
         [SerializeField] PreparationInteraction interaction;
         [SerializeField] GameObject panel;
@@ -41,7 +37,6 @@ namespace ProjectNeo.Flow
         [SerializeField] RectTransform wornSlots;
         // 장비 칸 자리(EquipmentSlot 값 순서). 있으면 칸을 각 자리에 꽉 채워 놓는다(UI-07 초상화 둘레 배치).
         [SerializeField] RectTransform[] wornAnchors = new RectTransform[0];
-        readonly List<EquipmentSlotView> wornViews = new List<EquipmentSlotView>();
         [SerializeField] RectTransform storageGrid;
         [SerializeField] TMP_Text stats;
         [SerializeField] TMP_Text detail;
@@ -62,17 +57,34 @@ namespace ProjectNeo.Flow
         [SerializeField] Button autoPlate;
         // UI-13(사용자 2026-11-24): 장비와 스킬을 탭 없이 한 창에 나란히 보인다(O·K 창과 같은 800×560).
         [SerializeField] bool sideBySide;
-        int selectedSkill;
-        readonly List<Button> rows = new List<Button>();
-        readonly List<EquipmentSlotView> slots = new List<EquipmentSlotView>();
-        ItemInstance hoveredItem;
-        bool hoveredWorn;
 
-        static readonly string Up = "#8FD16A", Down = "#E57A6A", Dim = "#9C927C";
+        readonly EquipmentPaperDollView paperDollView = new EquipmentPaperDollView();
+        readonly EquipmentSkillTabView skillTabView = new EquipmentSkillTabView();
+        readonly List<Button> rows = new List<Button>();
+        int selectedSkill;
         GameBattleController battle;
         GameFlow flow;
         TMP_Text equippedHeader, inventoryHeader;
         string equippedHeaderText, inventoryHeaderText;
+        RunHero selected;
+
+        // 선택된 탭은 누를 수 없고 금색이다(사용자 2026-11-23: 크기는 그대로, 색만 바꾼다).
+        static readonly Color TabSelectedColor = new Color32(0xE3, 0xBB, 0x71, 0xFF);
+
+        internal TMP_Text StatusLabel => status;
+        internal TMP_Text BodyLabel => body;
+        internal EquipmentSlotView SlotTemplate => slotTemplate;
+        internal RectTransform WornSlots => wornSlots;
+        internal RectTransform[] WornAnchors => wornAnchors;
+        internal RectTransform StorageGrid => storageGrid;
+        internal TMP_Text StatsLabel => stats;
+        internal TMP_Text DetailLabel => detail;
+        internal RectTransform TooltipRect => tooltip;
+        internal int StorageColumns => storageColumns;
+        internal int MinStorageCells => minStorageCells;
+        internal SkillCircleView[] SkillCircleViews => skillCircles;
+        internal TMP_Text SkillDetailLabel => skillDetail;
+        internal Button AutoPlateButton => autoPlate;
 
         public bool IsOpen { get; private set; }
         public string Message { get; private set; } = string.Empty;
@@ -88,19 +100,10 @@ namespace ProjectNeo.Flow
         /// <summary>B안 화면이 연결돼 있는지.</summary>
         public bool PaperDoll => gearView != null && slotTemplate != null && wornSlots != null && storageGrid != null;
         /// <summary>B안 장비 칸·보관함 격자에 든 아이템 이름(빈 칸 제외, 테스트용).</summary>
-        public List<string> WornSlotNames
-        {
-            get
-            {
-                var names = new List<string>();
-                foreach (EquipmentSlotView view in wornViews)
-                    if (view != null && !view.IsEmpty) names.Add(view.ItemName);
-                return names;
-            }
-        }
-        public List<string> StorageSlotNames => SlotNames(storageGrid);
+        public List<string> WornSlotNames => paperDollView.WornSlotNames;
+        public List<string> StorageSlotNames => EquipmentPaperDollView.SlotNames(storageGrid);
         /// <summary>B안 장비 칸 수(빈 칸 포함).</summary>
-        public int WornSlotCount => wornViews.Count;
+        public int WornSlotCount => paperDollView.WornSlotCount;
         public string StatsText => stats != null ? stats.text : string.Empty;
         public string DetailText => detail != null ? detail.text : string.Empty;
 
@@ -116,7 +119,7 @@ namespace ProjectNeo.Flow
         public string SkillDetailText => skillDetail != null ? skillDetail.text : string.Empty;
         /// <summary>자동 사용 판이 보이는지와, 판이 켜짐(초록)으로 칠해졌는지(테스트용).</summary>
         public bool AutoPlateShown => autoPlate != null && autoPlate.gameObject.activeSelf;
-        public bool AutoPlateShowsOn { get; private set; }
+        public bool AutoPlateShowsOn => skillTabView.AutoPlateShowsOn;
         /// <summary>스킬 칸(테스트용). 잠김 여부와 이름을 본다.</summary>
         public IReadOnlyList<SkillCircleView> SkillCircles => skillCircles;
 
@@ -199,7 +202,6 @@ namespace ProjectNeo.Flow
 
         RunState State => battle != null ? battle.RunLink.State : null;
         RunHero Player => State?.Player;
-        RunHero selected;
 
         /// <summary>장비를 바꿀 대상. 고용 영웅이 없으면 늘 플레이어다.</summary>
         public RunHero SelectedHero
@@ -275,7 +277,7 @@ namespace ProjectNeo.Flow
         public bool TryEquip(int index)
         {
             RunState state = State;
-            List<ItemInstance> gear = InventoryGear(state);
+            List<ItemInstance> gear = EquipmentWindowText.InventoryGear(state);
             if (!IsOpen || index < 0 || index >= gear.Count) return false;
             ItemInstance item = gear[index];
             ItemInstance replaced = SelectedHero.Character.EquippedIn(item.Definition.Slot);
@@ -300,7 +302,7 @@ namespace ProjectNeo.Flow
             return removed;
         }
 
-        bool TryUnequipItem(ItemInstance item)
+        internal bool TryUnequipItemInternal(ItemInstance item)
         {
             RunHero hero = SelectedHero;
             if (hero == null) return false;
@@ -309,10 +311,7 @@ namespace ProjectNeo.Flow
             return false;
         }
 
-        static string SlotCountText(Characters.Character character) =>
-            $"장비 칸 {character.Equipment.Count} / {character.Slots.Count}";
-
-        Sprite Placeholder(EquipmentSlot kind)
+        internal Sprite PlaceholderSprite(EquipmentSlot kind)
         {
             int index = (int)kind;
             return slotPlaceholders != null && index < slotPlaceholders.Length ? slotPlaceholders[index] : null;
@@ -340,6 +339,17 @@ namespace ProjectNeo.Flow
             return true;
         }
 
+        /// <summary>
+        /// 마우스를 올린 아이템을 미리 본다(테스트용). worn이면 착용 중인 index번째, 아니면 보관함 장비 index번째.
+        /// 범위 밖이면 미리보기를 끈다.
+        /// </summary>
+        public void PreviewItem(bool worn, int index)
+        {
+            RunHero hero = SelectedHero;
+            if (!IsOpen || hero == null) return;
+            paperDollView.PreviewItem(this, State, hero, worn, index);
+        }
+
         void Hide()
         {
             IsOpen = false;
@@ -352,28 +362,19 @@ namespace ProjectNeo.Flow
             if (IsOpen && (phaseView == null || !phaseView.IsPanelView)) Hide();
         }
 
-        static List<ItemInstance> InventoryGear(RunState state)
-        {
-            var gear = new List<ItemInstance>();
-            if (state == null) return gear;
-            foreach (ItemInstance item in state.Inventory.Items)
-                if (item.Definition.Kind == ItemKind.Equipment) gear.Add(item);
-            return gear;
-        }
-
         void Rebuild()
         {
             RunState state = State;
             RunHero hero = SelectedHero;
             if (hero == null) return;
             if (equippedHeader != null) equippedHeader.text = SkillView ? "스킬 칸" : equippedHeaderText;
-            if (inventoryHeader != null)
-                inventoryHeader.text = SkillView ? "스킬 사용" : inventoryHeaderText;
+            if (inventoryHeader != null) inventoryHeader.text = SkillView ? "스킬 사용" : inventoryHeaderText;
             RefreshChrome(state, hero);
             if (SideBySide)
             {
-                RebuildPaperDoll(state, hero);
-                RebuildSkillTab(hero, battle != null ? battle.Skills : null);
+                ClearRows();
+                paperDollView.Rebuild(this, state, hero);
+                skillTabView.Rebuild(this, hero, battle != null ? battle.Skills : null, ref selectedSkill);
                 return;
             }
             if (SkillView)
@@ -383,21 +384,12 @@ namespace ProjectNeo.Flow
             }
             if (PaperDoll)
             {
-                RebuildPaperDoll(state, hero);
+                ClearRows();
+                paperDollView.Rebuild(this, state, hero);
                 return;
             }
-            var character = hero.Character;
-            if (status != null)
-            {
-                var text = new StringBuilder(state.Heroes.Count > 1 ? $"{character.Definition.DisplayName} · " : string.Empty);
-                text.Append(SlotCountText(character)).Append('\n');
-                for (int i = 0; i < ShownStats.Length; i++)
-                {
-                    if (i > 0) text.Append(" · ");
-                    text.Append($"{StatName(ShownStats[i])} {character.Stats.GetValue(ShownStats[i]):0.##}");
-                }
-                status.text = text.ToString();
-            }
+            Characters.Character character = hero.Character;
+            if (status != null) status.text = EquipmentWindowText.BuildListStatus(state, hero);
             if (body != null)
                 body.text = (string.IsNullOrEmpty(Message) ? string.Empty : Message + "\n") + "보관함 장비를 클릭하면 장착하고, 착용 중인 장비를 클릭하면 벗습니다.";
             ClearRows();
@@ -408,14 +400,14 @@ namespace ProjectNeo.Flow
             {
                 int index = i;
                 ItemInstance item = character.Equipment[i];
-                AddRow(equippedList, $"{item.DisplayName} · {Describe(item)}", () => TryUnequip(index));
+                AddRow(equippedList, $"{item.DisplayName} · {EquipmentWindowText.DescribeItem(item)}", () => TryUnequip(index));
             }
-            List<ItemInstance> gear = InventoryGear(state);
+            List<ItemInstance> gear = EquipmentWindowText.InventoryGear(state);
             if (gear.Count == 0) AddRow(inventoryList, "보관함에 장비가 없습니다.", null);
             for (int i = 0; i < gear.Count; i++)
             {
                 int index = i;
-                AddRow(inventoryList, $"{gear[i].DisplayName} · {Describe(gear[i])}", () => TryEquip(index));
+                AddRow(inventoryList, $"{gear[i].DisplayName} · {EquipmentWindowText.DescribeItem(gear[i])}", () => TryEquip(index));
             }
         }
 
@@ -446,7 +438,6 @@ namespace ProjectNeo.Flow
             }
         }
 
-        // 탭 보기: 장비 보기(격자)·스킬 보기 중 하나만 보이게 한다.
         void RefreshViewChrome(RunHero hero)
         {
             gearView.SetActive(!SkillView);
@@ -455,206 +446,18 @@ namespace ProjectNeo.Flow
             if (autoPlate != null) autoPlate.gameObject.SetActive(SkillView && SkillTriangle && !hero.IsPlayer);
             SetTab(gearTab, !SkillView);
             SetTab(skillTab, SkillView);
-            // 장비 보기에서는 "장비 칸 n / 4" 줄을 감춘다(글은 테스트용으로 계속 쓴다). 스킬 보기에서는 보인다.
             if (status != null) status.gameObject.SetActive(SkillView && !SkillTriangle);
-            // 장비 보기에는 "나무 방패 장착" 같은 알림 줄도 두지 않는다(사용자 2026-11-23). 스킬 보기 안내는 남긴다.
             if (body != null) body.gameObject.SetActive(SkillView && !SkillTriangle);
             if (SkillView && tooltip != null) tooltip.gameObject.SetActive(false);
         }
-
-        // 선택된 탭은 누를 수 없고 금색이다(사용자 2026-11-23: 크기는 그대로, 색만 바꾼다). 색은 버튼 색 전환(서서히
-        // 바뀜)에 맡기지 않고 글자에 바로 칠한다. 다른 탭은 흰 글자에 버튼 색(회색, 올리면 흰색)이 곱해진다.
-        static readonly Color TabSelectedColor = new Color32(0xE3, 0xBB, 0x71, 0xFF);
 
         static void SetTab(Button tab, bool selected)
         {
             if (tab == null) return;
             tab.interactable = !selected;
-            var label = tab.GetComponentInChildren<TMP_Text>(true);
+            TMP_Text label = tab.GetComponentInChildren<TMP_Text>(true);
             if (label == null) return;
             label.color = selected ? TabSelectedColor : Color.white;
-        }
-
-        void RebuildPaperDoll(RunState state, RunHero hero)
-        {
-            var character = hero.Character;
-            ClearRows();
-            ClearSlots();
-            hoveredItem = null;
-            if (status != null) status.text = SlotCountText(character);
-            // 안내 문구 없이 방금 한 일만 보인다(사용자 2026-11-23).
-            if (body != null) body.text = Message ?? string.Empty;
-            wornViews.Clear();
-            // 무기·보조무기·방어구·장신구 칸(UI-07). 빈 칸에는 그 종류 그림을 흐리게 띄운다.
-            if (character.CanEquip)
-                foreach (EquipmentSlot kind in character.Slots)
-                {
-                    EquipmentSlotView slot = AddWornSlot(kind);
-                    ItemInstance item = character.EquippedIn(kind);
-                    if (item == null) { slot.ShowEmpty(Placeholder(kind)); continue; }
-                    var wornRect = (RectTransform)slot.transform;
-                    slot.Show(item.DisplayName, item.Definition.Icon, item.UpgradeLevel, () => TryUnequipItem(item),
-                        () => Hover(item, true, wornRect), () => Unhover(item));
-                }
-            List<ItemInstance> gear = InventoryGear(state);
-            int cells = Mathf.Max(minStorageCells, (gear.Count + storageColumns - 1) / storageColumns * storageColumns);
-            for (int i = 0; i < cells; i++)
-            {
-                EquipmentSlotView slot = AddSlot(storageGrid);
-                if (i >= gear.Count) { slot.ShowEmpty(null); continue; }
-                int index = i;
-                ItemInstance item = gear[i];
-                var cellRect = (RectTransform)slot.transform;
-                slot.Show(item.DisplayName, item.Definition.Icon, item.UpgradeLevel, () => TryEquip(index),
-                    () => Hover(item, false, cellRect), () => Unhover(item));
-            }
-            RefreshPreview();
-        }
-
-        RectTransform hoveredRect;
-
-        void Hover(ItemInstance item, bool worn, RectTransform cell)
-        {
-            hoveredItem = item;
-            hoveredWorn = worn;
-            hoveredRect = cell;
-            RefreshPreview();
-        }
-
-        void Unhover(ItemInstance item)
-        {
-            if (hoveredItem != item) return;
-            hoveredItem = null;
-            RefreshPreview();
-        }
-
-        /// <summary>
-        /// 마우스를 올린 아이템을 미리 본다(테스트용). worn이면 착용 중인 index번째, 아니면 보관함 장비 index번째.
-        /// 범위 밖이면 미리보기를 끈다.
-        /// </summary>
-        public void PreviewItem(bool worn, int index)
-        {
-            RunHero hero = SelectedHero;
-            if (!IsOpen || hero == null) return;
-            IReadOnlyList<ItemInstance> source = worn ? hero.Character.Equipment : (IReadOnlyList<ItemInstance>)InventoryGear(State);
-            if (index < 0 || index >= source.Count) { hoveredItem = null; RefreshPreview(); return; }
-            Hover(source[index], worn, null);
-        }
-
-        // 왼쪽 스탯 목록(미리보기 변화 포함)과 격자 아래 상세 칸을 다시 쓴다.
-        void RefreshPreview()
-        {
-            RunHero hero = SelectedHero;
-            if (hero == null || !PaperDoll) return;
-            var sheet = hero.Character.Stats;
-            ItemInstance item = hoveredItem;
-            // 보관함 장비는 같은 칸의 장비와 바꿔 끼므로 그 장비 효과를 빼고 계산한다.
-            ItemInstance occupant = item != null && !hoveredWorn ? hero.Character.EquippedIn(item.Definition.Slot) : null;
-            if (stats != null)
-            {
-                var text = new StringBuilder();
-                foreach (StatType stat in ShownStats)
-                {
-                    float now = sheet.GetValue(stat);
-                    text.Append(StatName(stat)).Append(" <pos=58%>");
-                    // 미리 보기는 바뀐 뒤의 최종 값을 그 자리에 색으로 보인다(사용자 2026-11-23: "+12.35"처럼 차이를 덧붙이면
-                    // 상자 밖으로 삐져나간다). 오르면 초록, 내리면 빨강.
-                    // 손에 들지 않은 활·무기의 능력치는 지금 붙지 않으므로 미리 보기에도 넣지 않는다(COMBAT-20).
-                    float after = item == null || !hero.Character.IsInHand(item.Definition.Slot) ? now
-                        : hoveredWorn ? sheet.GetValueWith(stat, null, item) : sheet.GetValueWith(stat, item.EquipModifiers, occupant);
-                    float delta = after - now;
-                    if (Mathf.Abs(delta) > 0.001f) text.Append($"<color={(delta > 0f ? Up : Down)}>{after:0.##}</color>");
-                    else text.Append(now.ToString("0.##"));
-                    text.Append('\n');
-                }
-                stats.text = text.ToString().TrimEnd('\n');
-            }
-            if (item == null)
-            {
-                if (detail != null) detail.text = string.Empty;
-                if (tooltip != null) tooltip.gameObject.SetActive(false);
-                return;
-            }
-            // 이름·종류 한 줄, 효과는 한 줄에 하나씩(효과가 많아도 툴팁이 늘어난다). 클릭 안내는 쓰지 않는다(사용자 2026-11-23).
-            var tip = new StringBuilder($"<b>{item.DisplayName}</b>  <color={Dim}>{EquipmentSlots.DisplayName(item.Definition.Slot)}</color>");
-            if (item.EquipModifiers.Count == 0) tip.Append($"\n<color={Dim}>효과 없음</color>");
-            foreach (StatModifier modifier in item.EquipModifiers) tip.Append("\n").Append(DescribeModifier(modifier));
-            if (detail != null) detail.text = tip.ToString();
-            PlaceTooltip(hoveredRect);
-        }
-
-        // 툴팁을 마우스를 올린 칸 오른쪽(창 밖으로 나가면 왼쪽)에 붙인다. 칸을 모르면(테스트) 창 가운데에 둔다.
-        void PlaceTooltip(RectTransform cell)
-        {
-            if (tooltip == null) return;
-            tooltip.gameObject.SetActive(true);
-            tooltip.SetAsLastSibling();
-            var parent = (RectTransform)tooltip.parent;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tooltip);
-            tooltip.anchorMin = tooltip.anchorMax = new Vector2(0.5f, 0.5f);
-            if (cell == null || parent == null)
-            {
-                tooltip.pivot = new Vector2(0.5f, 0.5f);
-                tooltip.anchoredPosition = Vector2.zero;
-                return;
-            }
-            var corners = new Vector3[4];
-            cell.GetWorldCorners(corners); // 왼쪽 아래, 왼쪽 위, 오른쪽 위, 오른쪽 아래
-            Vector2 topLeft = parent.InverseTransformPoint(corners[1]);
-            Vector2 topRight = parent.InverseTransformPoint(corners[2]);
-            float width = tooltip.rect.width;
-            bool right = topRight.x + TooltipGap + width <= parent.rect.xMax - TooltipGap;
-            tooltip.pivot = new Vector2(right ? 0f : 1f, 1f);
-            tooltip.anchoredPosition = right ? topRight + new Vector2(TooltipGap, 0f) : topLeft - new Vector2(TooltipGap, 0f);
-        }
-
-        const float TooltipGap = 6f;
-
-        EquipmentSlotView AddWornSlot(EquipmentSlot kind)
-        {
-            int index = (int)kind;
-            RectTransform anchor = wornAnchors != null && index < wornAnchors.Length ? wornAnchors[index] : null;
-            EquipmentSlotView slot = AddSlot(anchor != null ? anchor : wornSlots);
-            if (anchor != null)
-            {
-                var rect = (RectTransform)slot.transform;
-                rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-                rect.offsetMin = rect.offsetMax = Vector2.zero;
-            }
-            wornViews.Add(slot);
-            return slot;
-        }
-
-        EquipmentSlotView AddSlot(RectTransform parent)
-        {
-            EquipmentSlotView slot = Instantiate(slotTemplate, parent);
-            slot.gameObject.SetActive(true);
-            slots.Add(slot);
-            return slot;
-        }
-
-        void ClearSlots()
-        {
-            foreach (EquipmentSlotView slot in slots)
-            {
-                if (slot == null) continue;
-                slot.gameObject.SetActive(false);
-                Destroy(slot.gameObject);
-            }
-            slots.Clear();
-        }
-
-        static List<string> SlotNames(RectTransform parent)
-        {
-            var names = new List<string>();
-            if (parent == null) return names;
-            foreach (Transform child in parent)
-            {
-                if (!child.gameObject.activeSelf) continue;
-                var slot = child.GetComponent<EquipmentSlotView>();
-                if (slot != null && !slot.IsEmpty) names.Add(slot.ItemName);
-            }
-            return names;
         }
 
         // 왼쪽 맨 위: 대상 바꾸기(고용 영웅이 있을 때). 오른쪽 맨 위: 보기 바꾸기. B안에서는 탭과 위쪽 버튼이 대신한다.
@@ -672,7 +475,7 @@ namespace ProjectNeo.Flow
             GameSkills skills = battle != null ? battle.Skills : null;
             if (SkillTriangle)
             {
-                RebuildSkillTab(hero, skills);
+                skillTabView.Rebuild(this, hero, skills, ref selectedSkill);
                 return;
             }
             IReadOnlyList<SkillDefinition> fixedSkills = hero.Definition.Skills;
@@ -694,94 +497,13 @@ namespace ProjectNeo.Flow
                 SkillDefinition skill = fixedSkills[i];
                 if (skill == null) continue;
                 if (i < SkillSlotRules.HeroSlots(hero.Grade))
-                    AddRow(equippedList, $"{CastKey(skills, hero, opened++)}: {DescribeSkill(skill)}", null);
+                    AddRow(equippedList, $"{EquipmentWindowText.CastKey(skills, hero, opened++)}: {EquipmentWindowText.DescribeSkill(skill)}", null);
                 else AddRow(equippedList, $"잠김: {skill.DisplayName} (등급 {i + 1}에 열림)", null);
             }
             if (open.Count == 0) AddRow(equippedList, "스킬이 없습니다.", null);
             if (hero.IsPlayer) AddRow(inventoryList, "직접 사용: 전투 중 스킬 키를 누릅니다.", null);
             else AddRow(inventoryList, $"자동 사용: {(hero.SkillAuto ? "켜짐" : "꺼짐")} - 클릭해서 바꾸기", () => ToggleHeroAuto());
         }
-
-        // 삼각형 스킬 탭: 고정 스킬 3칸(잠긴 칸은 흐리게, 배지는 열리는 등급), 고른 칸의 설명, 영웅이면 자동 사용 버튼.
-        void RebuildSkillTab(RunHero hero, GameSkills skills)
-        {
-            IReadOnlyList<SkillDefinition> fixedSkills = hero.Definition.Skills;
-            int open = SkillSlotRules.HeroSlots(hero.Grade);
-            if (fixedSkills == null || selectedSkill >= fixedSkills.Count || fixedSkills[selectedSkill] == null) selectedSkill = 0;
-            for (int i = 0; i < skillCircles.Length; i++)
-            {
-                SkillCircleView circle = skillCircles[i];
-                if (circle == null) continue;
-                SkillDefinition skill = fixedSkills != null && i < fixedSkills.Count ? fixedSkills[i] : null;
-                if (skill == null) { circle.Hide(); continue; }
-                int slot = i;
-                circle.Show(skill.DisplayName, skill.Icon, i + 1, i >= open, i == selectedSkill, () => SelectSkill(slot));
-            }
-            SkillDefinition chosen = fixedSkills != null && selectedSkill < fixedSkills.Count ? fixedSkills[selectedSkill] : null;
-            skillDetail.text = chosen == null ? "스킬이 없습니다." : SkillDetail(chosen, hero, skills, selectedSkill, selectedSkill >= open);
-            if (!hero.IsPlayer)
-            {
-                AutoPlateShowsOn = hero.SkillAuto;
-                PaintAutoPlate(hero.SkillAuto);
-            }
-        }
-
-        // 켜짐: 초록 판에 밝은 글자. 꺼짐: 회색 판에 흐린 글자.
-        static readonly Color AutoOnPlate = new Color32(0x2F, 0x6B, 0x3A, 0xFF), AutoOffPlate = new Color32(0x3A, 0x3D, 0x40, 0xFF);
-        static readonly Color AutoOnText = new Color32(0xF2, 0xEA, 0xD8, 0xFF), AutoOffText = new Color32(0xA8, 0xA4, 0x9A, 0xFF);
-
-        void PaintAutoPlate(bool on)
-        {
-            if (autoPlate == null) return;
-            if (autoPlate.targetGraphic != null) autoPlate.targetGraphic.color = on ? AutoOnPlate : AutoOffPlate;
-            TMP_Text label = autoPlate.GetComponentInChildren<TMP_Text>(true);
-            if (label == null) return;
-            label.text = on ? "자동 사용 켜짐" : "자동 사용 꺼짐";
-            label.color = on ? AutoOnText : AutoOffText;
-        }
-
-        static string SkillDetail(SkillDefinition skill, RunHero hero, GameSkills skills, int slot, bool locked)
-        {
-            var text = new StringBuilder();
-            text.Append($"<color=#E3BB71><size=120%>{skill.DisplayName}</size></color>");
-            if (locked) text.Append($"  <color={Dim}>{slot + 1}등급에 열림</color>");
-            else text.Append($"  <color={Dim}>{CastKey(skills, hero, slot).Replace("+", " + ")}</color>");
-            text.Append('\n').Append($"<color={Dim}>{SkillInfo(skill)}</color>");
-            if (skill.Description.Length > 0) text.Append('\n').Append(skill.Description);
-            return text.ToString();
-        }
-
-        // 쿨다운 · 사거리 · 범위 · 대상 한 줄.
-        static string SkillInfo(SkillDefinition skill)
-        {
-            var parts = new List<string> { $"쿨다운 {skill.Cooldown:0.#}초" };
-            bool aimed = skill.TargetMode == SkillTargetMode.AimPoint || skill.TargetMode == SkillTargetMode.TargetUnit;
-            if (aimed && skill.Range > 0f) parts.Add($"사거리 {skill.Range:0.#}m");
-            if (skill.TargetMode != SkillTargetMode.TargetUnit && skill.Radius > 0f) parts.Add($"범위 {skill.Radius:0.#}m");
-            parts.Add(skill.TargetMode switch
-            {
-                SkillTargetMode.Self => "자기 주변",
-                SkillTargetMode.AimPoint => "조준 지점",
-                SkillTargetMode.TargetUnit => "대상 하나",
-                SkillTargetMode.OwnSquad => "자기 부대",
-                _ => string.Empty,
-            });
-            return string.Join(" · ", parts);
-        }
-
-        // 플레이어는 스킬 키만, 영웅은 보조 키 + 스킬 키로 쓴다.
-        static string CastKey(GameSkills skills, RunHero hero, int slot) =>
-            hero.IsPlayer ? SlotKey(skills, slot) : $"{ModifierKey(skills)}+{SlotKey(skills, slot)}";
-
-        static string SlotKey(GameSkills skills, int slot)
-        {
-            string key = skills != null ? skills.KeyOf(slot) : string.Empty;
-            return string.IsNullOrEmpty(key) ? (slot + 1).ToString() : key;
-        }
-
-        static string ModifierKey(GameSkills skills) => skills != null ? skills.ModifierKey : "Alt";
-
-        static string DescribeSkill(SkillDefinition skill) => $"{skill.DisplayName} · 쿨다운 {skill.Cooldown:0.#}초";
 
         static List<string> RowTexts(RectTransform list)
         {
@@ -820,34 +542,5 @@ namespace ProjectNeo.Flow
             foreach (Transform child in parent) if (child.gameObject.activeSelf) count++;
             return count;
         }
-
-        static string DescribeModifier(StatModifier modifier) =>
-            StatName(modifier.stat) + " " + (modifier.kind == ModifierKind.Percent ? $"{modifier.value * 100f:+0;-0}%" : $"{modifier.value:+0.##;-0.##}");
-
-        string Describe(ItemInstance item)
-        {
-            IReadOnlyList<StatModifier> modifiers = item.EquipModifiers;
-            if (modifiers.Count == 0) return "효과 없음";
-            var text = new StringBuilder();
-            foreach (StatModifier modifier in modifiers)
-            {
-                if (text.Length > 0) text.Append(", ");
-                text.Append(StatName(modifier.stat)).Append(' ');
-                text.Append(modifier.kind == ModifierKind.Percent ? $"{modifier.value * 100f:+0;-0}%" : $"{modifier.value:+0.##;-0.##}");
-            }
-            return text.ToString();
-        }
-
-        static string StatName(StatType stat) => stat switch
-        {
-            StatType.MaxHealth => "최대 체력",
-            StatType.Attack => "공격력",
-            StatType.Defense => "방어력",
-            StatType.AttackSpeed => "공격 속도",
-            StatType.MoveSpeed => "이동 속도",
-            StatType.AttackRange => "사거리",
-            StatType.AimSpread => "탄퍼짐",
-            _ => stat.ToString(),
-        };
     }
 }

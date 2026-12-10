@@ -95,10 +95,10 @@ namespace ProjectNeo.Run
             snapshot.tavern.stockedFor = TavernStockedFor;
             snapshot.tavern.stockedLevel = TavernStockedLevel;
             snapshot.tavern.rerolls = TavernRerolls;
-            for (int i = 0; i < tavernOffers.Count; i++)
+            for (int i = 0; i < TavernOffers.Count; i++)
             {
-                if (tavernOffers[i] == null) continue;
-                snapshot.tavern.offers.Add(tavernOffers[i].Id);
+                if (TavernOffers[i] == null) continue;
+                snapshot.tavern.offers.Add(TavernOffers[i].Id);
                 snapshot.tavern.locked.Add(IsTavernLocked(i));
             }
 
@@ -339,9 +339,7 @@ namespace ProjectNeo.Run
                 var stock = new List<ItemDefinition>();
                 foreach (string id in shop.stock ?? new List<string>()) stock.Add(content.Item(id));
                 state.Shop.RestoreStock(stock, shop.locked);
-                state.ShopStockedFor = shop.stockedFor;
-                state.ShopStockedLevel = shop.stockedLevel;
-                state.ShopRerolls = Math.Max(0, shop.rerolls);
+                state.shopService.RestoreMeta(shop.stockedFor, shop.stockedLevel, shop.rerolls);
             }
             TavernRecord tavern = snapshot.tavern ?? new TavernRecord();
             List<string> offerIds = tavern.offers ?? new List<string>();
@@ -349,13 +347,11 @@ namespace ProjectNeo.Run
             {
                 HeroDefinition offer = content.Hero(offerIds[i]);
                 if (offer == null) continue;
-                state.tavernOffers.Add(offer);
                 // PREP-12 전 저장에는 잠금이 없어 모두 풀린 채로 읽는다.
-                state.tavernLocked.Add(tavern.locked != null && i < tavern.locked.Count && tavern.locked[i]);
+                bool isLocked = tavern.locked != null && i < tavern.locked.Count && tavern.locked[i];
+                state.tavernService.RestoreOffer(offer, isLocked);
             }
-            state.TavernStockedFor = tavern.stockedFor;
-            state.TavernStockedLevel = tavern.stockedLevel;
-            state.TavernRerolls = Math.Max(0, tavern.rerolls);
+            state.tavernService.RestoreMeta(tavern.stockedFor, tavern.stockedLevel, tavern.rerolls);
 
             var pieces = new List<CastlePieceState>();
             foreach (CastlePieceRecord piece in snapshot.castle.pieces ?? new List<CastlePieceRecord>())

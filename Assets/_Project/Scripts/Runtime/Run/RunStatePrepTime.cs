@@ -54,8 +54,8 @@ namespace ProjectNeo.Run
         /// <summary>기다리기 한 번(Q-53). 시계만 앞으로 보낸다. 못 하면 false.</summary>
         public bool TryWait() => CanWait && TrySpendPrepTime(PrepTime.WaitHours);
 
-        float CraftHours => PrepTime != null ? PrepTime.CraftHours : 0f;
-        float UpgradeHours => PrepTime != null ? PrepTime.UpgradeHours : 0f;
+        internal float CraftHours => PrepTime != null ? PrepTime.CraftHours : 0f;
+        internal float UpgradeHours => PrepTime != null ? PrepTime.UpgradeHours : 0f;
         /// <summary>시설 한 단계를 올리는 준비 시간(PREP-11). 시간 설정이 없으면 0.</summary>
         public float FacilityUpgradeHours => PrepTime != null ? PrepTime.FacilityUpgradeHours : 0f;
 
