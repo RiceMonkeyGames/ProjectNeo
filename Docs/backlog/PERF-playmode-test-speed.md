@@ -1,9 +1,9 @@
 ---
 id: PERF-playmode-test-speed
 title: Shorten PlayMode Test Suite Without Losing Accuracy
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/perf-playmode-test-speed
 area: PERF
 depends_on: []
 created: 2026-12-10
