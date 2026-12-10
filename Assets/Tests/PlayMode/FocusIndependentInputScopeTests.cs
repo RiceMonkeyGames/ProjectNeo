@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.Fast)]
     public class FocusIndependentInputScopeTests
     {
         [TestCase(false)]

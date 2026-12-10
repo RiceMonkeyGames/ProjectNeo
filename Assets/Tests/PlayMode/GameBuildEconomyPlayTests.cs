@@ -10,6 +10,7 @@ using UnityEngine.TestTools;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.GameScene)]
     public class GameBuildEconomyPlayTests
     {
         static int cleanup;

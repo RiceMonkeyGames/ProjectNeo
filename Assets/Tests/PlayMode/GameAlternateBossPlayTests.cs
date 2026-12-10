@@ -20,6 +20,7 @@ namespace ProjectNeo.Tests
     /// 돌격형은 땅 위 플레이어에게 돌진해 피해·넉백을 준다, 제압형은 성벽 위 아군을 굳히고 원 안 플레이어를 느리게 한다.
     /// 시간 값은 테스트를 빠르게 하려고 줄였다. 실제 값은 보스 에셋에 있다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameAlternateBossPlayTests
     {
         static int cleanup;

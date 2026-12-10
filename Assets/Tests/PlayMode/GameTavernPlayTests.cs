@@ -13,6 +13,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>D-3·UI-13: Game 씬 주점에서 고용한 영웅은 모두 대기 영웅이 되고, 편성 창에서 대장으로 정한 영웅만 전투에 나간다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameTavernPlayTests
     {
         static int cleanup;

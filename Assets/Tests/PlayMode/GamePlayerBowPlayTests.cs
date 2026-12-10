@@ -11,47 +11,113 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>Game 씬의 플레이어 활(COMBAT-20): 기본 활, 교체, 쏘기, 화살 수, 보급, 마치콜레이션.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePlayerBowPlayTests
     {
         static int cleanup;
         GameBattleController battle;
         CharacterActor player;
         PlayerBow bow;
+        Vector3 startPosition;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (sceneLoaded && !sceneDirty && battle != null && player != null && bow != null)
+            {
+                if (battle.PauseMenu != null && battle.PauseMenu.IsOpen) battle.PauseMenu.Close();
+                ProjectNeo.Controls.GamePause.Resume();
+                bow.enabled = false;
+                bow.enabled = true;
+                if (player.Character.BowInHand && GameSession.Flow.Phase == GamePhase.Battle)
+                    bow.TrySwap();
+                bow.Quiver.Refill();
+                var motor = player.GetComponent<CharacterController>();
+                motor.enabled = false;
+                player.transform.position = startPosition;
+                motor.enabled = true;
+                player.Health.Heal(player.Health.Maximum);
+                var model = player.GetComponentInChildren<CharacterModelAnimator>(true);
+                if (model != null) model.AimPointOverride = null;
+            }
+            yield return null;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
             battle = Object.FindAnyObjectByType<GameBattleController>();
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
             bow = battle.Bow;
+            startPosition = player.transform.position;
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GamePlayerBowCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator EnsurePreparation()
+        {
+            if (GameSession.Flow.Phase != GamePhase.Preparation)
+                yield return LoadFreshGame();
         }
 
         IEnumerator StartBattle()
         {
-            for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
-            Assert.IsTrue(battle.TryStartBattle());
-            yield return null; yield return null;
+            if (GameSession.Flow.Phase == GamePhase.Preparation)
+            {
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.IsTrue(battle.TryStartBattle());
+                yield return null; yield return null;
+            }
+            else if (GameSession.Flow.Phase != GamePhase.Battle)
+            {
+                yield return LoadFreshGame();
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.IsTrue(battle.TryStartBattle());
+                yield return null; yield return null;
+            }
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator NewRun_StartsWithBasicBow_AndCannotSwapInPreparation()
         {
+            yield return EnsurePreparation();
             Assert.IsNotNull(bow, "RunStart에 활 수치가 연결돼 있어야 한다.");
             Assert.AreEqual("item_hunting_bow", player.Character.EquippedIn(EquipmentSlot.Bow).Definition.Id);
             Assert.IsFalse(bow.TrySwap());
@@ -59,7 +125,7 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Battle_SwapDrawRelease_SpendsOneArrow_ShortDrawSpendsNone()
         {
             yield return StartBattle();
@@ -81,7 +147,7 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(bow.BeginDraw(), "근접 무기를 들면 활을 당기지 않는다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Pause_CancelsDraw_WithoutShooting()
         {
             yield return StartBattle();
@@ -97,7 +163,7 @@ namespace ProjectNeo.Tests
             battle.PauseMenu.Close();
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Resupply_AtCourtyardPoint_RefillsAfterTwoSeconds_HitCancels()
         {
             yield return StartBattle();
@@ -117,7 +183,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(30, bow.Quiver.Count);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator HoldingBow_UsesGateOpening_MeleeDoesNot()
         {
             yield return StartBattle();
@@ -128,7 +194,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(opening.CanBeUsedBy(player));
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Model_KeepsAimThroughRelease_AndDoesNotRedrawByItself()
         {
             yield return StartBattle();
@@ -154,7 +220,7 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(model.AimPointOverride.HasValue, "활을 내리면 조준을 지운다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Model_HoldsBowWhileSwapped_AndMeleeAfter()
         {
             yield return StartBattle();

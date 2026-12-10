@@ -13,32 +13,55 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>META-09: Game 씬의 퍽 창. 준비 단계에 열려 트리 3개의 퍽을 두 번 눌러 찍고, 보상 화면에는 여는 버튼이 보인다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePerkWindowPlayTests
     {
         static int cleanup;
         GameBattleController battle;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset();
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
             battle = Object.FindAnyObjectByType<GameBattleController>();
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GamePerkWindowCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset();
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Window_OpensInPreparation_AndTakesAPerkWithSelectThenAcquire()
         {
             GamePerkWindow window = battle.PerkWindow;
@@ -76,9 +99,10 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator RewardScreen_ShowsTheOpenButton_AndBattleKeepsTheWindowClosed()
         {
+            sceneDirty = true;
             GamePerkWindow window = battle.PerkWindow;
             GameFlow flow = GameSession.Flow;
             Assert.IsFalse(window.IsRewardButtonVisible);

@@ -15,6 +15,7 @@ namespace ProjectNeo.Tests
     /// 거의 같은 높이인지 10m×5m 간격으로 잰다. 보이는 면은 땅 조각 메시에 임시 충돌체를 붙여 위에서 쏘아 잰다.
     /// 보이는 풀이 격자선(판 위 0.02m)보다 높지 않아야 건설 화면에서 칸이 보인다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameBuildBandGroundPlayTests
     {
         const float Tolerance = 0.15f, GridLineHeight = 0.02f;

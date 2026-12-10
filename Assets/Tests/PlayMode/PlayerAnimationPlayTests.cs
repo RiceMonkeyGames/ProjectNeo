@@ -9,24 +9,47 @@ using UnityEngine.TestTools;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.GameScene)]
     public sealed class PlayerAnimationPlayTests
     {
         static int cleanup;
         float capture;
+        bool sceneLoaded;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 60f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 60f;
+            if (!sceneLoaded) yield return LoadFreshGame();
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset();
+            Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
             yield return null;
+            sceneLoaded = true;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("PlayerAnimationCleanup" + cleanup++);
@@ -34,32 +57,49 @@ namespace ProjectNeo.Tests
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty)
                     yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset();
-            Time.captureDeltaTime = capture;
         }
 
-        [UnityTest]
+        IEnumerator EnsureWeaponMode(bool bow)
+        {
+            var input = Object.FindAnyObjectByType<PlayerInputController>();
+            var actor = input.GetComponent<CharacterActor>();
+            var battle = Object.FindAnyObjectByType<GameBattleController>();
+            if (!bow)
+            {
+                if (actor.Character.BowInHand && GameSession.Flow.Phase == GamePhase.Battle)
+                {
+                    Assert.That(battle.Bow.TrySwap(), Is.True);
+                    yield return null;
+                }
+                yield break;
+            }
+            if (GameSession.Flow.Phase == GamePhase.Preparation)
+            {
+                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
+                Assert.That(battle.TryStartBattle(), Is.True);
+                yield return null;
+            }
+            if (!actor.Character.BowInHand)
+            {
+                Assert.That(battle.Bow.TrySwap(), Is.True);
+                yield return null;
+            }
+        }
+
+        [UnityTest, Order(0)]
         public IEnumerator Melee_JumpFallLand_ReturnsToLocomotion() => CheckJump(false);
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Bow_JumpFallLand_DoesNotLeaveArcheryLegsInAir() => CheckJump(true);
 
         IEnumerator CheckJump(bool bow)
         {
+            yield return EnsureWeaponMode(bow);
             var input = Object.FindAnyObjectByType<PlayerInputController>();
             var view = input.GetComponentInChildren<CharacterModelAnimator>();
             var animator = view.GetComponentInChildren<Animator>();
             Assert.That(view.Profile.PlayerLocomotion, Is.True);
             Assert.That(animator.applyRootMotion, Is.False);
-            if (bow)
-            {
-                var battle = Object.FindAnyObjectByType<GameBattleController>();
-                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
-                Assert.That(battle.TryStartBattle(), Is.True);
-                yield return null;
-                Assert.That(battle.Bow.TrySwap(), Is.True);
-                Assert.That(view.Profile.PlayerLocomotion, Is.True);
-            }
             for (int i = 0; i < 120 && !input.IsGrounded; i++) yield return null;
             Assert.That(input.TryJump(), Is.True);
             bool rise = false, fall = false, land = false;
@@ -77,31 +117,23 @@ namespace ProjectNeo.Tests
             Assert.That(InState(animator, CharacterModelAnimator.LocomotionState), Is.True);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Melee_LadderClimb_EntersClimbAndReturnsToLocomotion() => CheckClimb(false);
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator Bow_LadderClimb_HidesBowAndRestoresIt() => CheckClimb(true);
 
         // ART-11: 사다리 위 상태를 직접 켜서 오르기·매달림·내리기 블렌드와 손 무기 숨김, 끝난 뒤 이동 복귀를 본다.
         IEnumerator CheckClimb(bool bow)
         {
+            yield return EnsureWeaponMode(bow);
             var input = Object.FindAnyObjectByType<PlayerInputController>();
             var actor = input.GetComponent<CharacterActor>();
             var view = input.GetComponentInChildren<CharacterModelAnimator>();
             var animator = view.GetComponentInChildren<Animator>();
             Assert.That(view.Profile.HasClimbMotion, Is.True, "Run ProjectNeo/Setup/Ladder Climb Animation (ART-11).");
             if (bow)
-            {
-                var battle = Object.FindAnyObjectByType<GameBattleController>();
-                for (int i = 0; i < 300 && !battle.CanStart; i++) yield return null;
-                Assert.That(battle.TryStartBattle(), Is.True);
-                yield return null;
-                Assert.That(battle.Bow.TrySwap(), Is.True);
-                yield return null;
-                Assert.That(view.Profile.HasClimbMotion, Is.True);
                 Assert.That(view.Weapon.gameObject.activeInHierarchy, Is.True, "Bow should be visible before climbing.");
-            }
             for (int i = 0; i < 120 && !input.IsGrounded; i++) yield return null;
 
             Vector3 wall = -input.transform.right;

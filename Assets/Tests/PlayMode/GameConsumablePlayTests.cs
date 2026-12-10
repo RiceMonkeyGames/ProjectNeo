@@ -15,6 +15,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>PREP-04: 전투 중 Q로 런 보관함의 회복약을 써서 플레이어 체력을 회복한다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameConsumablePlayTests
     {
         static int cleanup;
@@ -24,11 +25,36 @@ namespace ProjectNeo.Tests
         RunState state;
         ItemDefinition potion;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            potion = ItemDefinition.Create("test_potion", ItemKind.Consumable, new Cost(10));
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            if (potion != null) { Object.Destroy(potion); potion = null; }
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null; yield return null;
@@ -36,32 +62,33 @@ namespace ProjectNeo.Tests
             consumables = battle.Consumables;
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
             state = GameSession.Flow.Run.State;
-            potion = ItemDefinition.Create("test_potion", ItemKind.Consumable, new Cost(10));
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameConsumableCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            Object.Destroy(potion);
-            GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
         IEnumerator StartBattle()
         {
+            if (GameSession.Flow.Phase == GamePhase.Battle) yield break;
             var world = Object.FindAnyObjectByType<ProjectNeo.Walls.ConstructionWorld>();
             for (int i = 0; i < 600 && (world.IsRebuilding || world.RebuildPending); i++) yield return null;
             Assert.IsTrue(battle.TryStartBattle());
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator 전투_중에만_회복약을_쓰고_체력_비율만큼_회복하며_보관함에서_하나_줄어든다()
         {
+            if (GameSession.Flow.Phase != GamePhase.Preparation) yield return LoadFreshGame();
+            sceneDirty = true;
             Assert.IsNotNull(consumables, "Game 전투 오브젝트에 소모품 사용 부품이 붙어야 한다.");
             Assert.AreEqual("<Keyboard>/q", battle.Settings.UseConsumable.bindings[0].path, "기존 전투 설정 에셋도 기본 키 Q를 쓴다.");
             Assert.AreEqual(10f, battle.Settings.ConsumableCooldown);
@@ -94,9 +121,10 @@ namespace ProjectNeo.Tests
             StringAssert.Contains("아직 준비되지", consumables.Message);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 체력이_가득하거나_회복약이_없으면_쓰지_않고_죽은_뒤에도_쓰지_않는다()
         {
+            sceneDirty = true;
             yield return StartBattle();
             Assert.AreEqual(ConsumableUseCheck.NoItem, consumables.TryUse());
             state.Inventory.Add(potion);
@@ -110,7 +138,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(1, consumables.Count);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Q를_누르면_회복약을_쓰고_전투_화면에_개수와_대기_시간을_보여준다()
         {
             state.Inventory.Add(potion);
@@ -140,12 +168,24 @@ namespace ProjectNeo.Tests
 
             // 대기 시간이 지나면 다시 쓸 수 있다.
             float wait = battle.Settings.ConsumableCooldown;
-            for (int i = 0; i < Mathf.CeilToInt(wait * 30f) + 5 && consumables.CooldownRemaining > 0f; i++) yield return null;
+            Time.captureDeltaTime = 0.25f;
+            try
+            {
+                for (int i = 0; i < Mathf.CeilToInt(wait / 0.25f) + 10 && consumables.CooldownRemaining > 0f; i++) yield return null;
+            }
+            finally { Time.captureDeltaTime = 1f / 30f; }
             Assert.AreEqual(0f, consumables.CooldownRemaining);
             if (player.Health.Current >= player.Health.Maximum) player.ReceiveDamage(10f);
             Assert.AreEqual(ConsumableUseCheck.Ok, consumables.TryUse());
             Assert.AreEqual(0, consumables.Count);
             Assert.AreEqual(string.Empty, consumables.Hint(), "회복약이 없으면 안내를 숨긴다.");
+            // 다음 테스트가 대기 시간 없이 공유할 수 있게 쿨다운을 비운다.
+            Time.captureDeltaTime = 0.25f;
+            try
+            {
+                for (int i = 0; i < Mathf.CeilToInt(wait / 0.25f) + 10 && consumables.CooldownRemaining > 0f; i++) yield return null;
+            }
+            finally { Time.captureDeltaTime = 1f / 30f; }
         }
     }
 }

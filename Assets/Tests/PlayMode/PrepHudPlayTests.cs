@@ -15,17 +15,41 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>UI-06 준비 HUD: 위 자원 바, 왼쪽 분대 카드, 짧은 안내 줄과 H 전체 키 목록. 겹침 없이 배치된다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class PrepHudPlayTests
     {
         static int cleanup;
         GameBattleController battle;
         ConstructionWorld world;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty || GameSession.Flow.Phase != GamePhase.Preparation)
+                yield return LoadFreshGame();
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
@@ -33,17 +57,27 @@ namespace ProjectNeo.Tests
             world = Object.FindAnyObjectByType<ConstructionWorld>();
             for (int i = 0; i < 600 && (world.IsRebuilding || world.RebuildPending || !battle.CanStart); i++) yield return null;
             Assert.IsTrue(battle.CanStart);
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("PrepHudCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        static IEnumerator StepUnscaled(float seconds)
+        {
+            float elapsed = 0f;
+            for (int i = 0; i < 300 && elapsed < seconds; i++)
+            {
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
         }
 
         static Rect ScreenRect(Transform target)
@@ -54,9 +88,10 @@ namespace ProjectNeo.Tests
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 준비_중_위_자원_바에_단계와_골드가_보이고_분대마다_카드가_생기며_시험용_목록은_숨는다()
         {
+            sceneDirty = true;
             yield return null;
             var hud = Object.FindAnyObjectByType<GameFlowHud>();
             var bar = Object.FindAnyObjectByType<PrepTopBarHud>();
@@ -108,7 +143,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(BattleStatusHud.Showing);
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator 아래_안내_줄은_짧고_키_가이드는_상황별로_바뀌며_H로_접고_편다()
         {
             using var inputScope = new FocusIndependentInputScope();
@@ -129,7 +164,7 @@ namespace ProjectNeo.Tests
                 Assert.IsFalse(hud.InteractionPlateShowing, "탐색 중에는 아래 전투 시작 판을 숨긴다.");
                 Assert.IsFalse(hud.HoldRingShowing);
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.B));
-                yield return new WaitForSecondsRealtime(0.3f);
+                yield return StepUnscaled(0.3f);
                 Assert.IsTrue(hud.HoldRingShowing, "B를 누르는 동안 링이 보인다.");
                 Assert.Greater(hud.HoldRingRatio, 0f);
                 StringAssert.StartsWith("전투 시작 ", hud.HoldRingText);
@@ -191,10 +226,13 @@ namespace ProjectNeo.Tests
                 Assert.IsFalse(keys.Rows.Any(row => row.gameObject.activeSelf && row.RightAligned), "펼치면 줄은 다시 왼쪽 정렬이다.");
 
                 // 건설 화면에서는 같은 자리의 키 가이드가 건설 키를 보여 준다(UI-13). 탐색용 안내 줄은 없다.
-                Assert.IsTrue(Object.FindAnyObjectByType<GamePhaseView>().EnterConstruction());
+                var phaseView = Object.FindAnyObjectByType<GamePhaseView>();
+                Assert.IsTrue(phaseView.EnterConstruction());
                 yield return null; yield return null;
                 Assert.IsTrue(keys.IsShowing, "건설 모드에서도 키 가이드가 보인다.");
                 Assert.AreEqual(string.Empty, hud.ContextPrompt);
+                phaseView.ExitConstruction();
+                yield return null;
             }
             finally
             {

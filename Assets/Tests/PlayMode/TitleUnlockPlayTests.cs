@@ -12,6 +12,7 @@ namespace ProjectNeo.Tests
     /// <summary>
     /// META-06, UI-06: 저장된 Title 씬의 해금 화면에서 무작위 해금을 하면 바로 슬롯에 저장된다. 실제 저장 폴더는 쓰지 않는다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class TitleUnlockPlayTests
     {
         static int cleanup;

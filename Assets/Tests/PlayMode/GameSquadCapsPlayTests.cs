@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// PREP-09(Q-57): Game 씬은 10부대 × 잡졸 20명(대장은 따로)과 부대 선택 키 F1~F10을 쓴다.
     /// 잡졸 20명이 찬 부대도 편성 창(UI-07) 가운데 열을 세로로 스크롤하면 마지막 줄이 보인다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameSquadCapsPlayTests
     {
         static int cleanup;
@@ -24,11 +25,44 @@ namespace ProjectNeo.Tests
         GameSquadOrganization organization;
         SquadCommandCenter center;
         float capture;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
+            Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty)
+                yield return LoadFreshGame();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (facilities != null && facilities.IsOpen) facilities.Close();
+            if (organization != null && organization.IsOpen) organization.Close();
+            yield break;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            if (facilities != null && facilities.IsOpen) facilities.Close();
+            if (organization != null && organization.IsOpen) organization.Close();
+            yield return UnloadAllScenes();
+            GameSession.Reset(); Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
@@ -38,22 +72,20 @@ namespace ProjectNeo.Tests
             var world = Object.FindAnyObjectByType<ConstructionWorld>();
             for (int i = 0; i < 600 && (world.IsRebuilding || world.RebuildPending); i++) yield return null;
             yield return null;
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
-            if (facilities != null && facilities.IsOpen) facilities.Close();
-            if (organization != null && organization.IsOpen) organization.Close();
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameSquadCapsCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Game_씬은_10부대_20명_상한과_F1부터_F10까지의_선택_키를_쓴다()
         {
             Assert.AreEqual(10, center.Config.MaxSquads);
@@ -67,9 +99,10 @@ namespace ProjectNeo.Tests
             yield break;
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator 잡졸_20명이_찬_부대도_편성_창_가운데_열을_스크롤하면_모든_줄이_보인다()
         {
+            sceneDirty = true;
             RunState state = GameSession.Flow.Run.State;
             state.Wallet.AddGold(2000);
             Assert.IsTrue(facilities.Open(FacilityType.TrainingGround));

@@ -20,6 +20,7 @@ namespace ProjectNeo.Tests
     /// <summary>
     /// COMBAT-06 3단계: Game 씬에서 Z/X/C로 플레이어 스킬, Alt+키로 선택 분대 대장 스킬을 쓰고, 스킬 HUD가 전투 중에만 보인다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameSkillPlayTests
     {
         static int cleanup;

@@ -15,6 +15,7 @@ namespace ProjectNeo.Tests
     /// PREP-11 Game 씬 작업 탭(B안): 끝나지 않은 주문 카드(작업 중 / 대기), 우선순위 옮기기, 장인 고용, 취소 환불,
     /// 대장간 시간이 장인 하나를 빼는 것, 시계 줄 장인 수.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameArtisanWorkTabPlayTests
     {
         static int cleanup;

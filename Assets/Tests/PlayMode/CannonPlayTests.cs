@@ -13,6 +13,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>대포 자동 사격·포탄 폭발(SIEGE-02 4단계). 건설 시험 씬에 시험용 대포와 허수아비를 놓는다.</summary>
+    [Category(PlayModeCategories.Prototype)]
     public class CannonPlayTests
     {
         Scene scene;

@@ -12,28 +12,40 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>META-07: Game 씬의 새 런이 열린 시작 보너스를 받고, 시설이 해금 트랙을 읽는다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameUnlockPlayTests
     {
         static int cleanup;
+        bool hasDefaultGame;
 
         IEnumerator LoadGame(params string[] openedEntries)
         {
+            if (openedEntries.Length == 0 && hasDefaultGame)
+                yield break;
+            if (hasDefaultGame) yield return UnloadAllScenes();
             GameSession.Reset();
             GameSession.Meta.openedEntryIds.AddRange(openedEntries);
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
             yield return null;
+            hasDefaultGame = openedEntries.Length == 0;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            hasDefaultGame = false;
+            GameSession.Reset();
+        }
+
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameUnlockCleanup" + cleanup++);
             SceneManager.SetActiveScene(empty);
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty) yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            GameSession.Reset();
         }
 
         static int Potions(RunState state) => state.Inventory.Items.Count(item => item.Definition.Id == "item_potion");
@@ -41,7 +53,7 @@ namespace ProjectNeo.Tests
         static int StartingRecruits() => Object.FindObjectsByType<UnitCombatAI>(FindObjectsInactive.Include)
             .Count(unit => unit.name.Contains("_Recruit"));
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator NewRun_GetsOpenedStartingBonuses()
         {
             yield return LoadGame("bonus_gold_50", "bonus_potions_2", "bonus_grunts_2");
@@ -52,7 +64,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(2, StartingRecruits(), "시작 일반병 +2가 병영에서 나온다");
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator NewRun_WithoutBonuses_GetsOnlyRunStartFunds()
         {
             yield return LoadGame();
@@ -63,7 +75,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(0, StartingRecruits());
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Facilities_UseTheRunStartUnlockCatalog()
         {
             yield return LoadGame();

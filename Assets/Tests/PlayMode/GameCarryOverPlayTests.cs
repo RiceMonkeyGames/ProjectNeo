@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// C-3: 전투 뒤 다음 준비에서 죽은 유닛은 씬 부대에서 빠지고(몸은 남는다), 빈 부대도 런·씬에 남는다(UI-07).
     /// 그 뒤 모집·편성·다음 전투 입력이 런과 씬에서 어긋나지 않는다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameCarryOverPlayTests
     {
         static int cleanup;

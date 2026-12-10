@@ -13,6 +13,7 @@ using UnityEngine.TestTools;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.GameScene)]
     public sealed class GameArtisanNpcPlayTests
     {
         static int cleanup;
@@ -43,8 +44,9 @@ namespace ProjectNeo.Tests
             build = Object.FindAnyObjectByType<GameBuildEconomy>();
             world = Object.FindAnyObjectByType<ConstructionWorld>();
             for (int frame = 0; frame < 600 && (world.IsRebuilding || world.RebuildPending); frame++) yield return null;
-            for (int frame = 0; frame < 30; frame++) yield return null;
             Assert.IsNotNull(director);
+            for (int frame = 0; frame < 60 && (director.Artisans.Count == 0 || !director.Artisans.All(a => a.Agent.enabled && a.Agent.isOnNavMesh)); frame++)
+                yield return null;
         }
 
         [UnityTearDown]
@@ -94,23 +96,28 @@ namespace ProjectNeo.Tests
                 Assert.IsTrue(build.Work.OrderRepair(piece, 10));
             }
             WorkOrder waiting = build.Work.OrderOf(pieces[2]);
-            for (int frame = 0; frame < 30; frame++) yield return null;
+            for (int frame = 0; frame < 60 && director.Assignments.Count(a => a != null) < State.ArtisanCount; frame++) yield return null;
             Assert.AreEqual(State.ArtisanCount, director.Assignments.Count(a => a != null));
             Assert.IsFalse(director.Assignments.Contains(waiting));
             Assert.IsTrue(build.Work.Move(waiting, true));
             Assert.IsTrue(build.Work.Move(waiting, true));
-            for (int frame = 0; frame < 30; frame++) yield return null;
+            for (int frame = 0; frame < 60 && !director.Assignments.Contains(waiting); frame++) yield return null;
             Assert.IsTrue(director.Assignments.Contains(waiting));
-            for (int frame = 0; frame < 4800 && !director.Artisans.Any(a => a.State == TownResidentState.Working); frame++) yield return null;
+            Time.captureDeltaTime = 0.1f;
+            try
+            {
+                for (int frame = 0; frame < 2000 && !director.Artisans.Any(a => a.State == TownResidentState.Working); frame++) yield return null;
+            }
+            finally { Time.captureDeltaTime = 1f / 30f; }
             Assert.IsTrue(director.Artisans.Any(a => a.State == TownResidentState.Working), "reachable ground worksite is reached");
             TownResident working = director.Artisans.First(a => a.State == TownResidentState.Working);
             yield return null;
             Assert.IsTrue(working.GetComponentInChildren<Animator>().GetBool(ArtisanWorkVisual.WorkingParameter));
             Assert.IsTrue(build.Work.CancelOrder(waiting));
-            for (int frame = 0; frame < 30; frame++) yield return null;
+            for (int frame = 0; frame < 60 && director.Assignments.Contains(waiting); frame++) yield return null;
             Assert.IsFalse(director.Assignments.Contains(waiting));
             Assert.Greater(build.Work.FinishAllForTesting(), 0);
-            for (int frame = 0; frame < 30; frame++) yield return null;
+            for (int frame = 0; frame < 60 && (director.Assignments.Any(a => a != null) || director.Artisans.Any(a => a.State == TownResidentState.Working)); frame++) yield return null;
             Assert.IsTrue(director.Assignments.All(a => a == null));
             Assert.IsFalse(director.Artisans.Any(a => a.State == TownResidentState.Working));
         }
@@ -122,7 +129,12 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(battle.TryStartBattle());
             Assert.IsTrue(director.Artisans.All(a => a.State == TownResidentState.Fleeing || a.State == TownResidentState.Hidden));
             Assert.IsTrue(director.Artisans.All(a => a.GetComponent<CharacterActor>() == null));
-            for (int frame = 0; frame < 900 && director.Artisans.Any(a => a.gameObject.activeSelf); frame++) yield return null;
+            Time.captureDeltaTime = 0.1f;
+            try
+            {
+                for (int frame = 0; frame < 450 && director.Artisans.Any(a => a.gameObject.activeSelf); frame++) yield return null;
+            }
+            finally { Time.captureDeltaTime = 1f / 30f; }
             Assert.IsTrue(director.Artisans.All(a => a.State == TownResidentState.Hidden && !a.gameObject.activeSelf));
             GameSession.Flow.FinishBattle(BattleOutcome.Victory);
             yield return null;

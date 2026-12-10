@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// BUG-hero-move-stops-early: 부대 이동 지시는 대장(고용 영웅)이 도착할 때까지 끝나지 않는다.
     /// 잡졸만 먼저 도착해도 멀리서 걸어오던 대장이 중간에 멈추면 안 된다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameSquadMovePlayTests
     {
         static int cleanup;
@@ -73,17 +74,22 @@ namespace ProjectNeo.Tests
             center.Commander.ClearSelection();
 
             bool soldiersArrivedFirst = false;
-            // SIEGE-36: 안뜰이 넓어져 주점 앞에서 부대까지 100m 넘게 걷는다(30fps로 60초까지 기다린다).
-            for (int frame = 0; frame < 1800 && captain.Directive == UnitDirective.Move; frame++)
+            // SIEGE-36: 안뜰이 넓어져 주점 앞에서 부대까지 100m 넘게 걷는다. 고정 0.1초 스텝으로 같은 경로를 빠르게 확인한다.
+            Time.captureDeltaTime = 0.1f;
+            try
             {
-                if (!soldiersArrivedFirst && center.Squads[0].Members.All(unit => unit.Directive != UnitDirective.Move))
+                for (int frame = 0; frame < 800 && captain.Directive == UnitDirective.Move; frame++)
                 {
-                    soldiersArrivedFirst = true;
-                    Assert.AreEqual(SquadOrderKind.Move, center.Commander.OrderOf(0).Kind,
-                        "잡졸만 도착했을 때 부대 이동이 끝나면 안 된다.");
+                    if (!soldiersArrivedFirst && center.Squads[0].Members.All(unit => unit.Directive != UnitDirective.Move))
+                    {
+                        soldiersArrivedFirst = true;
+                        Assert.AreEqual(SquadOrderKind.Move, center.Commander.OrderOf(0).Kind,
+                            "잡졸만 도착했을 때 부대 이동이 끝나면 안 된다.");
+                    }
+                    yield return null;
                 }
-                yield return null;
             }
+            finally { Time.captureDeltaTime = 1f / 30f; }
 
             Assert.IsTrue(soldiersArrivedFirst, "잡졸이 대장보다 먼저 도착해야 이 경우를 확인한다.");
             Assert.AreNotEqual(UnitDirective.Move, captain.Directive, "대장도 결국 도착한다.");

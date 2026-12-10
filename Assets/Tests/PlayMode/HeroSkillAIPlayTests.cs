@@ -16,6 +16,7 @@ namespace ProjectNeo.Tests
     /// COMBAT-06 4단계: 영웅 AI 자동 시전(<see cref="HeroSkillAI"/>). 범위 공격은 적 수, 대상 공격은 사거리,
     /// 회복은 다친 아군, 지원은 교전 거리로 판단하고, Auto·전투 여부로 켜고 끈다.
     /// </summary>
+    [Category(PlayModeCategories.Fast)]
     public class HeroSkillAIPlayTests
     {
         readonly List<Object> assets = new List<Object>();

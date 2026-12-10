@@ -21,6 +21,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>B-8.2: 실제 Game 씬의 아군 부대 사기 연결(Q-44).</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameMoralePlayTests
     {
         // 한계 판정을 언제나 붕괴(공포)로 만든다. 각성(사기 상승·굳건함)이 도망을 막지 않게 한다.

@@ -107,7 +107,7 @@ namespace ProjectNeo.Tests
 
         static int SourceCount(AudioDirector director) => director.GetComponentsInChildren<AudioSource>(true).Length;
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Pool_ReusesFixedSourcesForManyShots()
         {
             AudioDirector director = CreateWithoutMixer(spatialVoices: 8, flatVoices: 4);
@@ -125,7 +125,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(0, director.ActiveFlatVoices, "3D 소리는 2D 자리를 쓰지 않는다.");
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Pool_ReclaimsFinishedVoices()
         {
             AudioDirector director = CreateWithoutMixer();
@@ -137,7 +137,7 @@ namespace ProjectNeo.Tests
             Assert.AreEqual(0, director.ActiveFlatVoices, "끝난 소리의 자리는 돌려받는다.");
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Play_RespectsCooldownCapAndDistance()
         {
             AudioDirector director = CreateWithoutMixer(spatialVoices: 16);
@@ -155,7 +155,7 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Play_FullPoolStealsLowPriorityOnly()
         {
             AudioDirector director = CreateWithoutMixer(spatialVoices: 2);
@@ -172,7 +172,7 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator MissingCueOrClips_AreSilentNoOps()
         {
             AudioDirector director = CreateWithoutMixer();
@@ -191,7 +191,7 @@ namespace ProjectNeo.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Bgm_CrossfadesAndFadesOut()
         {
             AudioDirector director = CreateWithoutMixer();
@@ -224,7 +224,7 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(director.BgmSource(0).isPlaying || director.BgmSource(1).isPlaying);
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator Mixer_RoutesBusesAndAppliesVolumes()
         {
             AudioDirector director = CreateWithProjectMixer();
@@ -264,7 +264,7 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(saved.IsMuted(AudioBus.Bgm));
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.Fast)]
         public IEnumerator NoMixer_AppliesSettingsToSourceVolume()
         {
             AudioDirector director = CreateWithoutMixer();
@@ -278,7 +278,7 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Category(PlayModeCategories.GameScene)]
         public IEnumerator SceneTransitions_KeepOneDirectorAndNoLeakedSources()
         {
             loadedScenes = true;

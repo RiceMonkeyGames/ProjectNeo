@@ -14,6 +14,7 @@ namespace ProjectNeo.Tests
     /// SIEGE-45 빈 성벽 칸 잔해(사용자 결정 2026-11-30): 북쪽 성벽 줄 칸이 땅까지 비면(해체든 무너짐이든)
     /// 구멍 대신 돌바닥과 무너진 성벽 잔해가 놓이고, 걸어 다닐 수 있으며, 그 칸에 다시 지으면 잔해가 사라진다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameWallGapRuinPlayTests
     {
         static int cleanup;

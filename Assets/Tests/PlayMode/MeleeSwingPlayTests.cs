@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>방향 근접 공격의 판정: 모양 안의 적 모두, 찌르기 길이, 벽 튕김(COMBAT-23).</summary>
+    [Category(PlayModeCategories.Fast)]
     public class MeleeSwingPlayTests
     {
         static readonly Vector3 Origin = new Vector3(3000f, 0f, 3000f);
@@ -19,10 +20,13 @@ namespace ProjectNeo.Tests
         SoldierDefinition enemy;
         CharacterActor player;
         PlayerMeleeSettings settings;
+        float capture;
 
         [SetUp]
         public void SetUp()
         {
+            capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
             body = Track(CombatProfile.Create(0.1f, 55f));
             enemy = Track(SoldierDefinition.Create("swing_target", new Cost(0), new StatValue(StatType.MaxHealth, 100f)));
             settings = Track(PlayerMeleeSettings.Create(Track(MeleeSwingProfile.Create()), readySeconds: 0f, bounceRecoilSeconds: 0.5f));
@@ -37,6 +41,7 @@ namespace ProjectNeo.Tests
         {
             foreach (Object obj in created) if (obj != null) Object.Destroy(obj);
             created.Clear();
+            Time.captureDeltaTime = capture;
         }
 
         T Track<T>(T obj) where T : Object

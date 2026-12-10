@@ -17,16 +17,20 @@ using ProjectNeo.Run;
 namespace ProjectNeo.Tests
 {
     /// <summary>저장된 Title·Game 씬으로 타이틀 → 게임 → 타이틀 흐름을 확인한다. 실제 버튼 클릭은 직접 확인 대상이다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameFlowPlayTests
     {
         static int cleanupCount;
 
         string saveDirectory;
+        float capture;
 
         // 타이틀에서 시작하는 테스트가 실제 저장 폴더를 읽거나 쓰지 않게 임시 폴더를 쓴다(META-01).
         [SetUp]
         public void SetUp()
         {
+            capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
             GameSession.Reset();
             saveDirectory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ProjectNeoFlowPlayTests_" + System.Guid.NewGuid().ToString("N"));
             GameSession.UseSaveStore(new ProjectNeo.Meta.MetaSaveStore(saveDirectory));
@@ -46,7 +50,18 @@ namespace ProjectNeo.Tests
             }
             GameSession.Reset();
             GameSession.UseSaveStore(null);
+            Time.captureDeltaTime = capture;
             if (System.IO.Directory.Exists(saveDirectory)) System.IO.Directory.Delete(saveDirectory, true);
+        }
+
+        static IEnumerator StepUnscaled(float seconds)
+        {
+            float elapsed = 0f;
+            for (int i = 0; i < 300 && elapsed < seconds; i++)
+            {
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
         }
 
         [UnityTest]
@@ -229,7 +244,7 @@ namespace ProjectNeo.Tests
                 for (int i = 0; i < 5; i++) yield return null;
                 Cursor.lockState = CursorLockMode.Locked;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.B));
-                yield return new WaitForSecondsRealtime(0.25f);
+                yield return StepUnscaled(0.25f);
                 Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
                 Assert.Greater(interaction.BattleStartProgress, 0f);
                 Assert.Less(interaction.BattleStartProgress, 1f);
@@ -237,27 +252,26 @@ namespace ProjectNeo.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null; yield return null;
                 Assert.AreEqual(0f, interaction.BattleStartProgress);
-                yield return new WaitForSecondsRealtime(1.1f);
+                yield return StepUnscaled(1.1f);
                 Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
 
                 Vector3 position = player.transform.position;
                 Quaternion rotation = camera.transform.rotation;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.B));
-                double deadline = Time.realtimeSinceStartupAsDouble + 3d;
-                while (Time.realtimeSinceStartupAsDouble < deadline && GameSession.Flow.Phase == GamePhase.Preparation) yield return null;
+                for (int i = 0; i < 120 && GameSession.Flow.Phase == GamePhase.Preparation; i++) yield return null;
                 Assert.AreEqual(GamePhase.Battle, GameSession.Flow.Phase);
                 Assert.Less(Vector3.Distance(position, player.transform.position), 0.02f);
                 Assert.Less(Quaternion.Angle(rotation, camera.transform.rotation), 0.01f);
                 Assert.AreEqual(1, battle.BattleNumber);
                 Assert.IsTrue(battle.Enemies.All(enemy => enemy.gameObject.activeSelf));
-                yield return new WaitForSecondsRealtime(1.1f);
+                yield return StepUnscaled(1.1f);
                 Assert.AreEqual(1, battle.BattleNumber);
                 GameSession.Flow.FinishBattle(BattleOutcome.Victory);
-                yield return new WaitForSecondsRealtime(1.1f);
+                yield return StepUnscaled(1.1f);
                 Assert.AreEqual(GamePhase.Reward, GameSession.Flow.Phase);
                 Assert.AreEqual(0f, interaction.BattleStartProgress);
                 GameSession.Flow.ContinueToNextStage();
-                yield return new WaitForSecondsRealtime(1.1f);
+                yield return StepUnscaled(1.1f);
                 Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase, "Held B must not restart the next stage.");
                 Assert.AreEqual(1, battle.BattleNumber);
             }
@@ -288,19 +302,19 @@ namespace ProjectNeo.Tests
                 {
                     Cursor.lockState = CursorLockMode.Locked;
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.B));
-                    yield return new WaitForSecondsRealtime(0.2f);
+                    yield return StepUnscaled(0.2f);
                     Assert.Greater(interaction.BattleStartProgress, 0f);
                     bool opened = modal == 0 ? view.EnterConstruction()
                         : modal == 1 ? facilities.Open(ProjectNeo.Facilities.FacilityType.Shop) : equipment.Open();
                     Assert.IsTrue(opened);
-                    yield return new WaitForSecondsRealtime(1.1f);
+                    yield return StepUnscaled(1.1f);
                     Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
                     Assert.AreEqual(0f, interaction.BattleStartProgress);
                     Assert.IsFalse(interaction.CanStartBattle);
                     if (modal == 0) view.ExitConstruction();
                     else if (modal == 1) facilities.Close();
                     else equipment.Close();
-                    yield return new WaitForSecondsRealtime(1.1f);
+                    yield return StepUnscaled(1.1f);
                     Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase, "Closing a modal while B is held must not arm it.");
                     Assert.AreEqual(0f, interaction.BattleStartProgress);
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
@@ -310,7 +324,7 @@ namespace ProjectNeo.Tests
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.I, Key.B));
                 yield return null; yield return null;
                 Assert.IsTrue(equipment.IsOpen);
-                yield return new WaitForSecondsRealtime(1.1f);
+                yield return StepUnscaled(1.1f);
                 Assert.AreEqual(GamePhase.Preparation, GameSession.Flow.Phase);
                 Assert.AreEqual(0, battle.BattleNumber);
             }

@@ -17,6 +17,7 @@ namespace ProjectNeo.Tests
     /// D-8·UI-07: Game 씬 편성 화면(세 열)에서 줄을 누르면 런과 씬 부대가 함께 바뀐다. 보관 병사는 고른 부대로, 부대원은 보관으로 가고,
     /// 빈 부대는 남는다. 보관 영웅을 누르면 부대장이 되고(있던 부대장은 보관으로), 부대장을 누르면 해제된다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameOrganizationPlayTests
     {
         static int cleanup;

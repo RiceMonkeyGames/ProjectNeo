@@ -14,6 +14,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>META-02: Game 씬에서 찍은 퍽의 능력치 효과가 대상 유닛(플레이어·잡졸)에 붙고, 나중에 모집한 잡졸에도 붙는다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GamePerkPlayTests
     {
         static int cleanup;

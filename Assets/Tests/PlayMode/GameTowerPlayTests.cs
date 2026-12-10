@@ -16,6 +16,7 @@ namespace ProjectNeo.Tests
     /// SIEGE-24 Game 씬 망루(사용자 결정 2026-11-27): 성벽 줄 두 칸을 바꿔 끼우고 바깥으로 내밀어 2층을 한 번에 짓고,
     /// 층마다 비용·작업 주문을 내며, 바꾼 성벽은 환불하고, 한 층씩 더 쌓거나 해체하며, 지붕 효과와 런 저장 기록이 붙는다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameTowerPlayTests
     {
         static int cleanup;

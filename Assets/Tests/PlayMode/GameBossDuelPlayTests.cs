@@ -20,6 +20,7 @@ namespace ProjectNeo.Tests
     /// COMBAT-24 Game 씬 보스 방향 전투: 플레이어 방패의 마우스 방향, 보스의 준비 자세 뒤 방향 공격,
     /// 보스가 플레이어의 준비 방향을 읽어 막기와 페인트. 시간 값은 테스트를 빠르게 하려고 줄였다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameBossDuelPlayTests
     {
         sealed class FixedRandom : IRandomSource

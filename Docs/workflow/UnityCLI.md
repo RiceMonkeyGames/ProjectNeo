@@ -6,7 +6,7 @@ Last Updated: 2026-11-16 17:37:56 (KST)
 
 Interact with open editor instances using `unity` (`com.unity.pipeline`). Check `unity status` to confirm `ready`. Do not assume editor is closed solely from `unreachable` (verify sandbox local socket restrictions). Flag `--caller plugin --skill unity-cli` is an invocation tag with no side effects.
 
-> **Fast Wrapper (`/verify`)**: Use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/Agent/unity-verify.ps1 [-Mode all|edit|play|compile] [-Filter <substr>]` (or `/verify`) for `dotnet build` 1차 사전 검사 + `unity status` 가드 + Refresh/컴파일 + `Logs/Editor.log` `error CS` 필터링 + EditMode/PlayMode 실행을 단일 bounded 출력으로 처리한다.
+> **Fast Wrapper (`/verify`)**: Use `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/Agent/unity-verify.ps1 [-Mode all|edit|play|compile] [-Filter <substr> | -Category Fast|Prototype|GameScene] [-PlayTimeoutSeconds <sec>]` (or `/verify`) for `dotnet build` pre-check + `unity status` guard + Refresh/compile + `Logs/Editor.log` `error CS` filter + EditMode/PlayMode execution with bounded output. `-Category` filters PlayMode tests via `--filter-type category` while keeping full EditMode when `-Mode all` is used (`-Mode all -Category Fast` runs all EditMode tests plus ~91 fast no-scene/Title PlayMode tests in seconds). Default `-PlayTimeoutSeconds` is `600`.
 
 ## Compilation
 
@@ -36,8 +36,8 @@ unity command test status --caller plugin --skill unity-cli --result-only
 
 - PlayMode may still be exiting when status reports `completed`. Verify `UnityEditor.EditorApplication.isPlaying == false` via `script eval` before starting EditMode.
 - Always execute `editor set_auto_tick` before running PlayMode tests to prevent background frame throttling.
-- Use `--filter <substring>` to target specific tests. `[Explicit]` tests require `--include-explicit`.
-- **Game scene load time (`PERF-playmode-game-scene`)**: about 165 PlayMode tests load `Game.unity` again in their own setup, so its load time multiplies across the suite. `ConstructionWorld.Awake` builds the NavMesh synchronously, so keep the Game `NavMeshSurface` on `Volume` collection limited to the walkable play area (menu `ProjectNeo/Setup/Limit Game NavMesh To Play Area (PERF-playmode-game-scene)`, also run by the basin setup). Do not let it collect the distant mountains and hills again: a 2.2km build took about 5 seconds per load, the play area takes about 0.3 seconds.
+- Use `--filter <substring>` to target specific tests, or `--filter-type category --filter Fast|Prototype|GameScene` (via `unity-verify.ps1 -Category <tier>`) to run one PlayMode tier (`PlayModeCategories`). `[Explicit]` tests require `--include-explicit`.
+- **Game scene load time (`PERF-playmode-game-scene`, `PERF-playmode-test-speed`)**: about 200+ PlayMode cases run on `Game.unity`, so its load time multiplies across the suite. `ConstructionWorld.Awake` builds the NavMesh synchronously, so keep the Game `NavMeshSurface` on `Volume` collection limited to the walkable play area (menu `ProjectNeo/Setup/Limit Game NavMesh To Play Area (PERF-playmode-game-scene)`, also run by the basin setup). Do not let it collect the distant mountains and hills again: a 2.2km build took about 5 seconds per load, the play area takes about 0.3 seconds. For read-only/UI/non-destructive `Game.unity` suites, prefer `[UnityOneTimeSetUp]` / `[UnityOneTimeTearDown]` with strict per-test state cleanup and dirty-reload fallback so single-test `--filter` runs stay isolated, and prefer `Time.captureDeltaTime`-stepped loops over wall-clock `WaitForSecondsRealtime`.
 - `unity test` without `command` is rejected when editor is open.
 
 When validating PlayMode visuals manually, enable background execution temporarily:

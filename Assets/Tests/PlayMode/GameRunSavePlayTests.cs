@@ -23,6 +23,7 @@ namespace ProjectNeo.Tests
     /// FLOW-02 저장된 Title·Game 씬으로 런 저장과 이어 하기를 확인한다: 저장 시점, 타이틀의 이어 하기·새 게임 확인·슬롯 삭제,
     /// 성·부대·영웅·장비·시설을 씬에 되살리기, 패배 때 지우기, 되살릴 수 없는 저장 처리. 실제 저장 폴더는 쓰지 않는다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameRunSavePlayTests
     {
         static int cleanup;

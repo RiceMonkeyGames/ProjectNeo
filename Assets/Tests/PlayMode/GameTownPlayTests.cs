@@ -15,14 +15,15 @@ namespace ProjectNeo.Tests
     /// SIEGE-36: 성 안 주민. 준비 단계에는 시설 NPC가 입구 옆에 서 있고 시민이 걸어 다니며,
     /// 전투가 시작되면 모두 가까운 건물로 달려가 숨었다가 다음 준비 단계에 제자리로 돌아온다.
     /// </summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameTownPlayTests
     {
         static int cleanup;
         TownDirector town;
         float capture;
 
-        [UnitySetUp]
-        public IEnumerator SetUp()
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
         {
             capture = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 30f;
             GameSession.Reset();
@@ -34,8 +35,8 @@ namespace ProjectNeo.Tests
             town = Object.FindAnyObjectByType<TownDirector>();
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("GameTownCleanup" + cleanup++);
@@ -45,7 +46,7 @@ namespace ProjectNeo.Tests
             GameSession.Reset(); Time.captureDeltaTime = capture;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Preparation_NpcsStandAtTheirDoors_AndCitizensWalkAround()
         {
             Assert.IsNotNull(town, "Game 씬에 주민 감독이 있다.");
@@ -66,18 +67,23 @@ namespace ProjectNeo.Tests
             Vector3[] start = citizens.Select(c => c.transform.position).ToArray();
             Vector3[] npcStart = npcs.Select(n => n.transform.position).ToArray();
             bool walked = false;
-            for (int frame = 0; frame < 450 && !walked; frame++)
+            Time.captureDeltaTime = 0.1f;
+            try
             {
-                yield return null;
-                for (int i = 0; i < citizens.Length; i++)
-                    walked |= Vector3.Distance(citizens[i].transform.position, start[i]) > 3f;
+                for (int frame = 0; frame < 200 && !walked; frame++)
+                {
+                    yield return null;
+                    for (int i = 0; i < citizens.Length; i++)
+                        walked |= Vector3.Distance(citizens[i].transform.position, start[i]) > 3f;
+                }
             }
+            finally { Time.captureDeltaTime = 1f / 30f; }
             Assert.IsTrue(walked, "시민이 산책 지점 사이를 걷는다.");
             for (int i = 0; i < npcs.Length; i++)
                 Assert.Less(Vector3.Distance(npcs[i].transform.position, npcStart[i]), 0.5f, "시설 NPC는 제자리에 서 있다.");
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator BattleStart_EveryoneRunsIndoorsAndHides_ThenReturnsNextPreparation()
         {
             var battle = Object.FindAnyObjectByType<GameBattleController>();
@@ -85,7 +91,12 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(battle.TryStartBattle());
             Assert.IsTrue(town.Residents.All(r => r.State == TownResidentState.Fleeing || r.State == TownResidentState.Hidden),
                 "전투가 시작되면 모두 달아난다.");
-            for (int frame = 0; frame < 900 && town.Residents.Any(r => r.gameObject.activeSelf); frame++) yield return null;
+            Time.captureDeltaTime = 0.1f;
+            try
+            {
+                for (int frame = 0; frame < 450 && town.Residents.Any(r => r.gameObject.activeSelf); frame++) yield return null;
+            }
+            finally { Time.captureDeltaTime = 1f / 30f; }
             Assert.IsTrue(town.Residents.All(r => !r.gameObject.activeSelf && r.State == TownResidentState.Hidden),
                 "모두 건물에 숨는다.");
 

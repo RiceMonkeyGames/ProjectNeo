@@ -14,6 +14,7 @@ using UnityEngine.UI;
 namespace ProjectNeo.Tests
 {
     /// <summary>UI-11: 옵션 창의 키 바꾸기가 게임 입력과 키 안내에 바로 반영되고, 전투 중 Esc 메뉴가 시간을 멈춘다.</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class OptionsWindowPlayTests
     {
         static int cleanup;

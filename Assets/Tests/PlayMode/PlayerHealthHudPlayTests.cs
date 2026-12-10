@@ -13,6 +13,7 @@ using UnityEngine.TestTools;
 
 namespace ProjectNeo.Tests
 {
+    [Category(PlayModeCategories.GameScene)]
     public sealed class PlayerHealthHudPlayTests
     {
         PlayerHealthHud hud;
@@ -21,12 +22,44 @@ namespace ProjectNeo.Tests
         float capture;
         static int cleanup;
         ItemDefinition potion;
+        bool sceneLoaded;
+        bool sceneDirty;
+
+        [UnityOneTimeSetUp]
+        public IEnumerator OneTimeSetUp()
+        {
+            capture = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
+            yield return LoadFreshGame();
+        }
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            capture = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 30f;
+            if (!sceneLoaded || sceneDirty || GameSession.Flow.Phase != GamePhase.Preparation)
+                yield return LoadFreshGame();
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            if (potion != null) { Object.Destroy(potion); potion = null; }
+            yield break;
+        }
+
+        [UnityOneTimeTearDown]
+        public IEnumerator OneTimeTearDown()
+        {
+            yield return UnloadAllScenes();
+            if (potion != null) { Object.Destroy(potion); potion = null; }
+            GameSession.Reset();
+            Time.captureDeltaTime = capture;
+        }
+
+        IEnumerator LoadFreshGame()
+        {
+            if (sceneLoaded) yield return UnloadAllScenes();
             GameSession.Reset();
             yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
             yield return null;
@@ -35,10 +68,11 @@ namespace ProjectNeo.Tests
             player = Object.FindAnyObjectByType<PlayerInputController>().GetComponent<CharacterActor>();
             battle = Object.FindAnyObjectByType<GameBattleController>();
             Assert.IsNotNull(hud, "The saved Game scene must contain the HP HUD.");
+            sceneLoaded = true;
+            sceneDirty = false;
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
+        static IEnumerator UnloadAllScenes()
         {
             while (SceneSwitcher.IsLoading) yield return null;
             Scene empty = SceneManager.CreateScene("HealthHudCleanup" + cleanup++);
@@ -46,9 +80,6 @@ namespace ProjectNeo.Tests
             for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 if (SceneManager.GetSceneAt(i) != empty)
                     yield return SceneManager.UnloadSceneAsync(SceneManager.GetSceneAt(i));
-            if (potion != null) Object.Destroy(potion);
-            GameSession.Reset();
-            Time.captureDeltaTime = capture;
         }
 
         void AssertHealth()
@@ -73,7 +104,7 @@ namespace ProjectNeo.Tests
             yield return null;
         }
 
-        [UnityTest]
+        [UnityTest, Order(0)]
         public IEnumerator Preparation_DamageAndMaximumChanges_RefreshImmediately_AndPanelRestores()
         {
             Assert.IsTrue(hud.IsShowing);
@@ -95,11 +126,13 @@ namespace ProjectNeo.Tests
             yield return null;
             Assert.IsTrue(hud.IsShowing);
             AssertHealth();
+            player.Health.Heal(player.Health.Maximum);
         }
 
-        [UnityTest]
+        [UnityTest, Order(2)]
         public IEnumerator Battle_PotionAndDeath_UpdateValues_AndResultsHideHud()
         {
+            sceneDirty = true;
             potion = ItemDefinition.Create("hp_hud_potion", ItemKind.Consumable, new Cost(10));
             GameSession.Flow.Run.State.Inventory.Add(potion);
             yield return StartBattle();
@@ -116,7 +149,7 @@ namespace ProjectNeo.Tests
             Assert.IsFalse(hud.IsShowing);
         }
 
-        [UnityTest]
+        [UnityTest, Order(1)]
         public IEnumerator NextPreparation_RestoresCurrentPlayerHealth_AndHudVisibility()
         {
             yield return StartBattle();

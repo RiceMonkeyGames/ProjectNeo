@@ -16,6 +16,7 @@ using UnityEngine.TestTools;
 namespace ProjectNeo.Tests
 {
     /// <summary>D-4: Game 씬 병영 팝업에서 잡졸을 모집(비용, 보관 병사로)하고, 업그레이드한 훈련 보너스가 모든 잡졸에게 붙는다(Q-37).</summary>
+    [Category(PlayModeCategories.GameScene)]
     public class GameBarracksPlayTests
     {
         static int cleanup;
