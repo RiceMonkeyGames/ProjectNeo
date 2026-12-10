@@ -268,7 +268,17 @@ namespace ProjectNeo.Flow
                 Vfx = gameObject.AddComponent<BattleVfxPresenter>();
                 Vfx.Configure(vfxCues, player, Guard, Consumables, world);
             }
+            // 효과음(AUDIO-02). 소리 묶음은 Resources에 있고, 칸이 비어 있으면 그 소리는 내지 않는다.
+            Sfx = gameObject.AddComponent<BattleSfxPresenter>();
+            Sfx.Configure(player, Guard, Consumables, Bow, world, commander, morale);
+            PrepSfx = gameObject.AddComponent<PrepSfxPresenter>();
+            PrepSfx.Configure(() => RunLink.State, startFacilities, FindAnyObjectByType<PreparationInteraction>(FindObjectsInactive.Include),
+                FindAnyObjectByType<PlacementController>(FindObjectsInactive.Include));
         }
+        /// <summary>전투·공성·분대 효과음(AUDIO-02).</summary>
+        public BattleSfxPresenter Sfx { get; private set; }
+        /// <summary>준비 단계 효과음(AUDIO-02).</summary>
+        public PrepSfxPresenter PrepSfx { get; private set; }
         /// <summary>전투 효과 연출(ART-10). 효과 묶음이 없으면 null.</summary>
         public BattleVfxPresenter Vfx { get; private set; }
         /// <summary>플레이어 활(COMBAT-20). 활 수치가 없으면 null.</summary>

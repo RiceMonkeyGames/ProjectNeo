@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_ArrowStick
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: cc5fbadccc5a29a4bbe6a884b10f90dc, type: 3}
+  - {fileID: 8300000, guid: e2a67dcfdbf0cb04998c5530a48e37cc, type: 3}
+  - {fileID: 8300000, guid: e23d4ea42c19e99439e51226ef1d1ae4, type: 3}
+  - {fileID: 8300000, guid: 15a9bce16d421874baf97dc68be0e768, type: 3}
+  - {fileID: 8300000, guid: fc923110af7c32a4e81fd77ad87d3aef, type: 3}
+  bus: 2
+  volume: 0.6
+  volumeJitter: 0.1
+  pitch: 1
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 45
+  priority: 70
+  cooldownSeconds: 0.03
+  maxVoices: 6

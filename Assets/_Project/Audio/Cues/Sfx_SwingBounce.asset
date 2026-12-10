@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_SwingBounce
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: ef90d0d022be35d49afbd6be2297708e, type: 3}
+  - {fileID: 8300000, guid: cf1fa5e6aaf605b4da38fe19c322e847, type: 3}
+  - {fileID: 8300000, guid: 531a55e15fc6d304f971bfbe30549359, type: 3}
+  - {fileID: 8300000, guid: 17eb1f724c67a5b41816591a697dcd05, type: 3}
+  - {fileID: 8300000, guid: 7c10aaaa5bbab764989480d75e3c497a, type: 3}
+  bus: 2
+  volume: 0.8
+  volumeJitter: 0.1
+  pitch: 1
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 45
+  priority: 110
+  cooldownSeconds: 0.05
+  maxVoices: 3

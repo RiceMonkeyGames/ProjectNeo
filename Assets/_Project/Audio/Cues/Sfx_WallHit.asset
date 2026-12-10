@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a37b5b6f122b4c4ca8097bfe0f69428, type: 3}
+  m_Name: Sfx_WallHit
+  m_EditorClassIdentifier: ProjectNeo.Runtime::ProjectNeo.Audio.AudioCueDefinition
+  clips:
+  - {fileID: 8300000, guid: c7ea554403975d041b2556f6133c3647, type: 3}
+  - {fileID: 8300000, guid: a53a85aaba81b7340bbe59873568e50a, type: 3}
+  - {fileID: 8300000, guid: 970f90bbc0de8af40bdca6cb99795d84, type: 3}
+  - {fileID: 8300000, guid: e0a42b9d4af8b9242bf09a1dd88b2f6f, type: 3}
+  - {fileID: 8300000, guid: 307344e8218f5f44099512fe20235fa2, type: 3}
+  bus: 2
+  volume: 0.8
+  volumeJitter: 0.1
+  pitch: 1
+  pitchJitter: 0.08
+  spatialBlend: 1
+  minDistance: 2
+  maxDistance: 120
+  priority: 120
+  cooldownSeconds: 0.1
+  maxVoices: 4
