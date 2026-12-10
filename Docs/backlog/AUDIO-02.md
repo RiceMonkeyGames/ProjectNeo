@@ -1,9 +1,9 @@
 ---
 id: AUDIO-02
 title: Combat, Siege & UI SFX Wiring
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: 신용준
+branch: feature/audio-02
 area: AUDIO
 depends_on: [AUDIO-01, Q-83]
 created: 2026-11-26
