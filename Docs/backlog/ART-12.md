@@ -1,9 +1,9 @@
 ---
 id: ART-12
 title: Dedicated Hero Models & UI Portraits
-status: Waiting
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: youngho
+branch: feature/art-12
 area: ART
 depends_on: []
 created: 2026-11-26
