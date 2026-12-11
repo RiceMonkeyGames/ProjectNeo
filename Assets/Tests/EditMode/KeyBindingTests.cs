@@ -54,6 +54,7 @@ namespace ProjectNeo.Tests
                 { KeyActionId.Interact, interaction.Interact }, { KeyActionId.Equipment, interaction.Equipment },
                 { KeyActionId.Organization, interaction.Organization }, { KeyActionId.StartBattle, interaction.StartBattle },
                 { KeyActionId.SquadPlacement, interaction.SquadPlacement }, { KeyActionId.Wait, interaction.Wait },
+                { KeyActionId.Scout, interaction.Scout },
                 { KeyActionId.EnemyPreview, interaction.EnemyPreview }, { KeyActionId.KeyList, interaction.KeyList },
                 { KeyActionId.FireCannon, cannon.Fire }, { KeyActionId.UseConsumable, battle.UseConsumable },
                 { KeyActionId.CaptainCast, battle.CaptainCastModifier },

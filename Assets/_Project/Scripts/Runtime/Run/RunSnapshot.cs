@@ -66,6 +66,8 @@ namespace ProjectNeo.Run
         public int preparation = -1;
         public float budget;
         public float used;
+        /// <summary>이 준비(<see cref="preparation"/>)에서 정찰했는가(PREP-07). 예전 저장에는 없어 false로 읽힌다.</summary>
+        public bool scouted;
     }
 
     [Serializable]

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ProjectNeo.Flow;
+using ProjectNeo.Run;
 using ProjectNeo.Stages;
 using TMPro;
 using UnityEngine;
@@ -40,6 +41,12 @@ namespace ProjectNeo.UI
         [SerializeField] EnemyIntelRowView rowTemplate;
         readonly List<EnemyIntelRowView> rowViews = new List<EnemyIntelRowView>();
 
+        [Header("Scouting (PREP-07)")]
+        [Tooltip("창 맨 아래 정찰 안내 한 줄. 준비 중 숨긴 적이 있을 때만 보인다. 비어 있으면 정찰 줄을 쓰지 않는다.")]
+        [SerializeField] TMP_Text scoutLine;
+        [SerializeField] Color scoutReadyColor = new Color32(0xE3, 0xBB, 0x71, 0xFF);
+        [SerializeField] Color scoutBlockedColor = new Color32(0x9A, 0x94, 0x88, 0xFF);
+
         EnemyIntel shown;
         int shownVersion = -1;
         GamePhase shownPhase;
@@ -54,6 +61,31 @@ namespace ProjectNeo.UI
         /// <summary>지금 보이는 초상화 줄 수(UI-12). 줄 견본이 없으면 0.</summary>
         public int RowCount { get { int n = 0; foreach (EnemyIntelRowView v in rowViews) if (v.gameObject.activeSelf) n++; return n; } }
         public EnemyIntelRowView RowView(int index) => rowViews[index];
+        /// <summary>정찰 줄이 보이는가(PREP-07).</summary>
+        public bool ScoutLineShowing => scoutLine != null && scoutLine.gameObject.activeSelf;
+        public string ScoutText => scoutLine != null ? scoutLine.text : string.Empty;
+
+        /// <summary>정찰 안내 줄을 붙인다(PREP-07). null이면 떼고 정찰 줄을 쓰지 않는다.</summary>
+        public void ConfigureScoutLine(TMP_Text line) => scoutLine = line;
+
+        /// <summary>
+        /// 정찰 줄 글(PREP-07). 할 수 있으면 "R 길게 누르기 - 정찰 (3시간)"(누르는 중이면 진행률을 붙인다), 시간이 모자라면
+        /// "정찰 (3시간) - 시간이 부족합니다."이고, 숨긴 적이 없거나 전투 중이면 빈 글(줄을 숨긴다)이다.
+        /// </summary>
+        public static string ScoutLineText(ScoutCheck check, string key, float hours, float progress)
+        {
+            string action = $"정찰 ({hours:0.#}시간)";
+            switch (check)
+            {
+                case ScoutCheck.Ok:
+                    string text = $"{key} 길게 누르기 - {action}";
+                    return progress > 0f ? $"{text} · {Mathf.FloorToInt(progress * 100f)}%" : text;
+                case ScoutCheck.NotEnoughTime:
+                    return $"{action} - 시간이 부족합니다.";
+                default:
+                    return string.Empty;
+            }
+        }
 
         /// <summary>초상화 줄 모양을 붙인다(UI-12). null이면 떼고 여러 줄 글로 돌아간다. 여러 줄 글(Body)은 그대로 계산한다.</summary>
         public void ConfigureRows(EnemyIntelRowView template)
@@ -149,11 +181,30 @@ namespace ProjectNeo.UI
             if (content.activeSelf != show) content.SetActive(show);
             if (!show) return;
             Place(phase);
+            ShowScoutLine(phase);
             if (intel == shown && intel.Version == shownVersion && phase == shownPhase) return;
             shown = intel; shownVersion = intel.Version; shownPhase = phase;
             if (title != null) title.text = phase == GamePhase.Battle ? $"{BattleTitle} {intel.TotalRemaining}" : PreviewTitle;
             body.text = intel.Describe();
             ShowRows(intel.Rows());
+        }
+
+        void ShowScoutLine(GamePhase phase)
+        {
+            if (scoutLine == null) return;
+            string text = string.Empty;
+            ScoutCheck check = ScoutCheck.NothingHidden;
+            if (phase == GamePhase.Preparation && battle != null && interaction != null)
+            {
+                check = battle.CheckScout();
+                float hours = battle.RunLink.State != null ? battle.RunLink.State.ScoutHours : 0f;
+                text = ScoutLineText(check, interaction.ScoutKey, hours, interaction.ScoutProgress);
+            }
+            bool visible = text.Length > 0;
+            if (scoutLine.gameObject.activeSelf != visible) scoutLine.gameObject.SetActive(visible);
+            if (!visible) return;
+            if (scoutLine.text != text) scoutLine.text = text;
+            scoutLine.color = check == ScoutCheck.Ok ? scoutReadyColor : scoutBlockedColor;
         }
 
         // 초상화 줄(UI-12): 줄마다 견본을 복제해 쓰고, 남는 줄은 숨긴다. 적이 없으면 여러 줄 글("적 없음")을 대신 보인다.

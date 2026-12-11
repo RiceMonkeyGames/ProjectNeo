@@ -322,6 +322,8 @@ namespace ProjectNeo.Editor
             row.gameObject.SetActive(false);
             controller.ConfigureRows(view);
             EditorUtility.SetDirty(controller);
+            // PREP-07: the scouting line stays the window's last child.
+            EnemyIntelScoutLineSetup.Apply(hud, noto);
         }
 
         // Dark plate in the thick gold Box22 frame, the gold chip look (header).

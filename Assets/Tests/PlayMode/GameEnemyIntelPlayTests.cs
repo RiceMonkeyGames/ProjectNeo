@@ -161,5 +161,42 @@ namespace ProjectNeo.Tests
             Assert.IsTrue(battle.Intel.AnyHidden, "다음 준비 단계에는 다시 숨겨진다.");
             Assert.AreEqual($"{ladderName} × 2\n? × 1", battle.Intel.Describe());
         }
+
+        [UnityTest]
+        public IEnumerator 정찰_줄은_숨긴_적이_있을_때만_보이고_정찰하면_시간을_쓰며_숨긴_무리를_공개한다()
+        {
+            GameObject ladder = Prefab(SiegeAttackerRole.Ladder), archer = Prefab(SiegeAttackerRole.Archer);
+            string ladderName = EnemyIntel.DisplayName(ladder.name), archerName = EnemyIntel.DisplayName(archer.name);
+            var plan = new EncounterPlan(new[]
+            {
+                new EncounterWave(0f, new[] { new EncounterGroup(ladder, 2, battle.Settings.SpawnCell) }),
+                new EncounterWave(2f, new[] { new EncounterGroup(archer, 1, battle.Settings.SpawnCell, hidden: true) })
+            });
+            GameBattleController.EncounterSourceOverride = (settings, stage) => plan;
+            Assert.IsTrue(battle.RebuildEncounter());
+            ProjectNeo.Run.RunState state = battle.RunLink.State;
+            Assert.IsNotNull(state.PrepTime, "Game 씬 런에는 준비 시간 설정이 있어야 한다.");
+            float before = state.Clock.Remaining;
+            Assert.GreaterOrEqual(before, state.ScoutHours);
+
+            var hud = Object.FindAnyObjectByType<EnemyIntelHud>();
+            hud.TogglePreview();
+            yield return null;
+            Assert.IsTrue(hud.ScoutLineShowing, "Game 씬 적 정보 창에 정찰 줄이 있어야 한다(ProjectNeo/Setup/Enemy Intel - Scout Line).");
+            StringAssert.EndsWith($"정찰 ({state.ScoutHours:0.#}시간)", hud.ScoutText);
+
+            Assert.IsTrue(battle.TryScout());
+            Assert.AreEqual(before - state.ScoutHours, state.Clock.Remaining, 0.0001f);
+            Assert.IsFalse(battle.Intel.AnyHidden);
+            Assert.AreEqual($"{ladderName} × 2\n{archerName} × 1", battle.Intel.Describe());
+            yield return null;
+            Assert.IsFalse(hud.ScoutLineShowing, "숨긴 적이 없으면 정찰 줄을 숨긴다.");
+            Assert.IsFalse(battle.TryScout(), "두 번 정찰하지 않는다.");
+
+            Assert.IsTrue(battle.RebuildEncounter());
+            Assert.IsFalse(battle.Intel.AnyHidden, "같은 준비에서 적 정보를 다시 만들어도 정찰한 결과는 남는다.");
+            hud.TogglePreview();
+            yield return null;
+        }
     }
 }

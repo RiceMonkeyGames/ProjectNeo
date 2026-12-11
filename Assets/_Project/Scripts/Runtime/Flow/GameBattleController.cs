@@ -53,6 +53,18 @@ namespace ProjectNeo.Flow
         /// 남은 수(나오지 않았거나 전장에 살아 있는 적. 죽거나 떠난 적은 빠진다)로 바뀌고, 웨이브가 나오면 그 무리가 공개된다.
         /// </summary>
         public EnemyIntel Intel => intel;
+        /// <summary>
+        /// 정찰 한 번(PREP-07). 준비 시간을 쓰고 다음 전투의 숨긴 무리를 모두 공개한다. 런이 없거나
+        /// <see cref="RunState.CheckScout"/>가 Ok가 아니면 false이고 바뀌는 것이 없다.
+        /// </summary>
+        public bool TryScout()
+        {
+            if (RunLink.State == null || !RunLink.State.TryScout(intel.AnyHidden)) return false;
+            intel.RevealAll();
+            return true;
+        }
+        /// <summary>지금 정찰할 수 있는지(PREP-07). 런이 없으면 숨긴 무리가 없는 것으로 본다.</summary>
+        public ScoutCheck CheckScout() => RunLink.State != null ? RunLink.State.CheckScout(intel.AnyHidden) : ScoutCheck.NothingHidden;
         public int WaveCount => schedule != null ? schedule.WaveCount : 0;
         public int WavesReleased => schedule != null ? schedule.ReleasedWaves : 0;
         /// <summary>다음 웨이브까지 남은 초. 남은 웨이브가 없으면 -1.</summary>
@@ -412,6 +424,8 @@ namespace ProjectNeo.Flow
             spawner ??= new BattleEnemySpawner(world, settings, fallSettings, ladderTemplate, enemyRoot, this);
             spawner.ResetNumbering();
             intel = EnemyIntel.FromPlan(plan);
+            // 이번 준비에서 이미 정찰했으면(PREP-07, 이어하기·편성 다시 만들기 포함) 숨긴 무리를 다시 공개한다.
+            if (RunLink.State != null && RunLink.State.ScoutedThisPreparation) intel.RevealAll();
             foreach (EncounterWave wave in plan.Waves)
             {
                 var units = new List<SiegeAttacker>();

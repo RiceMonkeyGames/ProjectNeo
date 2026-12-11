@@ -25,6 +25,9 @@ namespace ProjectNeo.Flow
         [SerializeField] InputAction wait = new InputAction("WaitPrepTime", InputActionType.Button, "<Keyboard>/t");
         [SerializeField, Min(0.1f)] float waitHoldSeconds = 1f;
         public InputAction Wait => wait;
+        [Tooltip("준비 중 1인칭 탐색에서 누르고 있으면 정찰하는 키(PREP-07, 적 정보 창에 안내). 누르는 시간은 기다리기와 같다.")]
+        [SerializeField] InputAction scout = new InputAction("ScoutEnemies", InputActionType.Button, "<Keyboard>/r");
+        public InputAction Scout => scout;
         [Tooltip("준비 중 1인칭 탐색에서 다음 전투 적 목록 창을 열고 닫는 키(C-5).")]
         [SerializeField] InputAction enemyPreview = new InputAction("ToggleEnemyPreview", InputActionType.Button, "<Keyboard>/v");
         public InputAction EnemyPreview => enemyPreview;

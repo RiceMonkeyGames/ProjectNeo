@@ -14,7 +14,7 @@ namespace ProjectNeo.Flow
         [SerializeField] CharacterActor player;
         [SerializeField] PreparationInteractionSettings settings;
         [SerializeField] GameBattleController battle;
-        InputAction interact, close, equipment, organization, startBattle, squadPlacement, wait, enemyPreview, keyList;
+        InputAction interact, close, equipment, organization, startBattle, squadPlacement, wait, enemyPreview, keyList, scout;
         public string EnemyPreviewKey => enemyPreview != null ? enemyPreview.GetBindingDisplayString() : string.Empty;
         /// <summary>1인칭 탐색 중 적 목록 키를 눌렀다(C-5). 적 목록 창이 듣고 열거나 닫는다.</summary>
         public event System.Action EnemyPreviewToggled;
@@ -30,6 +30,16 @@ namespace ProjectNeo.Flow
         public bool CanWait => CanStartBattle && battle.RunLink.State != null && battle.RunLink.State.CanWait;
         /// <summary>기다리기로 시계가 갔다(PREP-06).</summary>
         public event System.Action Waited;
+        float scoutElapsed;
+        bool holdingScout;
+        /// <summary>정찰 키를 누르고 있는 진행률(0~1, PREP-07). 누르는 시간은 기다리기와 같다.</summary>
+        public float ScoutProgress => Mathf.Clamp01(scoutElapsed / settings.WaitHoldSeconds);
+        public string ScoutKey => scout != null ? scout.GetBindingDisplayString() : string.Empty;
+        /// <summary>지금 1인칭 탐색에서 정찰할 수 있는가(PREP-07). 숨긴 적이 있고 정찰 시간이 남아 있어야 한다.</summary>
+        public bool CanScout => battle != null && phaseView.IsExplorationView && Cursor.lockState == CursorLockMode.Locked
+            && battle.CheckScout() == ProjectNeo.Run.ScoutCheck.Ok;
+        /// <summary>정찰로 숨긴 적이 공개됐다(PREP-07).</summary>
+        public event System.Action Scouted;
         public string PlacementKey => squadPlacement != null ? squadPlacement.GetBindingDisplayString() : string.Empty;
         float battleStartElapsed;
         bool holdingBattleStart;
@@ -85,30 +95,56 @@ namespace ProjectNeo.Flow
             keyList = settings.KeyList != null && settings.KeyList.bindings.Count > 0
                 ? settings.KeyList.Clone()
                 : new InputAction("ToggleKeyList", InputActionType.Button, "<Keyboard>/h");
+            // 예전 설정 에셋에 키가 비어 있어도 R로 정찰한다(PREP-07).
+            scout = settings.Scout != null && settings.Scout.bindings.Count > 0
+                ? settings.Scout.Clone()
+                : new InputAction("ScoutEnemies", InputActionType.Button, "<Keyboard>/r");
             KeyBindings.Attach(squadPlacement, KeyActionId.SquadPlacement);
             KeyBindings.Attach(wait, KeyActionId.Wait);
             KeyBindings.Attach(enemyPreview, KeyActionId.EnemyPreview);
             KeyBindings.Attach(keyList, KeyActionId.KeyList);
+            KeyBindings.Attach(scout, KeyActionId.Scout);
         }
         void OnEnable()
         {
             interact.Enable(); close.Enable(); equipment?.Enable(); organization?.Enable(); startBattle.Enable(); squadPlacement?.Enable();
-            wait?.Enable(); enemyPreview?.Enable(); keyList?.Enable();
+            wait?.Enable(); enemyPreview?.Enable(); keyList?.Enable(); scout?.Enable();
         }
         void OnDisable()
         {
             interact?.Disable(); close?.Disable(); equipment?.Disable(); organization?.Disable(); startBattle?.Disable();
-            squadPlacement?.Disable(); wait?.Disable(); enemyPreview?.Disable(); keyList?.Disable();
+            squadPlacement?.Disable(); wait?.Disable(); enemyPreview?.Disable(); keyList?.Disable(); scout?.Disable();
             Target = null; CancelBattleStart(); CancelWait(); blockedStartRemaining = 0f;
         }
         void OnDestroy()
         {
             interact?.Dispose(); close?.Dispose(); equipment?.Dispose(); organization?.Dispose(); startBattle?.Dispose();
-            squadPlacement?.Dispose(); wait?.Dispose(); enemyPreview?.Dispose(); keyList?.Dispose();
+            squadPlacement?.Dispose(); wait?.Dispose(); enemyPreview?.Dispose(); keyList?.Dispose(); scout?.Dispose();
         }
 
         void CancelBattleStart() { holdingBattleStart = false; battleStartElapsed = 0f; }
-        void CancelWait() { holdingWait = false; waitElapsed = 0f; }
+        // 기다리기를 끊는 모든 때(창·모드 전환, 포커스 잃음 등)에 정찰 누르기도 함께 끊는다(PREP-07).
+        void CancelWait() { holdingWait = false; waitElapsed = 0f; holdingScout = false; scoutElapsed = 0f; }
+
+        void UpdateScout()
+        {
+            if (scout == null || !CanScout || !scout.IsPressed()) { holdingScout = false; scoutElapsed = 0f; return; }
+            // 기다리기와 같이, 창이 닫히거나 정찰한 뒤에도 누르고 있던 키는 떼었다 다시 눌러야 한다.
+            if (scout.WasPressedThisFrame()) holdingScout = true;
+            if (!holdingScout) return;
+            scoutElapsed += Time.unscaledDeltaTime;
+            if (scoutElapsed < settings.WaitHoldSeconds) return;
+            holdingScout = false; scoutElapsed = 0f;
+            if (battle.TryScout()) Scouted?.Invoke();
+        }
+
+        /// <summary>테스트·자동 조작용: 키 없이 정찰 한 번(PREP-07). 할 수 없으면 false.</summary>
+        public bool TryScout()
+        {
+            if (!CanScout || !battle.TryScout()) return false;
+            Scouted?.Invoke();
+            return true;
+        }
 
         void UpdateWait()
         {
@@ -228,7 +264,7 @@ namespace ProjectNeo.Flow
                 // UI-13: 전투 중에도 같은 키 가이드를 H로 접고 편다.
                 if ((phaseView.IsExplorationView || phaseView.IsBattleView) && keyList != null && keyList.WasPressedThisFrame())
                     KeyListToggled?.Invoke();
-                UpdateBattleStart(); UpdateWait();
+                UpdateBattleStart(); UpdateWait(); UpdateScout();
             }
         }
     }

@@ -142,6 +142,24 @@ MonoBehaviour:
     m_Flags: 0
     m_Priority: 0
   waitHoldSeconds: 1
+  scout:
+    m_Name: ScoutEnemies
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: ac08ab16-5c70-42f8-8e71-f053c51a30d4
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 219057aa-e6db-4ea2-81d2-3d29364f655d
+      m_Path: <Keyboard>/r
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: ScoutEnemies
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
   enemyPreview:
     m_Name: ToggleEnemyPreview
     m_Type: 1

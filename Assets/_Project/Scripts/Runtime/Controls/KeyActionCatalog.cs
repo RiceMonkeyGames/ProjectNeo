@@ -49,6 +49,7 @@ namespace ProjectNeo.Controls
             Add(KeyActionId.MinimapZoomOut, "미니맵 축소", KeyTab.Preparation, Command, "<Keyboard>/minus");
             Add(KeyActionId.StartBattle, "전투 시작 (길게)", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/b");
             Add(KeyActionId.Wait, "기다리기 (길게)", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/t");
+            Add(KeyActionId.Scout, "정찰 (길게)", KeyTab.Preparation, KeyContext.Exploration, "<Keyboard>/r");
 
             Add(KeyActionId.BuildRotatePiece, "조각 회전", KeyTab.Construction, KeyContext.Construction, "<Keyboard>/r");
             Add(KeyActionId.BuildViewLeft, "시점 왼쪽 회전", KeyTab.Construction, TopDown, "<Keyboard>/q");

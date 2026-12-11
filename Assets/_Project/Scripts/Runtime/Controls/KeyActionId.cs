@@ -22,6 +22,7 @@ namespace ProjectNeo.Controls
         Perks = 26,
         StartBattle = 27,
         Wait = 28,
+        Scout = 29,
         BuildRotatePiece = 40,
         BuildViewLeft = 41,
         BuildViewRight = 42,
