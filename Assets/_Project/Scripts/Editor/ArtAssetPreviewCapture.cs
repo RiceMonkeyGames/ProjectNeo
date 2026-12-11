@@ -148,6 +148,8 @@ namespace ProjectNeo.Editor
             if (converted.TryGetValue(source, out Material cached)) return cached;
             var material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { hideFlags = HideFlags.HideAndDontSave };
             if (source.HasProperty("_MainTex")) material.SetTexture("_BaseMap", source.GetTexture("_MainTex"));
+            // PolygonFantasyHeroCharacters 셰이더는 _MainTex 대신 _Texture에 기본 색 아틀라스를 둔다(ART-12).
+            else if (source.HasProperty("_Texture")) material.SetTexture("_BaseMap", source.GetTexture("_Texture"));
             material.SetColor("_BaseColor", source.HasProperty("_Color") ? source.GetColor("_Color") : Color.white);
             material.SetFloat("_Smoothness", 0.1f);
             material.SetFloat("_Metallic", 0f);

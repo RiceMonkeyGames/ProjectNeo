@@ -56,9 +56,26 @@ Other packs in the submodule (modern, sci-fi, zombie, seasonal and so on) are ou
 | `enemy_flyer` | `PolygonFantasyRivals/Prefabs/Characters/Character_SpiritDemon_01` ([view](art-assets/PolygonFantasyRivals__Character_SpiritDemon_01.png)) | `PolygonFantasyRivals/Prefabs/Weapons/SM_Wep_SpiritDemon_01` ([view](art-assets/PolygonFantasyRivals__SM_Wep_SpiritDemon_01.png)) |
 | `enemy_flyer_high_archer` | `PolygonFantasyRivals/Prefabs/Characters/Character_BR_RedDemon_01` ([view](art-assets/PolygonFantasyRivals__Character_BR_RedDemon_01.png)) | `PolygonFantasyKingdom/Prefabs/Weapons/SM_Prop_Bow_02` ([view](art-assets/PolygonFantasyKingdom__SM_Prop_Bow_02.png)) |
 
-- Unit prefabs live in `Assets/_Project/Prefabs/UnitBattlePrototype/` and `Assets/_Project/Prefabs/SiegePrototype/`. Heroes and the player have no dedicated model yet (the player is first-person).
-- Shared on purpose: `SM_Prop_Bow_02` (enemy archers and the high flyer).
+- Unit prefabs live in `Assets/_Project/Prefabs/UnitBattlePrototype/` and `Assets/_Project/Prefabs/SiegePrototype/`. Heroes have dedicated bodies since ART-12 (next section).
+- Shared on purpose: `SM_Prop_Bow_02` (enemy archers and the high flyer); `SM_Prop_Bow_01` (`allied_ranged` and `hero_archer`, the generic Kingdom bow).
 - Previews show the source prefab in its default pose (T-pose for characters), not the in-game scale or animation.
+
+### Hero bodies and portraits (`HeroModelSetup`, menu `ProjectNeo/Setup/Apply Hero Models (ART-12)`; `HeroPortraitSetup`, menu `ProjectNeo/Setup/Capture Unit Portraits (ART-12)`; ART-12)
+
+Each hero has its own body prefab in `Assets/_Project/Prefabs/Heroes/hero_<id>.prefab`, a variant of `allied_melee` or `allied_ranged` that keeps the combat parts and animation set and swaps only the model and weapon. `HeroDefinition.UnitPrefab` points to it. Picks are the user's (2026-12-11).
+
+| Hero prefab | Model | Color atlas (URP Lit, `Art/Characters/Heroes/Hero_<id>.mat`) | Weapon |
+|---|---|---|---|
+| `hero_swordsman` (base `allied_melee`) | `PolygonFantasyHeroCharacters/Prefabs/Characters_Presets/Chr_FantasyHero_Preset_5` ([view](art-assets/PolygonFantasyHeroCharacters__Chr_FantasyHero_Preset_5.png)) | `PolygonFantasyHero_Texture_01_A` (blue) | `PolygonFantasyHeroCharacters/Prefabs/Weapons/SM_Wep_Sword_01` ([view](art-assets/PolygonFantasyHeroCharacters__SM_Wep_Sword_01.png)) |
+| `hero_archer` (base `allied_ranged`) | `PolygonFantasyHeroCharacters/Prefabs/Characters_Presets/Chr_FantasyHero_Preset_12` ([view](art-assets/PolygonFantasyHeroCharacters__Chr_FantasyHero_Preset_12.png)) | `PolygonFantasyHero_Texture_04_A` (teal) | `PolygonFantasyKingdom/Prefabs/Weapons/SM_Prop_Bow_01` ([view](art-assets/PolygonFantasyKingdom__SM_Prop_Bow_01.png)) |
+| `hero_knight` (base `allied_melee`) | `PolygonDungeon/Prefabs/Characters/Character_Hero_Knight_Male` ([view](art-assets/PolygonDungeon__Character_Hero_Knight_Male.png)) | pack material (already URP) | `PolygonDungeon/Prefabs/Weapons/SM_Wep_Ornate_Sword_01` ([view](art-assets/PolygonDungeon__SM_Wep_Ornate_Sword_01.png)) |
+| `hero_paladin` (base `allied_melee`) | `PolygonFantasyHeroCharacters/Prefabs/Characters_Presets/Chr_FantasyHero_Preset_47` ([view](art-assets/PolygonFantasyHeroCharacters__Chr_FantasyHero_Preset_47.png)), helmet head swapped for `Chr_Head_Male_00`, `Chr_Eyebrow_Male_01`, `Chr_Hair_03`, `Chr_FacialHair_Male_10` | `PolygonFantasyHero_Texture_03_A` (gold and white) with hair, beard and eyebrow swatches dyed blond in `Art/Characters/Heroes/PolygonFantasyHero_Texture_03_A_Blond.png` | `PolygonFantasyHeroCharacters/Prefabs/Weapons/SM_Wep_Mace_01` ([view](art-assets/PolygonFantasyHeroCharacters__SM_Wep_Mace_01.png)) |
+
+- `PolygonFantasyHeroCharacters` materials use `POLYGON_CustomCharacters.shader`, a Built-in pipeline shader that renders magenta in URP. Its color comes from mask textures, so `HeroModelSetup` gives each hero a URP Lit material with one of the pack's baked atlases (`PolygonFantasyHero_Texture_01`~`04`: blue, red, gold/white, teal) instead of a `_URP.mat` copy. The same mapping covers the pack's weapons.
+- Modular presets carry all 720 parts with most disabled; the setup unpacks the model and deletes the disabled parts, so the prefab keeps only the visible pieces.
+- `CharacterModelSetup.Apply` rebuilds the shared controllers and then reruns `HeroModelSetup.Apply`, so hero bodies never point at a deleted controller.
+- `Synty/SidekickCharacters` was checked for a paladin and has no knight or paladin outfit parts (only Apocalypse, Goblin, Pirate, Sci-fi and Viking).
+- Portraits: `Assets/_Project/Art/UI/Portraits/Portrait_<id>.png` (256x256 sprites, combat idle pose, head and shoulders from front-right on the equipment window's navy fill) for the four heroes, `allied_melee`, `allied_ranged` and `player`. They sit in `HeroDefinition.Portrait` / `SoldierDefinition.Portrait` and show in the tavern, hero hall and barracks tiles, organization (O) rows and the equipment (I) window portrait box. Rerun the portrait menu after changing a model.
 
 ### Projectiles (`ArrowModelSetup`, menu `ProjectNeo/Setup/Apply Arrow Model`; ART-05)
 

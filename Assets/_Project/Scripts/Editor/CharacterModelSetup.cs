@@ -100,6 +100,26 @@ namespace ProjectNeo.Editor
             AssetDatabase.SaveAssets();
             // 다시 만든 지상 컨트롤러에 사다리 오르기·낙하 자세를 다시 더한다(ART-11).
             LadderClimbAnimationSetup.Apply();
+            // 컨트롤러를 지우고 새로 만들었으니 그 컨트롤러를 가리키는 영웅 몸체도 다시 단다(ART-12).
+            HeroModelSetup.Apply();
+        }
+
+        /// <summary>
+        /// 영웅 전용 몸체(ART-12): 기반 유닛(<paramref name="basePath"/>)의 변형 프리팹에 영웅 모델과 손 무기를 달고,
+        /// 기반과 같은 동작 묶음(컨트롤러·프로필)을 쓴다. <paramref name="prepare"/>는 모델을 단 직후 부품 정리에 쓴다.
+        /// <paramref name="converted"/>에 미리 넣은 머티리얼 대응은 URP 복사본 대신 그대로 쓰인다.
+        /// </summary>
+        internal static void ApplyHeroModel(string unitPath, string basePath, string modelPath, bool bow, string weaponPath,
+            Action<GameObject> prepare, Dictionary<Material, Material> converted)
+        {
+            var baseUnit = AssetDatabase.LoadAssetAtPath<GameObject>(basePath);
+            var baseDriver = baseUnit != null ? baseUnit.GetComponentInChildren<CharacterModelAnimator>(true) : null;
+            Animator baseAnimator = baseDriver != null ? baseDriver.GetComponentInChildren<Animator>(true) : null;
+            if (baseAnimator == null || baseDriver.Profile == null)
+                throw new InvalidOperationException(basePath + " has no animated model (run Apply Character Models first).");
+            var weapon = new Weapon(weaponPath, Vector3.zero, bow ? BowEuler : MeleeEuler);
+            ApplyTo(unitPath, modelPath, Body.Masculine, weapon, bow ? Style.Bow : Style.Melee,
+                baseAnimator.runtimeAnimatorController, baseDriver.Profile, converted, 0f, prepare);
         }
 
         const string PlayerPrefab = "Assets/_Project/Prefabs/CombatPrototype/Player.prefab";
@@ -529,7 +549,8 @@ namespace ProjectNeo.Editor
         // ── 프리팹 ──────────────────────────────────────────────
 
         static void ApplyTo(string unitPath, string modelPath, Body motion, Weapon weapon, Style style, RuntimeAnimatorController controller,
-            CharacterAnimationProfile profile, Dictionary<Material, Material> converted, float modelHeight = 0f)
+            CharacterAnimationProfile profile, Dictionary<Material, Material> converted, float modelHeight = 0f,
+            Action<GameObject> prepare = null)
         {
             var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             if (modelAsset == null) throw new InvalidOperationException("Missing model " + modelPath + " (init the ThirdParty submodule).");
@@ -555,6 +576,7 @@ namespace ProjectNeo.Editor
                 Transform model = instance.transform;
                 model.localPosition = Vector3.zero;
                 model.localRotation = Quaternion.identity;
+                prepare?.Invoke(instance);
                 foreach (var collider in instance.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(collider);
                 ConvertMaterials(instance, converted);
                 FitHeight(model, modelHeight > 0f ? modelHeight : actor.Profile.Height);

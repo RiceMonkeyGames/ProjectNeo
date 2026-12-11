@@ -112,11 +112,13 @@ namespace ProjectNeo.Flow
             Vector3 origin = stations.TryGetValue(FacilityType.Tavern, out FacilityStation station) ? station.transform.position
                 : battle.transform.position;
             Vector3 toward = origin + (station != null ? station.transform.forward : Vector3.forward);
-            Vector3 spawnPoint = FrontOf(origin, toward, station);
+            // 주점 앞 한 점에 겹쳐 서지 않게 고용할 때마다 그 주변의 다른 자리에 세운다(잡졸 모집·복원 영웅과 같은 규칙).
+            spawned++;
+            Vector3 spawnPoint = SlotNear(FrontOf(origin, toward, station));
             check = battle.RunLink.TryHire(hero, captainOf, def => CreateHero(def, spawnPoint, toward),
                 out UnitCombatAI unit, out Vector3 gather, out bool hasGather);
             if (unit == null) return null;
-            unit.name = hero.Id + "_Hero" + (++spawned) + (captainOf >= 0 ? "_Captain" + (captainOf + 1) : "_Reserve");
+            unit.name = hero.Id + "_Hero" + spawned + (captainOf >= 0 ? "_Captain" + (captainOf + 1) : "_Reserve");
             battle.RunLink.ApplyPerks();
             if (hasGather) unit.SetDirective(UnitDirective.Move, SlotNear(gather));
             else unit.SetDirective(UnitDirective.Hold);
