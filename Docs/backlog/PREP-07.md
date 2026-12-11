@@ -1,9 +1,9 @@
 ---
 id: PREP-07
 title: Scouting Action (Reveal Hidden Enemies)
-status: Pending Decision
-assignee: Unassigned
-branch:
+status: In Progress
+assignee: SeongminHwang
+branch: feature/prep-07
 area: PREP
 depends_on: []
 created: 2026-11-18
