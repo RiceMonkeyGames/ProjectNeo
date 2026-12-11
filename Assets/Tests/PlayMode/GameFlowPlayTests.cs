@@ -54,10 +54,25 @@ namespace ProjectNeo.Tests
             if (System.IO.Directory.Exists(saveDirectory)) System.IO.Directory.Delete(saveDirectory, true);
         }
 
+        // 누르기 판정(PreparationInteraction)은 실제 시간(Time.unscaledDeltaTime)으로 센다. 프레임 수로 끊으면 Editor가 빠르게 돌 때
+        // 정한 시간을 다 채우지 못하므로, 실제 시간으로 채우고 멈춘 Editor만 실제 시계 마감으로 막는다(QA-battle-hold-test).
         static IEnumerator StepUnscaled(float seconds)
         {
             float elapsed = 0f;
-            for (int i = 0; i < 300 && elapsed < seconds; i++)
+            double deadline = Time.realtimeSinceStartupAsDouble + seconds + 5d;
+            while (elapsed < seconds && Time.realtimeSinceStartupAsDouble < deadline)
+            {
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
+        }
+
+        /// <summary>조건이 될 때까지 실제 시간으로 최대 <paramref name="seconds"/>초 기다린다.</summary>
+        static IEnumerator WaitUnscaled(System.Func<bool> done, float seconds)
+        {
+            float elapsed = 0f;
+            double deadline = Time.realtimeSinceStartupAsDouble + seconds + 5d;
+            while (!done() && elapsed < seconds && Time.realtimeSinceStartupAsDouble < deadline)
             {
                 yield return null;
                 elapsed += Time.unscaledDeltaTime;
@@ -258,7 +273,7 @@ namespace ProjectNeo.Tests
                 Vector3 position = player.transform.position;
                 Quaternion rotation = camera.transform.rotation;
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.B));
-                for (int i = 0; i < 120 && GameSession.Flow.Phase == GamePhase.Preparation; i++) yield return null;
+                yield return WaitUnscaled(() => GameSession.Flow.Phase != GamePhase.Preparation, 3f);
                 Assert.AreEqual(GamePhase.Battle, GameSession.Flow.Phase);
                 Assert.Less(Vector3.Distance(position, player.transform.position), 0.02f);
                 Assert.Less(Quaternion.Angle(rotation, camera.transform.rotation), 0.01f);
