@@ -23,6 +23,8 @@ namespace ProjectNeo.Characters
         [SerializeField, Min(1)] int tier = 1;
         [Tooltip("고용한 영웅의 씬 몸체(D-3). UnitCombatAI와 CharacterActor가 있는 프리팹이며, 실행 중에 이 영웅 정의로 다시 설정한다.")]
         [SerializeField] GameObject unitPrefab;
+        [Tooltip("UI 썸네일에 쓰는 얼굴 그림(ART-12). 없으면 썸네일 칸이 빈 채로 보인다.")]
+        [SerializeField] Sprite portrait;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -35,6 +37,9 @@ namespace ProjectNeo.Characters
         public int Tier => tier;
         public GameObject UnitPrefab => unitPrefab;
         public void SetUnitPrefab(GameObject prefab) => unitPrefab = prefab;
+        /// <summary>UI 썸네일 얼굴 그림(ART-12). 없으면 null.</summary>
+        public Sprite Portrait => portrait;
+        public void SetPortrait(Sprite sprite) => portrait = sprite;
 
         /// <summary>코드에서 영웅을 만든다(테스트용).</summary>
         public static HeroDefinition Create(string id, bool unlockedByDefault = true, int equipmentSlots = 3, params StatValue[] baseStats)

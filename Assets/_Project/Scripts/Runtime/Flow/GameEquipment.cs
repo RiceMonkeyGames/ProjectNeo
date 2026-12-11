@@ -44,6 +44,8 @@ namespace ProjectNeo.Flow
         [SerializeField] RectTransform tooltip;
         [SerializeField] Button gearTab, skillTab, previousHero, nextHero;
         [SerializeField] TMP_Text heroName;
+        [Tooltip("장비 창 왼쪽 위 얼굴 칸의 그림(ART-12). 영웅 정의의 얼굴 그림이 없으면 감춘다.")]
+        [SerializeField] Image portrait;
         [SerializeField, Min(1)] int storageColumns = 7;
         [SerializeField, Min(0)] int minStorageCells = 14;
         // 빈 장비 칸에 흐리게 띄우는 종류 그림. EquipmentSlot 값 순서(무기, 보조무기, 방어구, 장신구).
@@ -144,6 +146,12 @@ namespace ProjectNeo.Flow
 
         /// <summary>마우스를 올린 칸 옆에 띄울 툴팁을 연결한다. 글은 <see cref="ConfigurePaperDoll"/>의 detail이다.</summary>
         public void ConfigureTooltip(RectTransform box) => tooltip = box;
+
+        /// <summary>얼굴 칸 그림을 연결한다(ART-12).</summary>
+        public void ConfigurePortrait(Image image) => portrait = image;
+
+        /// <summary>얼굴 칸에 보이는 그림(테스트용). 없으면 null.</summary>
+        public Sprite PortraitSprite => portrait != null && portrait.enabled ? portrait.sprite : null;
 
         /// <summary>툴팁이 보이는지(테스트용).</summary>
         public bool TooltipShowing => tooltip != null && tooltip.gameObject.activeSelf;
@@ -435,6 +443,11 @@ namespace ProjectNeo.Flow
             {
                 heroName.gameObject.SetActive(many);
                 heroName.text = hero.Definition.DisplayName;
+            }
+            if (portrait != null)
+            {
+                portrait.sprite = hero.Definition.Portrait;
+                portrait.enabled = portrait.sprite != null;
             }
         }
 

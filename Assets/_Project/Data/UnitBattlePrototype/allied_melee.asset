@@ -31,3 +31,4 @@ MonoBehaviour:
   - stat: 4
     value: 3.5
   unitPrefab: {fileID: 1914076826456804682, guid: b983b6e18928fe34d98f9442d19d1f2f, type: 3}
+  portrait: {fileID: 21300000, guid: 4d47f5e94270f1c45a2d2f79d4aeadde, type: 3}

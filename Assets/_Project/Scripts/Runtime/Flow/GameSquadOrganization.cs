@@ -245,12 +245,12 @@ namespace ProjectNeo.Flow
             if (chosen != null)
             {
                 if (chosen.Leader is RunHero leader)
-                    AddRow(memberList).Show(NameOf(leader), null, true, true, false, () => Release(leader));
+                    AddRow(memberList).Show(NameOf(leader), null, true, true, false, () => Release(leader), portrait: PortraitOf(leader));
                 else
                     AddRow(memberList).Show("부대장 공석", null, true, true, false, null);
                 foreach (RunUnit member in chosen.Members)
                     if (member is RunSoldier soldier)
-                        AddRow(memberList).Show(NameOf(soldier), null, true, false, false, () => Release(soldier));
+                        AddRow(memberList).Show(NameOf(soldier), null, true, false, false, () => Release(soldier), portrait: PortraitOf(soldier));
             }
 
             // 3열: 보관 중인 영웅(부대장 후보)과 병사.
@@ -258,10 +258,10 @@ namespace ProjectNeo.Flow
             IReadOnlyList<RunSoldier> stored = state.StoredSoldiers;
             if (storedCount != null) storedCount.text = (heroes.Count + stored.Count).ToString();
             foreach (RunHero hero in heroes)
-                AddRow(storedList).Show(NameOf(hero), null, true, false, false, () => Assign(hero), chosen != null);
+                AddRow(storedList).Show(NameOf(hero), null, true, false, false, () => Assign(hero), chosen != null, portrait: PortraitOf(hero));
             bool room = chosen != null && !chosen.IsFull;
             foreach (RunSoldier soldier in stored)
-                AddRow(storedList).Show(NameOf(soldier), null, true, false, false, () => Assign(soldier), room);
+                AddRow(storedList).Show(NameOf(soldier), null, true, false, false, () => Assign(soldier), room, portrait: PortraitOf(soldier));
         }
 
         static string NameOf(RunUnit unit) => unit switch
@@ -269,6 +269,13 @@ namespace ProjectNeo.Flow
             RunSoldier soldier => soldier.Definition.DisplayName,
             RunHero hero => hero.Definition.DisplayName,
             _ => string.Empty,
+        };
+
+        static Sprite PortraitOf(RunUnit unit) => unit switch
+        {
+            RunSoldier soldier => soldier.Definition.Portrait,
+            RunHero hero => hero.Definition.Portrait,
+            _ => null,
         };
 
         OrganizationRowView AddRow(RectTransform list)

@@ -153,6 +153,12 @@ namespace ProjectNeo.Editor
             FW.Place(portrait, new Vector2(0f, 1f), Vector2.zero, new Vector2(portraitSide, portraitSide), new Vector2(0f, 1f));
             var portraitFill = FW.Image(portrait, "SPR_Background", "SPR_HUD_FantasyWarrior_Box_White01", new Color32(0x12, 0x2A, 0x5A, 0xFF), 4f);
             FW.Stretch(portraitFill.rectTransform, new Vector2(2f, 2f), new Vector2(-2f, -2f));
+            // Hero face (ART-12) between the navy fill and the frame; hidden while the hero has no portrait.
+            var portraitFace = FW.Node(portrait, "SPR_Portrait").gameObject.AddComponent<Image>();
+            FW.Stretch(portraitFace.rectTransform, new Vector2(4f, 4f), new Vector2(-4f, -4f));
+            portraitFace.preserveAspect = true;
+            portraitFace.raycastTarget = false;
+            portraitFace.enabled = false;
             var portraitFrame = FW.Image(portrait, "SPR_Frame", "SPR_FantasyWarrior_Frame_Box22_Variant01", ThinFrame, 14f);
             FW.Stretch(portraitFrame.rectTransform, Vector2.zero, Vector2.zero);
 
@@ -189,6 +195,7 @@ namespace ProjectNeo.Editor
             equipment.ConfigureSlotPlaceholders(SlotPlaceholders());
             equipment.ConfigureWornAnchors(anchors);
             equipment.ConfigureTooltip(tooltip);
+            equipment.ConfigurePortrait(portraitFace);
             var data = new SerializedObject(equipment);
             data.FindProperty("minStorageCells").intValue = Columns * Rows;
             data.ApplyModifiedPropertiesWithoutUndo();

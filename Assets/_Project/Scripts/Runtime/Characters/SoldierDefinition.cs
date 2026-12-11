@@ -15,8 +15,13 @@ namespace ProjectNeo.Characters
         [SerializeField] List<StatValue> baseStats = new List<StatValue>();
         [Tooltip("준비 중에 모집한 잡졸을 씬에 만들 때 쓰는 아군 유닛 프리팹(D-0b). 이 정의를 쓰는 CharacterActor가 있어야 한다.")]
         [SerializeField] GameObject unitPrefab;
+        [Tooltip("UI 썸네일에 쓰는 얼굴 그림(ART-12). 없으면 썸네일 칸이 빈 채로 보인다.")]
+        [SerializeField] Sprite portrait;
 
         public string Id => id;
+        /// <summary>UI 썸네일 얼굴 그림(ART-12). 없으면 null.</summary>
+        public Sprite Portrait => portrait;
+        public void SetPortrait(Sprite sprite) => portrait = sprite;
         /// <summary>모집한 잡졸을 씬에 만들 프리팹. 없으면 씬에 만들 수 없다.</summary>
         public GameObject UnitPrefab => unitPrefab;
         public string DisplayName => displayName;

@@ -91,6 +91,7 @@ namespace ProjectNeo.Flow
                 offerEntries.Add(new FacilityEntry
                 {
                     Name = hero.DisplayName, Sub = $"{hero.Tier}티어 · {FacilityText.Gold(hero.HireCost)}", Price = FacilityText.Gold(hero.HireCost),
+                    Icon = hero.Portrait,
                     Tag = locked ? "잠금" : null,
                     Stats = hero.BaseStats, Detail = FacilityText.DescribeSkills(hero),
                     Dim = state.Wallet.Gold < hero.HireCost.gold,
@@ -111,7 +112,7 @@ namespace ProjectNeo.Flow
                 offerEntries.Add(new FacilityEntry
                 {
                     Name = soldier.DisplayName, Sub = FacilityText.Gold(soldier.RecruitCost), Price = FacilityText.Gold(soldier.RecruitCost),
-                    Stats = soldier.BaseStats,
+                    Stats = soldier.BaseStats, Icon = soldier.Portrait,
                     Dim = state.Wallet.Gold < soldier.RecruitCost.gold,
                     Action = "모집", OnAction = () => owner.TryRecruit(index),
                 });
@@ -176,7 +177,7 @@ namespace ProjectNeo.Flow
                     : "최고 등급입니다.";
                 offerEntries.Add(new FacilityEntry
                 {
-                    Name = hero.Definition.DisplayName, Sub = $"{hero.Grade}등급 · {role}",
+                    Name = hero.Definition.DisplayName, Sub = $"{hero.Grade}등급 · {role}", Icon = hero.Definition.Portrait,
                     Price = canGrow ? FacilityText.Gold(step.cost) : string.Empty,
                     Stats = hero.Definition.BaseStats, Detail = $"{role}\n{grow}",
                     Dim = !canGrow || hero.Exp < step.expRequired,

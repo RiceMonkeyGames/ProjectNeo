@@ -39,4 +39,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5fcbfc29e1a5b6d479e9ed7fbaf504bb, type: 2}
   - {fileID: 11400000, guid: ff56aeca9ac63c842bfb250865949e3e, type: 2}
   tier: 1
-  unitPrefab: {fileID: 1580047652266255285, guid: 45375a83b76cc6340b53463ab6fa029c, type: 3}
+  unitPrefab: {fileID: 7126906820646638275, guid: 36077fbc018f78e4ca5a4d309d62fa5c, type: 3}
+  portrait: {fileID: 21300000, guid: 291315e84a6e2f349940dd0794accd73, type: 3}
